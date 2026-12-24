@@ -74,6 +74,31 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 #hoverTip{display:none;position:fixed;z-index:9999;background:#1b2b41;color:#fff;padding:9px 12px;border-radius:6px;font-size:12.5px;line-height:1.55;box-shadow:0 6px 20px rgba(15,32,55,.28);white-space:normal;word-break:break-word;pointer-events:none;max-width:460px}
 .glegend{display:flex;gap:16px;font-size:11.5px;color:var(--ink-soft);margin:6px 0}
 .glegend i{display:inline-block;width:16px;height:7px;border-radius:3px;margin-right:4px;vertical-align:1px}
+/* SOP monthly timeline */
+.sop-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
+.sop-bar input[type=month]{width:155px}
+.sop-stats{display:flex;gap:10px;align-items:center;font-size:12px;flex-wrap:wrap}
+.sop-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.sop-tbl{border-collapse:collapse;width:100%;min-width:760px;font-size:12px}
+.sop-tbl th,.sop-tbl td{border:1px solid var(--line);padding:0}
+.sop-tbl thead th{background:#edf2f8;color:var(--navy);font-weight:600;font-size:11.5px;padding:6px 4px;text-align:center;white-space:nowrap}
+.sop-tbl tbody tr:nth-child(even){background:#fff}
+.sop-tbl .pcol{width:230px;min-width:230px;padding:6px 10px;text-align:left;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sop-tbl .pcol a{cursor:pointer}
+.sop-tbl .pcol .sub{display:block;font-size:10.5px;line-height:1.4}
+.sop-cell{position:relative;height:42px;min-width:100px;background:#fbfcfe}
+.sop-cell.alt{background:#f4f8fd}
+.sop-cell.now{box-shadow:inset 2px 0 0 #d9534f}
+.sop-mark{position:absolute;top:50%;transform:translateY(-50%);left:4px;right:4px;display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 6px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;border:1px solid transparent}
+.sop-mark.g{background:var(--ok-bg);color:var(--ok);border-color:#a9dfc4}
+.sop-mark.y{background:var(--warn-bg);color:var(--warn);border-color:#f0d392}
+.sop-mark.r{background:var(--danger-bg);color:var(--danger);border-color:#f2b8b8}
+.sop-mark:hover{filter:brightness(.97);box-shadow:0 1px 5px rgba(0,0,0,.12)}
+.lamp{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:-1px}
+.lamp.g{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.lamp.y{background:var(--warn);box-shadow:0 0 0 3px var(--warn-bg)}
+.lamp.r{background:var(--danger);box-shadow:0 0 0 3px var(--danger-bg)}
+.sop-out{font-size:11px;color:var(--muted);padding:0 8px;white-space:nowrap}
 .bar{height:7px;border-radius:4px;background:#e6edf5;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}
@@ -145,7 +170,27 @@ td input,td select,td textarea{padding:4px 6px;font-size:12.5px}
   <section class="view on" id="view-dash">
     <div class="kpis" id="kpis"></div>
     <div class="card">
-      <h2>数据分析 <span class="spacer"></span>
+      <h2>SOP 时间轴（按月 · 红绿黄灯）<span class="spacer"></span>
+        <span class="sub">范围</span>
+        <input id="sopFrom" type="month" aria-label="起始月" style="width:150px">
+        <span class="sub">至</span>
+        <input id="sopTo" type="month" aria-label="结束月" style="width:150px">
+        <button class="sm" id="btnSopApply">应用范围</button>
+        <button class="sm" id="btnSopAuto">自动适配</button>
+      </h2>
+      <div class="row sop-bar">
+        <span id="sopRangeInfo" class="sub"></span><span class="spacer"></span>
+        <span id="sopStats" class="sop-stats"></span>
+      </div>
+      <div id="sopTimeline"></div>
+      <div class="note" style="margin-bottom:0">灯色规则（项目整体状态）：
+        <i class="lamp r"></i> <b>红灯＝硬阻塞</b>：项目暂停、任一门径退回、PPAP 拒收、SOP 已过但未批准；
+        <i class="lamp y"></i> <b>黄灯＝带条件 / 需跟踪</b>：逾期或未闭环措施、有条件放行、PPAP 临时批准、待人工确认、距 SOP ≤ 60 天仍未批准；
+        <i class="lamp g"></i> <b>绿灯＝正常</b>：无上述异常。点击 SOP 标记可进入对应项目。
+      </div>
+    </div>
+    <div class="card">
+      <h2>数据分析 · 维度分组 <span class="spacer"></span>
         <span class="sub">分析维度</span>
         <select id="anDim" style="width:150px">
           <option value="current">当前门径</option>
@@ -586,7 +631,7 @@ function renderDash(){
       '<button class="danger sm" onclick="delProject(\''+p.id+'\')">删除</button></div>'+
     '</div>';
   }).join("") : '<div class="empty">暂无项目，点击「新建项目」开始</div>';
-  renderAnalysis(); renderPMOverview();
+  renderSopTimeline(); renderAnalysis(); renderPMOverview();
 }
 function renderPMOverview(){
   const ps=DB.projects;
@@ -609,6 +654,77 @@ function renderPMOverview(){
 }
 function kpi(n,l,c){ return '<div class="kpi '+c+'"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>'; }
 function getPath(o,p){ return String(p).split(".").reduce((a,k)=>a==null?undefined:a[k],o); }
+function ymOf(d){ return d&&/^\d{4}-\d{2}/.test(d)?String(d).slice(0,7):""; }
+function ymAdd(ym,n){ const a=ym.split("-").map(Number); const d=new Date(a[0],a[1]-1+n,1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function ymDiff(a,b){ const x=a.split("-").map(Number),y=b.split("-").map(Number); return (y[0]-x[0])*12+(y[1]-x[1]); }
+function monthsBetween(from,to){ const out=[],n=ymDiff(from,to); for(let i=0;i<=n;i++)out.push(ymAdd(from,i)); return out; }
+function defaultSopRange(){
+  const now=ymOf(today()), ys=DB.projects.map(p=>ymOf(p.sop)).filter(Boolean).sort();
+  const min=ys.length&&ys[0]<now?ys[0]:now;
+  const max=ys.length&&ys[ys.length-1]>now?ys[ys.length-1]:now;
+  let from=ymAdd(min,-1), to=ymAdd(max,1);
+  if(ymDiff(from,to)>35) to=ymAdd(from,35);
+  return {from,to};
+}
+function isApproved(p){ return p.status==="已批准"||p.gates["Gate 5"].status==="已放行"; }
+function sopLamp(p){
+  const s=projStats(p);
+  const lateM=(p.timeline||[]).filter(t=>t.status==="逾期").length;
+  const days=p.sop?Math.round((new Date(p.sop+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000):null;
+  const approved=isApproved(p);
+  const block=p.status==="暂停"||GATES.some(g=>p.gates[g].status==="退回")||p.ppap.result==="拒收"||(p.sop&&p.sop<today()&&!approved);
+  if(block) return "r";
+  const cond=GATES.some(g=>p.gates[g].status==="有条件放行")||p.ppap.result==="临时批准"||s.waiting>0||s.unclosed>0||s.overdue>0||lateM>0||(days!==null&&days<=60&&!approved);
+  return cond?"y":"g";
+}
+function renderSopTimeline(){
+  if(!DB.sopRange) DB.sopRange=defaultSopRange();
+  let {from,to}=DB.sopRange;
+  if(!/^\d{4}-\d{2}$/.test(from)||!/^\d{4}-\d{2}$/.test(to)||ymDiff(from,to)<0){ DB.sopRange=defaultSopRange(); from=DB.sopRange.from; to=DB.sopRange.to; }
+  const months=monthsBetween(from,to), now=ymOf(today());
+  document.getElementById("sopFrom").value=from;
+  document.getElementById("sopTo").value=to;
+  document.getElementById("sopRangeInfo").innerHTML='当前范围：<b>'+from+'</b> 至 <b>'+to+'</b>（共 '+months.length+' 个月 · 当前月 '+now+'）';
+  const lampName={r:"红灯",y:"黄灯",g:"绿灯"}, lamps={r:0,y:0,g:0};
+  DB.projects.forEach(p=>lamps[sopLamp(p)]++);
+  document.getElementById("sopStats").innerHTML=
+    '<i class="lamp r"></i> 红灯 <b>'+lamps.r+'</b>　<i class="lamp y"></i> 黄灯 <b>'+lamps.y+'</b>　<i class="lamp g"></i> 绿灯 <b>'+lamps.g+'</b>';
+  if(!DB.projects.length){ document.getElementById("sopTimeline").innerHTML='<div class="empty">暂无项目，点击「新建项目」开始</div>'; return; }
+  let h='<div class="sop-wrap"><table class="sop-tbl"><thead><tr><th class="pcol">项目 / 当前门径</th>'+
+    months.map(m=>'<th'+(m===now?' style="color:#c53030"':'')+'>'+m+(m===now?' <span style="font-size:10px">今</span>':'')+'</th>').join("")+'</tr></thead><tbody>';
+  DB.projects.forEach(p=>{
+    const l=sopLamp(p), st=projStats(p), ym=ymOf(p.sop);
+    const name=esc(p.code||"未编号")+' · '+esc(p.name||"未命名项目");
+    h+='<tr><td class="pcol"><i class="lamp '+l+'"></i> <a onclick="openProject(\''+p.id+'\')" title="整体状态：'+lampName[l]+'"><b>'+name+'</b></a>'+
+      '<span class="sub">'+esc(st.current)+' · '+lampName[l]+(p.demo?' · 示例':'')+'</span></td>';
+    months.forEach((m,i)=>{
+      const isNow=m===now, alt=i%2===1;
+      let cell='<td class="sop-cell'+(alt?' alt':'')+(isNow?' now':'')+'">';
+      if(ym===m){
+        cell+='<span class="sop-mark '+l+'" title="'+lampName[l]+' · 计划 SOP '+esc(p.sop)+'" onclick="openProject(\''+p.id+'\')">'+
+          '<i class="lamp '+l+'"></i>'+esc(p.sop)+'</span>';
+      } else if(!ym && i===0){
+        cell+='<span class="sop-out">未填 SOP</span>';
+      } else if(ym && ym<from && i===0){
+        cell+='<span class="sop-out">SOP '+esc(p.sop)+'（早于范围）</span>';
+      } else if(ym && ym>to && i===months.length-1){
+        cell+='<span class="sop-out">SOP '+esc(p.sop)+'（晚于范围）</span>';
+      }
+      cell+='</td>';
+      h+=cell;
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table></div>';
+  document.getElementById("sopTimeline").innerHTML=h;
+}
+function applySopRange(){
+  const a=document.getElementById("sopFrom").value, b=document.getElementById("sopTo").value;
+  if(!a||!b){ toast("请选择完整的起止月份"); renderSopTimeline(); return; }
+  if(ymDiff(a,b)<0){ toast("起始月不能晚于结束月"); renderSopTimeline(); return; }
+  if(ymDiff(a,b)>59){ toast("时间范围最多 60 个月，请缩小范围"); renderSopTimeline(); return; }
+  DB.sopRange={from:a,to:b}; save(); renderSopTimeline(); toast("已应用 SOP 时间范围 "+a+" 至 "+b);
+}
 function renderAnalysis(){
   const dimSel=document.getElementById("anDim").value;
   const dim=dimSel==="custom" ? (document.getElementById("anCustom").value.trim()||"customer") : dimSel;
@@ -1214,6 +1330,10 @@ document.getElementById("fltStatus").onchange=renderDash;
 document.getElementById("anDim").onchange=renderAnalysis;
 document.getElementById("anCustom").oninput=renderAnalysis;
 document.getElementById("anMetric").onchange=renderAnalysis;
+document.getElementById("btnSopApply").onclick=applySopRange;
+document.getElementById("sopFrom").onchange=applySopRange;
+document.getElementById("sopTo").onchange=applySopRange;
+document.getElementById("btnSopAuto").onclick=()=>{ DB.sopRange=null; save(); renderSopTimeline(); toast("已恢复自动适配范围"); };
 document.getElementById("btnNewProj").onclick=()=>editProject(null);
 document.getElementById("modal").onclick=e=>{ if(e.target.id==="modal")closeModal(); };
 
