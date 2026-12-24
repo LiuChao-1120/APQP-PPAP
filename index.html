@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APQP / PPAP 项目管理平台（单机单用户版）</title>
+<style>
+:root{
+  --navy:#1a365d;--navy2:#2c5282;--accent:#2b6cb0;--accent-soft:#ebf4fb;
+  --ink:#22303f;--ink-soft:#5a6b7d;--line:#d9e2ec;--bg:#f2f5f9;--card:#fff;
+  --ok:#2f855a;--ok-bg:#e7f6ef;--warn:#b7791f;--warn-bg:#fff6e0;--danger:#c53030;--danger-bg:#fff0f0;
+  --muted:#718096;--muted-bg:#edf2f7;--req:#c05621;--gd:#2f855a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:13.5px;line-height:1.6}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:6px 12px;transition:.15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--navy2);border-color:var(--navy2);color:#fff}
+button.primary:hover{background:var(--accent);color:#fff}
+button.danger{color:var(--danger);border-color:#f0c2c2}
+button.danger:hover{background:var(--danger-bg)}
+button.sm{padding:3px 8px;font-size:12px}
+input,select,textarea{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{resize:vertical;min-height:56px}
+a{color:var(--accent);text-decoration:none}
+
+/* topbar */
+header{background:var(--navy);color:#fff;padding:0 20px;display:flex;align-items:center;gap:20px;height:56px;position:sticky;top:0;z-index:30;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.logo{font-weight:700;font-size:15px;white-space:nowrap;letter-spacing:.3px}
+.logo small{font-weight:400;color:#b8cfe8;font-size:11px;margin-left:8px}
+.nav{display:flex;gap:4px;flex:1}
+.nav button{background:transparent;border:none;color:#cfe0f2;padding:8px 14px;border-radius:6px}
+.nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav button.on{background:#fff;color:var(--navy);font-weight:600}
+.hdr-tools{display:flex;gap:6px}
+.hdr-tools button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;font-size:12px;padding:5px 10px}
+.hdr-tools button:hover{background:rgba(255,255,255,.22);color:#fff}
+main{max-width:1440px;margin:0 auto;padding:20px}
+.view{display:none}.view.on{display:block}
+
+/* common */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 12px;color:var(--navy);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3{font-size:14px;margin:16px 0 8px;color:var(--navy2)}
+.sub{color:var(--ink-soft);font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.badge{display:inline-block;padding:2px 8px;border-radius:11px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.danger{background:var(--danger-bg);color:var(--danger)}
+.badge.muted{background:var(--muted-bg);color:var(--muted)}
+.badge.info{background:var(--accent-soft);color:var(--accent)}
+.badge.req{background:#fff3e6;color:var(--req)}
+.badge.gd{background:#eafaf1;color:var(--gd)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .n{font-size:26px;font-weight:700;color:var(--navy);line-height:1.2}
+.kpi .l{font-size:12px;color:var(--ink-soft);margin-top:2px}
+.kpi.alert .n{color:var(--danger)}
+.kpi.warn .n{color:var(--warn)}
+.bar{height:7px;border-radius:4px;background:#e6edf5;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}
+
+/* project cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;position:relative}
+.pcard.demo{border-left:4px solid var(--warn)}
+.pcard .pt{font-weight:700;font-size:15px;color:var(--navy);margin-bottom:4px}
+.pcard .pmeta{font-size:12px;color:var(--ink-soft);margin:3px 0}
+.pcard .pact{margin-top:12px;display:flex;gap:6px;align-items:center}
+
+/* gate timeline */
+.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+.gnode{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fbfcfe;cursor:pointer;text-align:left;min-width:0}
+.gnode:hover{border-color:var(--accent)}
+.gnode.on{border-color:var(--navy2);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--navy2)}
+.gnode .gn{font-size:11px;color:var(--ink-soft);font-weight:600}
+.gnode .gt{font-weight:700;font-size:13px;color:var(--navy);margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gnode .gp{font-size:11px;color:var(--ink-soft)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--ink-soft)}
+.tabs button.on{border-bottom-color:var(--navy2);color:var(--navy);font-weight:700}
+.tabpane{display:none}.tabpane.on{display:block}
+
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+thead th{background:#edf2f8;color:var(--navy);font-weight:600;white-space:nowrap}
+tbody tr:nth-child(even){background:#fafcfe}
+td.c,th.c{text-align:center}
+td input,td select,td textarea{padding:4px 6px;font-size:12.5px}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:9px 12px;border-radius:0 6px 6px 0;margin:10px 0;font-size:12.5px}
+.note.warn{border-color:var(--danger);background:var(--danger-bg)}
+.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fld label{display:block;font-size:11.5px;color:var(--ink-soft);margin-bottom:3px}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.modal{position:fixed;inset:0;background:rgba(15,30,50,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:12px;padding:20px 22px;max-width:620px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 14px;color:var(--navy);font-size:16px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:60;display:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.timeline{grid-template-columns:repeat(3,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}}
+@media print{header,.pact,.hdr-tools,.tabs,.no-print{display:none!important}main{padding:0}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">APQP / PPAP 项目管理平台 <small>单机单用户 · 质量门驱动</small></div>
+  <div class="nav">
+    <button class="on" data-view="dash">项目总体进度</button>
+    <button data-view="proj">分项目预览</button>
+    <button data-view="cfg">基础配置</button>
+  </div>
+  <div class="hdr-tools">
+    <button id="btnExport">导出备份</button>
+    <button id="btnImport">导入备份</button>
+    <input type="file" id="fileImport" accept=".json" style="display:none">
+  </div>
+</header>
+
+<main>
+  <!-- 总体进度 -->
+  <section class="view on" id="view-dash">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <h2>数据分析 <span class="spacer"></span>
+        <span class="sub">分析维度</span>
+        <select id="anDim" style="width:150px">
+          <option value="current">当前门径</option>
+          <option value="customer">顾客</option>
+          <option value="status">项目状态</option>
+          <option value="ppap.result">PPAP 批准状态</option>
+          <option value="designResp">设计责任</option>
+          <option value="submitLevel">提交等级</option>
+          <option value="custom">自定义字段…</option>
+        </select>
+        <input id="anCustom" placeholder="字段名如 manager / customer" style="width:190px;display:none">
+        <span class="sub">排序指标</span>
+        <select id="anMetric" style="width:140px">
+          <option value="count">项目数</option>
+          <option value="pct">平均完成率</option>
+          <option value="unclosed">未闭环措施</option>
+          <option value="overdue">逾期数</option>
+        </select>
+      </h2>
+      <div id="analysisBody"></div>
+    </div>
+    <div class="card">
+      <h2>项目列表 <span class="spacer"></span>
+        <select id="fltCustomer" style="width:160px"><option value="">全部顾客</option></select>
+        <select id="fltStatus" style="width:130px"><option value="">全部状态</option><option value="进行中">进行中</option><option value="已批准">已批准</option><option value="暂停">暂停</option></select>
+        <button class="primary" id="btnNewProj">+ 新建项目</button>
+      </h2>
+      <div class="grid" id="projectGrid"></div>
+    </div>
+  </section>
+
+  <!-- 分项目 -->
+  <section class="view" id="view-proj">
+    <div id="projBody"></div>
+  </section>
+
+  <!-- 基础配置 -->
+  <section class="view" id="view-cfg">
+    <div class="card">
+      <h2>门径与检查表模板</h2>
+      <p class="sub">内置 43 项检查表，与《汽车零部件项目经理APQP_PPAP检查表.xlsx》逐项一致；上传地址采用 A 方案（路径登记）。</p>
+      <div class="tw" id="cfgGates"></div>
+    </div>
+    <div class="card">
+      <h2>实物模板库（29 套，可下载填写）</h2>
+      <p class="sub">下载模板 → 填写并存入对应门径的产物路径 → 把路径登记回平台，即完成 A 方案的证据闭环。所有模板依据 AIAG APQP 第 3 版 / PPAP 第 4 版等手册。</p>
+      <div class="tw" id="tplLibrary"></div>
+    </div>
+    <div class="card">
+      <h2>数据管理</h2>
+      <p class="sub">全部数据保存在本机浏览器 localStorage，不上传、不共享。建议定期导出 JSON 备份。</p>
+      <div class="row">
+        <button id="btnExport2">导出全库备份（JSON）</button>
+        <button id="btnImport2">导入备份</button>
+        <button class="danger" id="btnClearDemo">清除示例项目</button>
+        <button class="danger" id="btnResetAll">清空全部数据</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="box"><h3 id="modalTitle"></h3><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED = {"gates":["Gate 0-1","Gate 2","Gate 3","Gate 4","Gate 5","PPAP"],"gateCriteria":{"Gate 0-1":"项目批准；资源与外包/高风险供应商边界确认","Gate 2":"设计批准；A-1 否项有批准措施；S9-10 且 AP=H/M 升级管理层","Gate 3":"过程批准；PTC 与顾客达成一致；未闭环高 AP 项附措施计划","Gate 4":"PPAP 批准；MSA 先于 Ppk；Ppk 达 2.2.11.3 判据；顾客批准 CP","Gate 5":"项目关闭；变更日志齐全；重大变更按 CSR 通知/批准","PPAP":"按 5.2 获批准状态；临时批准限量限时并跟踪转正；记录存至在用期+1日历年"},"items":[["Gate 0-1","策划与团队","跨职能团队 RASIC、项目时序/时间计划、资源与产能评估","APQP 0.1/0.2/0.10、1.14","要求","PM"],["Gate 0-1","策划与团队","CSR 清单、顾客要求传递记录","APQP 1.1；CP 1.13","要求","PM"],["Gate 0-1","FMEA与特殊特性","初始特殊特性清单、经验教训清单","APQP 1.11、1.1.2","指南","PM"],["Gate 0-1","策划与团队","产品保证计划、风险缓解计划、质量目标","APQP 1.1、1.14","要求","PM"],["Gate 0-1","MSA与控制计划","CP 时间计划、MSA/量具批准相关 CSR 倒排节点","CP 1.13；MSA I-C","指南","PM"],["Gate 2","FMEA与特殊特性","DFMEA 及 A-1 逐问自评（否项须有批准措施计划）","APQP 2.4、A-1；FMEA 2.7.2","要求","工程"],["Gate 2","FMEA与特殊特性","特殊特性清单、顾客/组织分类符号对照矩阵","APQP 2.11","要求","PM"],["Gate 2","策划与团队","小组可行性承诺（顾客设计所有权不免除组织可行性评审）","APQP 2.13","要求","PM"],["Gate 2","控制计划","原型 CP","APQP 2.5；CP 1.11","要求","工程"],["Gate 2","MSA","量具/试验设备要求(2.11)、检具采购下达与长周期交期风险台账","APQP 2.11；MSA I-D","要求","采购"],["Gate 2","FMEA与特殊特性","设计评审记录；S9-10 且 AP=H/M 管理层评审与顾客沟通","FMEA 2.6.6、3.6.6","指南","PM"],["Gate 3","FMEA与特殊特性","PFMEA 及 A-7 自评（投产前完成）","APQP 3.5、A-7","要求","工程"],["Gate 3","控制计划","过程流程图评审记录","APQP 3.3","要求","工程"],["Gate 3","控制计划","试生产控制计划（含额外控制、安全投产策划）","APQP 3.6","要求","工程"],["Gate 3","控制计划","PTC 协议与顾客一致确认（试生产 CP 批准前/同时）","CP 1.3","要求","PM"],["Gate 3","控制计划","防错确认方法与频次表、红兔子检查表","CP 1.4、2.4；A-10 13/14","要求","质量"],["Gate 3","控制计划","反应计划三段式（遏制/阻止再发生/恢复受控后放行）、单一责任人","CP 1.8、2.3","要求","工程"],["Gate 3","控制计划","A-10 评审及否项关闭清单（单一责任人＋截止日期）","CP A-10/B-2","指南","PM"],["Gate 3","MSA与SPC","3.8 MSA 计划、3.9 初始过程能力研究计划（含 OCAP 衔接）","APQP 3.8、3.9、3.10","要求","质量"],["Gate 4","PPAP","有效生产运行记录（1-8h、≥300 连续件、正式工装/量具/节拍、CP 检查项至少执行一次）","PPAP 2.1","要求","制造"],["Gate 4","MSA与SPC","4.2 MSA 研究结果与报告、特殊特性覆盖率核对、整改闭环","APQP 4.2","要求","质量"],["Gate 4","策划与团队","4.8 质量策划签发","APQP 4.8","要求","PM"],["Gate 4","MSA与SPC","Ppk 报告＋控制图（MSA 合格后实施、随机样本 ≥125）","APQP 4.3；PPAP 2.2.11；SPC §9.3","要求","质量"],["Gate 4","FMEA与特殊特性","重评后的 DFMEA/PFMEA（措施完成与有效性验证）","A-1 第12问、A-7 第21问","要求","工程"],["Gate 4","控制计划","生产控制计划（含安全投产书面判据、决策过程、退出准则）","APQP 4.7；CP 3.2、3.3","要求","工程"],["Gate 4","控制计划","安全投产顾客批准与退出授权（达标或顾客授权方可退出）","CP 3.2、3.3；A-10 第20问","要求","PM"],["Gate 4","PPAP","PPAP 提交计划、CSR 清单、18 项分工进度表","PPAP 2.2.1-2.2.18、表4.2","要求","PM"],["Gate 4","PPAP","提交等级书面确认（默认 3，顾客指定写在 PSW 字段 19）","PPAP 表4.1、表4.2","要求","PM"],["Gate 4","PPAP","按 S/R/* 汇总完整证据包（含零件重量：随机 10 件均值、kg 四位）","PPAP 2.2.18.1、表4.2","要求","质量"],["Gate 4","PPAP","已签署 PSW（字段 19/23/24/27，与运行记录一致，不得估算）","PPAP 附录 A","要求","PM"],["Gate 4","PPAP","PPAP 状态台账、临时批准遏制与转正计划（如适用）","PPAP 5.2","要求","PM"],["Gate 4","PPAP","顾客批准状态处置（批准/临时批准/拒收）与放行确认","PPAP 5.2.1-5.2.3","要求","顾客代表"],["Gate 5","MSA与SPC","常态控制图＋OCAP、Cpk 定期报告","APQP 5.1；SPC §6.6、§10.2.3","要求","质量"],["Gate 5","MSA与SPC","变差削减与普通原因改进提案","APQP 5.1、5.4","指南","工程"],["Gate 5","控制计划","修订 CP、LPA 检查表、量具周期性复核计划与移交清单","CP 3.3；APQP 5.4","指南","质量"],["Gate 5","变更与经验教训","变更日志（原因/申请人/批准人/日期）、再批准记录","APQP 1.15","要求","PM"],["Gate 5","变更与经验教训","经验教训清单、家族/基础 FMEA 更新与横向展开记录","APQP 5.4、1.15","指南","PM"],["Gate 5","PPAP","PPAP 归档清单（在用期＋1 个日历年）、量产后变更通知/PPCN","PPAP 第3部分、第6部分","要求","PM"],["PPAP","PPAP","触发判定单：对照 1.1 四情形与表 3.1（通知）/表 3.2（必须提交），取顾客书面处置","PPAP 1.1、表3.1/3.2","要求","PM"],["PPAP","PPAP","时序核对：MSA（2.2.8）先于初始过程研究（2.2.11），禁止先取能力数据后补 MSA","PPAP 2.2.8、2.2.11","要求","质量"],["PPAP","PPAP","内部预审问题清单闭环（数据合格且无未闭环项方可放行）","PPAP 2.2","指南","PM"],["PPAP","PPAP","提交凭证与样品寄送记录（按顾客指定等级）","PPAP 表4.1、表4.2","要求","PM"],["PPAP","变更与经验教训","临时批准到期/超额停发控制与再提交转正跟踪","PPAP 5.2.2","要求","PM"]],"risks":[["FMEA","DFMEA 与 PFMEA 断链：PFMEA 脱离 DFMEA 与流程图单独编","Gate 3 以批准版 DFMEA 为硬输入","A-7 第1、2问"],["FMEA","变更未回流：只改 CP 或只改一份 FMEA，缺日志与措施验证后重评","Gate 2-5 逐次复核变更日志与再批准","APQP 1.15、A-8"],["FMEA","特殊特性主数据不一致：无符号对照矩阵、PTC 未与分供方对齐","建立单一特殊特性主清单并随门径签发","APQP 2.11、A-1 第5-7问"],["控制计划","PTC 顾客协议未在试生产 CP 评审/批准前或同时确认","把 PTC 书面确认列为 Gate 3 前置","CP 1.3"],["控制计划","变更级联缺失：ECN 后未同步 PFMEA→CP→作业指导书，量产后未按 CSR 通知","变更清单一次穿透全部下游文件","CP 0.5、3.3"],["控制计划","安全投产退出无书面判据、管理监督或顾客授权即退出","退出准则书面化并设管理监督签批","CP 3.2、3.3"],["MSA","时序倒挂：试生产/PPAP 已跑，4.2 后补，污染 4.3 能力数据","以 SOP 倒排到货→校准→GRR→放行，4.2 设为硬前置门","APQP 4.2、4.3"],["MSA","覆盖漏项：漏计数型通止规、目视/检查辅具、重复检具相关性、实验室范围","按特性矩阵逐项核对量具与检查辅具清单","APQP 3.8、MSA III-C/IV-A"],["MSA","CSR 口径滞后：G3 才锁定接受准则与批准方法，导致量具选型返工","G1 收集 CSR，G2 下单前锁定口径","MSA I-A"],["SPC","研究计划未对齐 CP 特性与样本量，有效运行后数据不足或补测失真","计划编制时与 CP 逐特性核对样本量","APQP 3.9→4.3"],["SPC","MSA 未合格即算 Ppk；或未证实稳定即报 Cpk 放行","执行 MSA→稳定性判定→指数选择→三档判定固定顺序","SPC §6.3、§9.3；PPAP 2.2.11"],["SPC","反应计划仅写通知相关人员，无责任人、隔离范围、全检触发与效果验证","按三段式审阅 OCAP 与反应计划","SPC §6.6、§10.2.3"],["PPAP","把表 3.1 通知当成表 3.2 提交，或反之漏报","建立变更判定清单，先取顾客书面处置","PPAP 表3.1、表3.2"],["PPAP","试制件/短跑凑 300 件与 1-8h，或 MSA 未完先出 Cpk/Ppk，PSW 声明失实","提交前核对运行记录与 PSW 字段 23/24","PPAP 2.1、2.2.11、附录 A"],["PPAP","临时批准当批准放行、漏 CSR 或等级未书面确认","建临时批准台账与 CSR 清单逐条关闭","PPAP 5.2.2、表4.1"]]};
+
+const GATE_META = {
+  "Gate 0-1": {name:"策划与启动", code:"Gate 0-1", criterion:SEED.gateCriteria["Gate 0-1"], inputs:["顾客要求与CSR清单","类似件经验教训与保修数据","供应商名单与产能信息"], outputs:["跨职能团队RASIC","项目时序/时间计划","产品保证计划与风险缓解计划","初始特殊特性清单","CP时间计划与MSA倒排节点"]},
+  "Gate 2": {name:"产品设计与开发", code:"Gate 2", criterion:SEED.gateCriteria["Gate 2"], inputs:["设计输入与边界图","类似件/基础FMEA","顾客分类符号"], outputs:["DFMEA及A-1自评","特殊特性清单与符号对照矩阵","小组可行性承诺","原型CP","量具/试验设备要求(2.11)"]},
+  "Gate 3": {name:"过程设计与开发", code:"Gate 3", criterion:SEED.gateCriteria["Gate 3"], inputs:["批准版DFMEA","过程流程图","特殊特性清单","外包过程清单"], outputs:["PFMEA及A-7自评","过程流程图","试生产CP","PTC协议","防错确认与红兔子检查表","反应计划三段式","A-10关闭清单","3.8 MSA计划与3.9能力研究计划"]},
+  "Gate 4": {name:"产品与过程确认", code:"Gate 4", criterion:SEED.gateCriteria["Gate 4"], inputs:["试生产CP","3.8 MSA计划与3.9能力研究计划","量产5M条件"], outputs:["有效生产运行记录","4.2 MSA研究报告与整改闭环","Ppk报告+控制图","重评后的DFMEA/PFMEA","生产CP与安全投产退出准则","PPAP提交包","已签署PSW","PPAP状态台账"]},
+  "Gate 5": {name:"反馈评定与纠正", code:"Gate 5", criterion:SEED.gateCriteria["Gate 5"], inputs:["生产CP与OCAP","顾客反馈与保修数据","变更申请ECN"], outputs:["常态控制图+OCAP与Cpk报告","修订CP与LPA检查表","变更日志与再批准记录","经验教训清单与家族FMEA更新","PPAP归档清单与PPCN"]},
+  "PPAP": {name:"PPAP批准专项", code:"PPAP", criterion:SEED.gateCriteria["PPAP"], inputs:["1.1触发情形判定","顾客书面处置与提交等级","有效生产运行记录"], outputs:["变更判定单","PPAP提交计划与CSR清单","按S/R/*汇总的18项证据包","内部预审问题清单","已签署PSW与提交凭证","PPAP状态台账与临时批准跟踪"]}
+};
+const GATES = SEED.gates;
+const STORE_KEY = "apqp_ppap_pm_v2";
+
+const TEMPLATES = [
+  {id:"T01",gate:"Gate 0-1",name:"项目时间计划（0.10）",ref:"APQP 0.10",match:["时间计划"],
+   desc:"按 Gate 0-1 至 Gate 5 倒排里程碑，含 CSR 获取、样件、试生产、PPAP 提交与 SOP。",
+   cols:["序号","门径","关键里程碑","责任部门","责任人","计划开始","计划完成","实际完成","状态","备注"],rows:2},
+  {id:"T02",gate:"Gate 0-1",name:"跨职能团队 RASIC",ref:"APQP 0.1、0.2",match:["RASIC"],
+   desc:"明确各职能在 R(负责)/A(批准)/S(支持)/I(知会)/C(咨询) 中的角色分配。",
+   cols:["序号","活动/交付物","项目经理","工程","质量","制造","采购","物流","顾客代表"],rows:3},
+  {id:"T03",gate:"Gate 0-1",name:"产品保证计划与风险缓解计划",ref:"APQP 1.1、1.14",match:["产品保证计划","风险缓解"],
+   desc:"汇总顾客要求、设计目标、可靠性与质量目标、初期风险评估及缓解措施。",
+   cols:["序号","类别","要求/风险描述","目标值","应对措施","责任部门","责任人","截止日期","状态"],rows:3},
+  {id:"T04",gate:"Gate 0-1",name:"特殊特性清单（主数据链源头）",ref:"APQP 2.11、表 D1/P1",match:["特殊特性清单"],
+   desc:"单一主清单，贯穿 DFMEA→PFMEA→CP→WI→MSA/SPC→PPAP * 标记；顾客指定符号须原样采用。",
+   cols:["序号","特性编号","特性名称","类别(安全/法规/功能/装配)","顾客符号","组织符号","严重度S","DFMEA来源","PFMEA传递","CP控制方法","MSA/SPC覆盖","PPAP * 标记"],rows:3},
+  {id:"T05",gate:"Gate 0-1",name:"顾客特定要求（CSR）清单",ref:"IATF 16949 / APQP 1.1",match:["CSR","顾客特定要求"],
+   desc:"逐条登记顾客特殊要求、适用条款、落实方式与符合证据；与手册冲突时 CSR 优先。",
+   cols:["序号","CSR 来源文件","条款号","要求内容","适用门径","落实方式","责任部门","符合性证据","状态"],rows:3},
+
+  {id:"T06",gate:"Gate 2",name:"DFMEA（AIAG-VDA 七步法）",ref:"AIAG-VDA FMEA 第1版",
+   desc:"结构分析→功能分析→失效分析→风险分析(S/O/D/AP)→优化→结果文件化；S9-10 须识别特殊特性。",
+   match:["DFMEA","边界图","类似件","基础FMEA","分类符号"],
+   cols:["结构项","上级功能","功能要求","失效模式","失效后果","严重度S","失效起因","频度O","现行预防控制","探测度D","AP","特殊特性","优化措施","责任人","完成状态"],rows:3},
+  {id:"T07",gate:"Gate 2",name:"A-1 设计信息检查表",ref:"APQP 附录 A-1",match:["A-1"],
+   desc:"逐问自评，任一「否」须有批准的措施计划；第13问涉及顾客工程批准。",
+   cols:["问项号","检查内容","是/否/不适用","说明与证据","纠正措施","责任人","截止日期"],
+   preRows:[["1","设计记录是否完整（图纸/规范/数模）？"],["5","特殊特性是否已识别并分类？"],["6","特殊特性是否已传达到 PFMEA/CP？"],["12","DFMEA 是否经措施有效性验证后重评？"],["13","是否已取得顾客工程批准（如要求）？"]],rows:2},
+  {id:"T08",gate:"Gate 2",name:"量具/试验设备要求（2.11）",ref:"APQP 2.11",match:["量具","试验设备要求"],
+   desc:"按特殊特性识别所需量具、检具与试验设备，明确采购、校准与 MSA 计划。",
+   cols:["序号","特性编号","特性名称","量具/设备名称","规格与分辨率","自制/外购/顾客指定","供应商","交期","MSA 方法","责任人"],rows:3},
+
+  {id:"T09",gate:"Gate 3",name:"过程流程图",ref:"APQP 3.3",match:["过程流程图"],
+   desc:"按制造步骤与顺序描述过程流向，是 PFMEA 与控制计划的共同输入。",
+   cols:["工序号","工序名称","输入","加工/装配步骤","设备/工装","检验点","输出","不合格流向","特殊特性"],rows:4},
+  {id:"T10",gate:"Gate 3",name:"PFMEA（AIAG-VDA 七步法）",ref:"AIAG-VDA FMEA 第1版",match:["PFMEA"],
+   desc:"基于 DFMEA 与过程流程图识别制造过程失效风险，投产前完成并经 A-7 自评。",
+   cols:["工序/结构项","功能要求","失效模式","失效后果","严重度S","失效起因","频度O","现行预防控制","现行探测控制","探测度D","AP","特殊特性","优化措施","责任人","完成状态"],rows:3},
+  {id:"T11",gate:"Gate 3",name:"控制计划（CP 核心字段）",ref:"AIAG 控制计划参考手册第1版",match:["控制计划","CP"],
+   desc:"覆盖试生产/量产/安全投产四阶段；与过程流程图、PFMEA 三者一致；含防错确认、反应计划与安全投产附录。",
+   cols:["样件/试生产/量产","控制计划编号","零件号/名称","过程/工序","过程描述","设备/工装/量具","特性编号","产品特性","过程特性","规格/公差","特殊特性分类","测量方法","样本容量","检验频次","控制方法","反应计划","防错确认频次"],
+   preRows:[["试生产","CP-PT-001","","","","","","","","","","","","","","",""]],rows:2},
+  {id:"T12",gate:"Gate 3",name:"A-10 控制计划检查表",ref:"CP 手册附录 B-2；APQP A-10",match:["A-10"],
+   desc:"21 问评审，任一「否」须写关闭行动、对 APQP 过程的影响、单一责任人与截止日期；第11/20问需顾客批准。",
+   cols:["问项号","检查内容","是/否","说明与证据","关闭行动","单一责任人","截止日期"],
+   preRows:[["11","是否按顾客要求取得控制计划批准？"],["13","防错装置及其确认频次是否已列入 CP？"],["14","红兔子验证频次是否覆盖每设备/工站？"],["20","量产控制计划是否获顾客批准？"]],rows:2},
+  {id:"T13",gate:"Gate 3",name:"3.8 MSA 计划与 3.9 能力研究计划",ref:"APQP 3.8、3.9",match:["MSA 计划","能力研究计划"],
+   desc:"明确特性、量具、研究方法、样本、接受准则、责任人与节点；时序上 4.2 MSA 必须先于 4.3 能力研究。",
+   cols:["序号","特性编号","特性名称","量具/检查辅具","研究方法(GRR/计数型/替代)","样本量","接受准则(CSR优先)","计划日期","责任人","状态"],rows:3},
+
+  {id:"T14",gate:"Gate 4",name:"有效生产运行记录（PPAP 2.1）",ref:"PPAP 2.1",match:["有效生产","5M"],
+   desc:"1-8 小时、≥300 连续件、量产 5M（工装/量具/过程/材料/操作人员）；样件必须来自本次运行。",
+   cols:["项目","记录内容","填写值","核对(是/否)","备注"],
+   preRows:[["1","运行日期 / 班次"],["2","运行时长（1-8h）"],["3","连续生产数量（≥300 件）"],["4","生产现场与线体"],["5","工装/模具编号（与量产一致）"],["6","量具与检验设备（已校准、MSA合格）"],["7","材料批次与供方"],["8","操作人员（与量产一致）"],["9","控制计划全部检查项至少执行一次"],["10","样件去向（能力研究/MSA/尺寸/包装/主样件/提交）"]],rows:0},
+  {id:"T15",gate:"Gate 4",name:"MSA 研究报告（GR&R）",ref:"APQP 4.2；MSA 第4版 III-B",match:["MSA 研究","MSA研究报告","GRR","GR&R"],
+   desc:"计量型随机 10 件×3 人×3 次；%GRR≤10% 可接受、10-30% 有条件、>30% 拒收、ndc≥5，以 CSR 为准。",
+   cols:["零件号","评价人","试验次数","测量值1","测量值2","测量值3","测量值4","测量值5","测量值6","测量值7","测量值8","测量值9","测量值10"],
+   preRows:[["","评价人 A","第1次"],["","评价人 A","第2次"],["","评价人 A","第3次"]],rows:0},
+  {id:"T16",gate:"Gate 4",name:"Ppk 初始过程能力研究表",ref:"PPAP 2.2.11；SPC §9.3",match:["Ppk","能力研究报告","控制图"],
+   desc:"连续 25 子组×5 件（≥125 读数）；>1.67 满足、1.33-1.67 需评审、<1.33 须遏制+100%全检；稳态后方可报 Cpk。",
+   cols:["特性编号","特性名称","规格下限LSL","规格上限USL","子组数","样本量","均值X̄","组内σ","总变差S","Ppk","Cpk(稳定时)","判定","措施","责任人"],rows:3},
+  {id:"T17",gate:"Gate 4",name:"全尺寸测量结果表（2.2.9）",ref:"PPAP 2.2.9",match:["全尺寸"],
+   desc:"覆盖所有设计记录尺寸（参考尺寸除外），每个独立加工过程与每个模腔均需测量；指定一件作标准样品。",
+   cols:["序号","图纸项号","尺寸/公差","测量方法/量具","模腔/工位","实测值1","实测值2","实测值3","最大值","最小值","判定","报告编号"],rows:4},
+  {id:"T18",gate:"Gate 4",name:"PPAP 提交计划与 18 项 S/R/* 清单",ref:"PPAP 2.2、表4.1/4.2",match:["提交计划","证据包","提交包","18 项"],
+   desc:"提交等级由顾客指定（默认3）；按 S(提交)/R(保存)/ *(要求时提交) 对 18 项定责任人与节点。",
+   cols:["序号","PPAP 要求","节号","提交等级","S/R/*","责任人","计划完成日","文件路径","预审状态"],
+   preRows:[["1","设计记录","2.2.1","3","S"],["2","授权的工程更改文件","2.2.2","3","S"],["3","顾客工程批准","2.2.3","3","S"],["4","设计FMEA","2.2.4","3","S"],["5","过程流程图","2.2.5","3","S"],["6","过程FMEA","2.2.6","3","S"],["7","控制计划","2.2.7","3","S"],["8","测量系统分析研究","2.2.8","3","S"],["9","全尺寸测量结果","2.2.9","3","S"],["10","材料/性能试验结果","2.2.10","3","S"],["11","初始过程研究","2.2.11","3","S"],["12","合格实验室文件","2.2.12","3","S"],["13","外观批准报告AAR","2.2.13","3","S"],["14","生产件样品","2.2.14","3","S"],["15","标准样品","2.2.15","3","R"],["16","检查辅具","2.2.16","3","R"],["17","符合顾客特殊要求的记录","2.2.17","3","S"],["18","零件提交保证书PSW","2.2.18","3","S"]],rows:0},
+  {id:"T19",gate:"Gate 4",name:"PSW 零件提交保证书（附录 A，27 字段）",ref:"PPAP 2.2.18、附录 A",match:["PSW"],
+   desc:"每个顾客零件编号一份；字段8重量为随机10件均值、kg 四位；字段23/24须与有效生产记录一致；字段27由经授权的组织代表签署。",
+   cols:["字段号","字段名称","填写内容","填写说明"],
+   preRows:[["1","零件名称","",""],["2a","顾客零件编号","",""],["2b","组织零件编号","",""],["3","图纸号","",""],["4","图纸变更等级与批准日期","",""],["5","附加工程变更","",""],["6","安全/法规项","",""],["7","采购订单号","",""],["8","零件重量（kg，0.0000）","","随机10件分别称重取平均，不含包装"],["9","检具信息（如适用）","",""],["10","检具编号（如适用）","",""],["11","组织名称与供方代码","",""],["12","生产地址","","完整地址"],["13","顾客名称与部门","",""],["14","顾客采购人员","",""],["15","适用范围（车型/发动机）","",""],["16","关注物质信息（IMDS 模块号/版本/日期）","","CSR 优先"],["17","聚合物标示","","是/否/n/a"],["18","提交原因","","散装材料加选其他并注明"],["19","提交等级","","填顾客要求的等级，默认3"],["20","提交结果（尺寸/材料/性能/外观/统计）","",""],["21","是否存在不符合项","",""],["22","成型模/多模腔/生产过程标识","",""],["23","有效生产零件数量","","与运行记录一致，不得估算"],["24","有效运行小时数","","与运行记录一致"],["25","解释说明","",""],["26","顾客工具标示","","顾客填写"],["27","经授权的组织代表签名/职务/联系方式","","签署即承担符合性声明责任"]],rows:0},
+  {id:"T20",gate:"Gate 4",name:"PPAP 状态台账（5.2）",ref:"PPAP 5.2、第6部分",match:["PPAP 状态","状态台账"],
+   desc:"跟踪批准/临时批准/拒收；临时批准须限量限时、挂纠正计划并跟踪转正；记录保存在用期+1个日历年。",
+   cols:["零件号","提交日期","提交等级","顾客批准状态","临时批准数量上限","临时批准到期日","纠正措施计划","再提交/转正日期","归档路径","责任人"],rows:3},
+
+  {id:"T21",gate:"Gate 5",name:"变更日志与经验教训（1.15、5.4）",ref:"APQP 1.15、5.4、A-8",match:["变更日志","经验教训","ECN","变更申请"],
+   desc:"每项 APQP 输出必含原因/申请人/批准人/日期；经验教训固化回家族 FMEA/控制计划并横向展开。",
+   cols:["序号","日期","类别(变更/教训)","原因/主题","影响门径","内容描述","申请人","批准人","固化去向","状态"],rows:3},
+  {id:"T22",gate:"Gate 5",name:"控制图 OCAP 与反应计划",ref:"APQP 5.1；SPC §6.6、§10.2.3",match:["OCAP","反应计划","控制图"],
+   desc:"三段式反应计划：①遏制 ②阻止再发生 ③恢复受控后放行；明确单一责任人、隔离范围与效果验证。",
+   cols:["特性编号","控制图类型","判异规则","①遏制措施","②阻止再发生","③恢复受控放行","单一责任人","隔离追溯范围","100%全检触发条件","效果验证记录"],rows:3},
+
+  {id:"T23",gate:"Gate 0-1",name:"供应商与产能评估表（含外包过程）",ref:"APQP 1.14、A-7 第5问",match:["供应商名单","产能","外包"],
+   desc:"评估关键供方资质、产能、交期与外包过程控制接口；高风险供应商须在 Gate 1 明确边界。",
+   cols:["序号","采购件/外包过程","供方名称","自制/外购/外包","资质状态","产能(件/班)","交期(周)","风险评估","控制接口","责任人"],rows:3},
+  {id:"T24",gate:"Gate 2",name:"小组可行性承诺（APQP E-2）",ref:"APQP 2.13、附录 E-2",match:["可行性承诺"],
+   desc:"跨职能团队对设计记录、特殊特性、产能、量具、外包与成本等逐项承诺；顾客设计所有权不免除组织可行性评审。",
+   cols:["序号","可行性检查项","是/否/待定","说明与证据","风险及缓解措施","责任人","截止日期"],
+   preRows:[["1","设计记录与规范是否充分、可读？"],["2","特殊特性能否被制造与测量？"],["3","过程能力目标是否可达（含CSR）？"],["4","工装、量具、设备与产能是否满足？"],["5","外包过程与分供方是否受控？"]],rows:2},
+  {id:"T25",gate:"Gate 3",name:"PTC 与最后控制点协议（CP 1.3）",ref:"CP 第1版 1.3",match:["PTC"],
+   desc:"组织与顾客就产品/过程特性（PTC）及最后控制点达成一致；须在试生产控制计划批准前或同时完成。",
+   cols:["特性编号","特性名称","顾客符号","组织符号","失效后果","控制类型(防错/检验)","最后控制点工序","分供方对齐状态","顾客代表确认","确认日期"],rows:3},
+  {id:"T26",gate:"Gate 3",name:"防错确认与红兔子验证表",ref:"CP 第1版 1.4、2.4；A-10 13/14",match:["防错","红兔子"],
+   desc:"防错装置确认方法与频次须遏制自上次良好验证以来的产品；红兔子样件处于或刚好在规格限外，失效即停线加严。",
+   cols:["设备/工站","防错装置编号","防错类型","确认方法","确认频次","红兔子样件编号","验证日期","验证结果","失效处置(停线/加严)","责任人"],rows:3},
+  {id:"T27",gate:"Gate 5",name:"顾客反馈与保修问题分析表",ref:"APQP 5.1、5.4",match:["顾客反馈","保修"],
+   desc:"汇总顾客抱怨、退货、保修与现场失效，触发 8D 与 FMEA/CP 回流更新，并横向展开至类似件。",
+   cols:["序号","发生日期","顾客/市场","零件号","问题描述","数量","严重度","根因(发生/流出/系统)","围堵与纠正措施","回流更新(FMEA/CP)","横向展开","关闭状态"],rows:3},
+  {id:"T28",gate:"Gate 5",name:"PPCN 产品/过程更改通知与归档清单",ref:"PPAP 第3部分、第6部分",match:["PPCN","归档"],
+   desc:"表 3.1 变更通知使用 PPCN（25 字段），指南口径至少提前 6 周提交顾客；PPAP 记录保存在用期＋1 个日历年。",
+   cols:["序号","变更类型(表3.1/3.2)","变更内容","影响零件号","实施日期","顾客通知日期","顾客书面处置","PPCN 编号","归档路径","保存期限"],rows:3},
+  {id:"T29",gate:"PPAP",name:"PPAP 触发判定与内部预审表",ref:"PPAP 1.1、表3.1/3.2、2.2",match:["触发情形","顾客书面处置","变更判定单","内部预审"],
+   desc:"对照 1.1 四情形与表 3.1 通知 / 表 3.2 提交，取得经授权的顾客代表书面处置；内部预审通过后方可提交。",
+   cols:["序号","判定项","适用情形","通知/提交","顾客代表书面处置","证据编号","预审结论","责任人","日期"],
+   preRows:[["1","1.1 新零件/产品","","","","","","",""],["2","1.1 对不符合的纠正","","","","","","",""],["3","1.1 工程变更引起的改变","","","","","","",""],["4","表3.1 计划内变更通知","","","","","","",""],["5","表3.2 必须提交 PPAP","","","","","","",""]],rows:2}
+];
+function matchTemplate(name){
+  const hits=TEMPLATES.filter(t=>t.match.some(k=>name.includes(k)));
+  return hits[0]||null;
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2400); }
+
+function makeChecklist(){
+  return SEED.items.map((r,i)=>({
+    id:"C"+String(i+1).padStart(3,"0"), gate:r[0], category:r[1], item:r[2], ref:r[3], attr:r[4], owner:r[5],
+    verdict:"未开始", action:"", due:"", actionOwner:"", actionStatus:"未闭环", closeEvidence:""
+  }));
+}
+function makeArtifacts(gate){
+  const m=GATE_META[gate];
+  return {
+    inputs:m.inputs.map(n=>({name:n,path:"",note:""})),
+    outputs:m.outputs.map(n=>({name:n,path:"",version:"",note:""}))
+  };
+}
+function makeProject(p){
+  const gates={};
+  GATES.forEach(g=>{
+    gates[g]={status:"未开始",confirmBy:"",confirmDate:"",confirmResult:"",confirmNote:"",artifacts:makeArtifacts(g)};
+  });
+  return Object.assign({
+    id:uid(), code:"", name:"", customer:"", designResp:"有设计责任", csr:"", submitLevel:"3",
+    sop:"", manager:"", status:"进行中", demo:false,
+    checklist:makeChecklist(), actions:[], changeLog:[], lessons:[], ppap:{result:"未提交",limitQty:"",limitDate:"",resubmit:""},
+    confirmations:[], gates, created:today()
+  }, p||{});
+}
+function dayOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function demoDone(p,g,by,result){
+  p.checklist.filter(c=>c.gate===g).forEach(c=>c.verdict="是");
+  const st=p.gates[g]; st.status=result||"已放行"; st.confirmResult=result||"放行";
+  st.confirmBy=by||"示例确认人"; st.confirmDate=dayOffset(-5); st.confirmNote="示例确认记录，可删除";
+  st.artifacts.inputs.forEach(a=>a.path="D:\\APQP\\"+p.code+"\\"+g+"\\输入\\"+a.name+".pdf");
+  st.artifacts.outputs.forEach(a=>a.path="D:\\APQP\\"+p.code+"\\"+g+"\\输出\\"+a.name+".pdf");
+  p.confirmations.push({gate:g,result:st.confirmResult,by:st.confirmBy,date:st.confirmDate,note:st.confirmNote});
+}
+function demoOpen(p,g,idx,owner,due,status){
+  const c=p.checklist.filter(x=>x.gate===g)[idx]; if(!c)return;
+  c.verdict="否"; c.action="针对「"+c.item+"」补充措施并关闭"; c.actionOwner=owner||"工程"; c.due=due;
+  c.actionStatus=status||"未闭环"; c.closeEvidence="";
+}
+function demoProjects(){
+  const P=[];
+  // 1. 早期阶段：Gate0-1 已放行，Gate2 进行中，1 项开口（未逾期）
+  let p=makeProject({code:"DEMO-001",name:"转向节总成",customer:"示例主机厂A",designResp:"无设计责任",
+    csr:"提交等级3；AAR随PSW提交",submitLevel:"3",sop:dayOffset(180),manager:"张工",status:"进行中",demo:true});
+  demoDone(p,"Gate 0-1");
+  p.checklist.filter(c=>c.gate==="Gate 2").slice(0,3).forEach(c=>c.verdict="是");
+  demoOpen(p,"Gate 2",3,"工程",dayOffset(20));
+  p.gates["Gate 2"].status="进行中"; P.push(p);
+
+  // 2. Gate4 进行中、PPAP 临时批准、有条件放行、含逾期措施
+  p=makeProject({code:"DEMO-002",name:"制动卡钳总成",customer:"示例主机厂A",designResp:"有设计责任",
+    csr:"Ppk≥1.67；临时批准需限量",submitLevel:"3",sop:dayOffset(35),manager:"李工",status:"进行中",demo:true});
+  ["Gate 0-1","Gate 2","Gate 3"].forEach(g=>demoDone(p,g));
+  p.checklist.filter(c=>c.gate==="Gate 4").slice(0,9).forEach(c=>c.verdict="是");
+  demoOpen(p,"Gate 4",9,"质量",dayOffset(-10));
+  demoOpen(p,"Gate 4",10,"制造",dayOffset(12));
+  p.gates["Gate 4"].status="有条件放行"; p.gates["Gate 4"].confirmResult="有条件放行";
+  p.gates["Gate 4"].confirmBy="示例确认人"; p.gates["Gate 4"].confirmDate=dayOffset(-2);
+  p.gates["Gate 4"].confirmNote="Ppk 未达顾客目标，限量发运并限期整改";
+  p.confirmations.push({gate:"Gate 4",result:"有条件放行",by:p.gates["Gate 4"].confirmBy,date:p.gates["Gate 4"].confirmDate,note:p.gates["Gate 4"].confirmNote});
+  p.ppap={result:"临时批准",limitQty:"500 件",limitDate:dayOffset(25),resubmit:"待整改后再次提交"};
+  P.push(p);
+
+  // 3. 全部门径已放行、项目已批准、PPAP 完全批准、43 项全通过
+  p=makeProject({code:"DEMO-003",name:"空调压缩机支架",customer:"示例主机厂B",designResp:"有设计责任",
+    csr:"提交等级3；全尺寸报告需CMM",submitLevel:"3",sop:dayOffset(-30),manager:"王工",status:"已批准",demo:true});
+  GATES.forEach(g=>demoDone(p,g));
+  p.ppap={result:"批准",limitQty:"",limitDate:"",resubmit:""};
+  P.push(p);
+
+  // 4. Gate3 退回、多个开口项（均未逾期）、PPAP 未提交
+  p=makeProject({code:"DEMO-004",name:"轮毂轴承单元",customer:"示例主机厂B",designResp:"有设计责任",
+    csr:"特殊特性需红兔子验证",submitLevel:"3",sop:dayOffset(120),manager:"赵工",status:"进行中",demo:true});
+  ["Gate 0-1","Gate 2"].forEach(g=>demoDone(p,g));
+  p.checklist.filter(c=>c.gate==="Gate 3").slice(0,4).forEach(c=>c.verdict="是");
+  demoOpen(p,"Gate 3",4,"质量",dayOffset(15));
+  demoOpen(p,"Gate 3",6,"工程",dayOffset(18));
+  demoOpen(p,"Gate 3",8,"质量",dayOffset(25));
+  p.gates["Gate 3"].status="退回"; p.gates["Gate 3"].confirmResult="退回";
+  p.gates["Gate 3"].confirmBy="示例确认人"; p.gates["Gate 3"].confirmDate=dayOffset(-3);
+  p.gates["Gate 3"].confirmNote="防错确认频次与MSA计划未闭环，退回补充";
+  p.confirmations.push({gate:"Gate 3",result:"退回",by:p.gates["Gate 3"].confirmBy,date:p.gates["Gate 3"].confirmDate,note:p.gates["Gate 3"].confirmNote});
+  P.push(p);
+
+  // 5. 项目暂停、Gate2 待人工确认、PPAP 拒收、含逾期
+  p=makeProject({code:"DEMO-005",name:"线束接插件",customer:"示例主机厂C",designResp:"无设计责任",
+    csr:"CSR 需顾客工程批准",submitLevel:"2",sop:dayOffset(90),manager:"孙工",status:"暂停",demo:true});
+  demoDone(p,"Gate 0-1");
+  p.checklist.filter(c=>c.gate==="Gate 2").slice(0,4).forEach(c=>c.verdict="是");
+  demoOpen(p,"Gate 2",4,"采购",dayOffset(-6));
+  demoOpen(p,"Gate 2",5,"工程",dayOffset(30));
+  p.gates["Gate 2"].status="待人工确认";
+  p.ppap={result:"拒收",limitQty:"",limitDate:"",resubmit:"纠正措施完成后重新提交"};
+  P.push(p);
+
+  // 6. Gate4 已放行、进入 Gate5、提交等级2、无设计责任、2 项未闭环（1 逾期）
+  p=makeProject({code:"DEMO-006",name:"底盘控制臂",customer:"示例主机厂C",designResp:"无设计责任",
+    csr:"提交等级2",submitLevel:"2",sop:dayOffset(60),manager:"周工",status:"进行中",demo:true});
+  ["Gate 0-1","Gate 2","Gate 3","Gate 4","PPAP"].forEach(g=>demoDone(p,g));
+  p.checklist.filter(c=>c.gate==="Gate 5").slice(0,3).forEach(c=>c.verdict="是");
+  demoOpen(p,"Gate 5",3,"质量",dayOffset(-3));
+  demoOpen(p,"Gate 5",4,"工程",dayOffset(22));
+  p.gates["Gate 5"].status="进行中";
+  p.ppap={result:"批准",limitQty:"",limitDate:"",resubmit:""};
+  P.push(p);
+  return P;
+}
+function load(){
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){const d=JSON.parse(raw); if(d&&Array.isArray(d.projects)) return d;} }catch(e){}
+  const d={projects:demoProjects()};
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){}
+  return d;
+}
+let DB=load();
+function save(d){ if(d!==undefined) DB=d; try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ toast("本地存储不可用，本次修改仅保留在当前页面"); } }
+let curProj=null, curGate=null, curTab="gate";
+
+function gateStats(p,g){
+  const list=p.checklist.filter(c=>c.gate===g);
+  const applicable=list.filter(c=>c.verdict!=="不适用");
+  const done=applicable.filter(c=>c.verdict==="是").length;
+  const open=applicable.filter(c=>c.verdict==="否"||c.verdict==="待定").length;
+  const unclosed=applicable.filter(c=>(c.verdict==="否"||c.verdict==="待定")&&c.actionStatus!=="已关闭").length;
+  const pct=applicable.length?Math.round(done/applicable.length*100):0;
+  return {total:list.length,applicable:applicable.length,done,open,unclosed,pct};
+}
+function projStats(p){
+  const all=p.checklist.filter(c=>c.verdict!=="不适用");
+  const done=all.filter(c=>c.verdict==="是").length;
+  const pct=all.length?Math.round(done/all.length*100):0;
+  const unclosed=p.checklist.filter(c=>(c.verdict==="否"||c.verdict==="待定")&&c.actionStatus!=="已关闭").length;
+  const overdue=p.checklist.filter(c=>(c.verdict==="否"||c.verdict==="待定")&&c.actionStatus!=="已关闭"&&c.due&&c.due<today()).length;
+  const waiting=GATES.filter(g=>p.gates[g].status==="待人工确认").length;
+  const current=GATES.find(g=>p.gates[g].status!=="已放行")||"Gate 5";
+  return {pct,done,total:all.length,unclosed,overdue,waiting,current};
+}
+function statusBadge(s){
+  const m={"已放行":"ok","有条件放行":"warn","待人工确认":"info","退回":"danger","进行中":"warn","未开始":"muted","已批准":"ok","未提交":"muted","临时批准":"warn","拒收":"danger","已关闭":"ok","未闭环":"danger"};
+  return '<span class="badge '+(m[s]||"muted")+'">'+esc(s)+'</span>';
+}
+
+function renderDash(){
+  const ps=DB.projects;
+  const total=ps.length, waiting=ps.reduce((a,p)=>a+projStats(p).waiting,0);
+  const unclosed=ps.reduce((a,p)=>a+projStats(p).unclosed,0);
+  const overdue=ps.reduce((a,p)=>a+projStats(p).overdue,0);
+  const approved=ps.filter(p=>p.gates["Gate 5"].status==="已放行").length;
+  document.getElementById("kpis").innerHTML=
+    kpi(total,"项目总数","")+kpi(total-approved,"在研项目","")+kpi(waiting,"待人工确认门径","warn")+
+    kpi(unclosed,"未闭环措施","")+kpi(overdue,"逾期预警","alert");
+
+  const cust=document.getElementById("fltCustomer"), old=cust.value;
+  cust.innerHTML='<option value="">全部顾客</option>'+[...new Set(ps.map(p=>p.customer).filter(Boolean))].map(c=>'<option>'+esc(c)+'</option>').join("");
+  cust.value=old;
+  const fc=cust.value, fs=document.getElementById("fltStatus").value;
+  const list=ps.filter(p=>(!fc||p.customer===fc)&&(!fs||p.status===fs));
+  document.getElementById("projectGrid").innerHTML = list.length? list.map(p=>{
+    const s=projStats(p);
+    const cls=s.overdue>0?"warn":(s.pct===100?"ok":"");
+    return '<div class="pcard'+(p.demo?" demo":"")+'">'+
+      '<div class="row"><b class="pt">'+esc(p.code||"未编号")+'</b><span class="spacer"></span>'+(p.demo?'<span class="badge warn">示例数据</span>':"")+statusBadge(p.status)+'</div>'+
+      '<div class="pmeta">'+esc(p.name||"未命名项目")+' · '+esc(p.customer||"未填顾客")+'</div>'+
+      '<div class="pmeta">当前门：<b>'+esc(s.current)+'</b> · PPAP状态：'+statusBadge(p.ppap.result)+'</div>'+
+      '<div class="row" style="margin-top:8px"><span class="sub">整体检查表完成率 '+s.pct+'%（'+s.done+'/'+s.total+'）</span><span class="spacer"></span>'+
+      (s.unclosed?'<span class="badge danger">'+s.unclosed+' 项未闭环</span>':'<span class="badge ok">无开口项</span>')+'</div>'+
+      '<div class="bar"><i class="'+cls+'" style="width:'+s.pct+'%"></i></div>'+
+      '<div class="pact"><button class="primary sm" onclick="openProject(\''+p.id+'\')">进入项目</button>'+
+      '<button class="sm" onclick="editProject(\''+p.id+'\')">编辑档案</button>'+
+      '<button class="danger sm" onclick="delProject(\''+p.id+'\')">删除</button></div>'+
+    '</div>';
+  }).join("") : '<div class="empty">暂无项目，点击「新建项目」开始</div>';
+  renderAnalysis();
+}
+function kpi(n,l,c){ return '<div class="kpi '+c+'"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>'; }
+function getPath(o,p){ return String(p).split(".").reduce((a,k)=>a==null?undefined:a[k],o); }
+function renderAnalysis(){
+  const dimSel=document.getElementById("anDim").value;
+  const dim=dimSel==="custom" ? (document.getElementById("anCustom").value.trim()||"customer") : dimSel;
+  const metric=document.getElementById("anMetric").value;
+  document.getElementById("anCustom").style.display = dimSel==="custom" ? "" : "none";
+  const groups={};
+  DB.projects.forEach(p=>{
+    const v=dim==="current" ? projStats(p).current : getPath(p,dim);
+    const key=String(v==null||v===""?"未填写":v);
+    if(!groups[key]) groups[key]={key,count:0,pctSum:0,unclosed:0,overdue:0};
+    const s=projStats(p), g=groups[key];
+    g.count++; g.pctSum+=s.pct; g.unclosed+=s.unclosed; g.overdue+=s.overdue;
+  });
+  const rows=Object.values(groups).map(g=>({key:g.key,count:g.count,pct:Math.round(g.pctSum/g.count),unclosed:g.unclosed,overdue:g.overdue}));
+  const metricLabel={count:"项目数",pct:"平均完成率",unclosed:"未闭环措施",overdue:"逾期数"}[metric];
+  rows.sort((a,b)=>b[metric]-a[metric]);
+  const max=Math.max(1,...rows.map(r=>r[metric]));
+  const dimNames={current:"当前门径",customer:"顾客",status:"项目状态","ppap.result":"PPAP 批准状态",designResp:"设计责任",submitLevel:"提交等级"};
+  const dimName=dimNames[dim]||dim;
+  if(!rows.length){ document.getElementById("analysisBody").innerHTML='<div class="empty">暂无项目数据</div>'; return; }
+  let h='<div class="sub" style="margin-bottom:8px">按 <b>'+esc(dimName)+'</b> 分组，按 <b>'+metricLabel+'</b> 降序 · 共 '+DB.projects.length+' 个项目</div>';
+  h+='<div class="tw"><table><thead><tr><th style="width:180px">'+esc(dimName)+'</th><th class="c" style="width:70px">项目数</th>'+
+    '<th class="c" style="width:95px">平均完成率</th><th class="c" style="width:90px">未闭环措施</th><th class="c" style="width:70px">逾期数</th><th>对比（按'+metricLabel+'）</th></tr></thead><tbody>';
+  rows.forEach(r=>{
+    const w=Math.round(r[metric]/max*100);
+    const disp=metric==="pct"?r[metric]+"%":r[metric];
+    h+='<tr><td><b>'+esc(r.key)+'</b></td><td class="c">'+r.count+'</td><td class="c">'+r.pct+'%</td>'+
+      '<td class="c">'+(r.unclosed?'<span class="badge danger">'+r.unclosed+'</span>':'0')+'</td>'+
+      '<td class="c">'+(r.overdue?'<span class="badge danger">'+r.overdue+'</span>':'0')+'</td>'+
+      '<td><div class="row"><div class="bar" style="flex:1;margin:0"><i class="'+(r.overdue?"warn":"")+'" style="width:'+w+'%"></i></div><span class="sub" style="width:44px;text-align:right">'+disp+'</span></div></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  const top=rows[0], risk=rows.slice().sort((a,b)=>b.overdue-a.overdue)[0];
+  h+='<div class="note">洞察：<b>'+esc(top.key)+'</b> 在「'+metricLabel+'」上居首（'+(metric==="pct"?top[metric]+"%":top[metric])+
+    '）；'+(risk&&risk.overdue>0?'<b>'+esc(risk.key)+'</b> 逾期措施最多（'+risk.overdue+' 项），建议优先清理。':'当前无逾期措施。')+'</div>';
+  document.getElementById("analysisBody").innerHTML=h;
+}
+
+function openProject(id){ curProj=id; curGate=GATES.find(g=>DB.projects.find(p=>p.id===id).gates[g].status!=="已放行")||GATES[0]; curTab="gate"; switchView("proj"); renderProj(); }
+function switchView(v){
+  document.querySelectorAll(".view").forEach(e=>e.classList.remove("on"));
+  document.getElementById("view-"+v).classList.add("on");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
+}
+
+function renderProj(){
+  const p=DB.projects.find(x=>x.id===curProj);
+  if(!p){ document.getElementById("projBody").innerHTML='<div class="card empty">请先在总体进度页新建或选择一个项目</div>'; return; }
+  const s=projStats(p);
+  let h='<div class="card"><h2>'+esc(p.code)+' · '+esc(p.name)+
+    (p.demo?' <span class="badge warn">示例数据</span>':"")+statusBadge(p.status)+
+    '<span class="spacer"></span><button class="sm" onclick="editProject(\''+p.id+'\')">编辑档案</button>'+
+    '<button class="sm" onclick="switchView(\'dash\')">返回列表</button></h2>'+
+    '<div class="row sub" style="gap:18px"><span>顾客：'+esc(p.customer)+'</span><span>设计责任：'+esc(p.designResp)+'</span>'+
+    '<span>提交等级：Level '+esc(p.submitLevel)+'</span><span>计划SOP：'+esc(p.sop)+'</span><span>PM：'+esc(p.manager)+'</span>'+
+    '<span>CSR：'+esc(p.csr||"无")+'</span></div>'+
+    '<div class="note">整体完成率 <b>'+s.pct+'%</b> · 未闭环措施 <b>'+s.unclosed+'</b> 项 · 逾期 <b>'+s.overdue+'</b> 项 · 当前门径 <b>'+esc(s.current)+'</b></div>'+
+    '<div class="timeline">'+GATES.map(g=>{
+      const gs=gateStats(p,g), st=p.gates[g].status;
+      return '<button class="gnode'+(curGate===g?" on":"")+'" onclick="pickGate(\''+g+'\')">'+
+        '<div class="gn">'+esc(g)+'</div><div class="gt">'+esc(GATE_META[g].name)+'</div>'+
+        '<div class="gp">'+gs.pct+'% · '+gs.done+'/'+gs.applicable+'</div>'+
+        '<div style="margin-top:5px">'+statusBadge(st)+(gs.unclosed?' <span class="badge danger">'+gs.unclosed+'</span>':"")+'</div></button>';
+    }).join("")+'</div></div>';
+
+  h+='<div class="card"><div class="tabs">'+
+    tab("gate","门径详情",curTab)+tab("actions","措施计划台账 ("+p.checklist.filter(c=>c.action).length+")",curTab)+
+    tab("changelog","变更日志",curTab)+tab("lessons","经验教训",curTab)+tab("ppap","PPAP 状态",curTab)+
+    '</div><div id="tabContent"></div></div>';
+  document.getElementById("projBody").innerHTML=h;
+  renderTab(p);
+}
+function tab(k,label,cur){ return '<button class="'+(cur===k?"on":"")+'" onclick="pickTab(\''+k+'\')">'+label+'</button>'; }
+function pickGate(g){ curGate=g; curTab="gate"; renderProj(); }
+function pickTab(t){ curTab=t; renderProj(); }
+
+function renderTab(p){
+  const el=document.getElementById("tabContent");
+  if(curTab==="gate") el.innerHTML=renderGate(p);
+  else if(curTab==="actions") el.innerHTML=renderActions(p);
+  else if(curTab==="changelog") el.innerHTML=renderChangeLog(p);
+  else if(curTab==="lessons") el.innerHTML=renderLessons(p);
+  else if(curTab==="ppap") el.innerHTML=renderPPAP(p);
+}
+
+function renderGate(p){
+  const g=curGate, m=GATE_META[g], gs=gateStats(p,g), st=p.gates[g];
+  const blockers=[];
+  if(gs.unclosed>0) blockers.push(gs.unclosed+" 项检查表开口措施未关闭");
+  const missingIn=st.artifacts.inputs.filter(a=>!a.path.trim()).length;
+  const missingOut=st.artifacts.outputs.filter(a=>!a.path.trim()).length;
+  if(missingIn) blockers.push(missingIn+" 项输入产物未登记上传地址");
+  if(missingOut) blockers.push(missingOut+" 项输出产物未登记上传地址");
+  let h='<h2>'+esc(g)+' · '+esc(m.name)+' '+statusBadge(st.status)+
+    '<span class="spacer"></span><span class="sub">门径放行判据：'+esc(m.criterion)+'</span></h2>';
+  if(blockers.length) h+='<div class="note warn"><b>人工确认前请核对阻塞项：</b>'+blockers.join("；")+'。系统不自动放行；如确需推进，由确认人显式选择「有条件放行」并记录理由。</div>';
+
+  h+='<h3>① 输入产物（上传地址：路径登记）</h3>'+artTable(p,g,"inputs",st.artifacts.inputs);
+  h+='<h3>② 输出产物（上传地址：路径登记）</h3>'+artTable(p,g,"outputs",st.artifacts.outputs);
+
+  h+='<h3>③ 门径检查表（本门 '+gs.total+' 项 · 已完成 '+gs.done+'/'+gs.applicable+' · '+gs.pct+'%）</h3>'+
+    '<div class="tw"><table><thead><tr><th style="width:40px">#</th><th style="width:110px">类别</th><th>检查项 / 交付物</th><th style="width:150px">手册依据</th>'+
+    '<th style="width:60px">属性</th><th style="width:66px">主责</th><th style="width:100px">判定</th></tr></thead><tbody>';
+  p.checklist.filter(c=>c.gate===g).forEach(c=>{
+    const tag=c.attr==="要求"?'<span class="badge req">要求</span>':'<span class="badge gd">指南</span>';
+    h+='<tr><td class="c">'+c.id+'</td><td>'+esc(c.category)+'</td><td>'+esc(c.item)+
+      (c.action?'<div class="sub">措施：'+esc(c.action)+' · 责任人 '+esc(c.actionOwner||"待定")+' · 截止 '+esc(c.due||"待定")+' · '+statusBadge(c.actionStatus)+'</div>':"")+
+      '</td><td class="sub">'+esc(c.ref)+'</td><td class="c">'+tag+'</td><td class="c">'+esc(c.owner)+'</td>'+
+      '<td><select onchange="setVerdict(\''+c.id+'\',this.value)">'+
+      ["未开始","是","否","待定","不适用"].map(v=>'<option'+(c.verdict===v?" selected":"")+'>'+v+'</option>').join("")+
+      '</select></td></tr>';
+  });
+  h+='</tbody></table></div>';
+
+  h+='<h3>④ 人工确认放行</h3><div class="formgrid">'+
+    fld("确认结论","<select id='cfResult'>"+["未确认","放行","有条件放行","退回"].map(v=>'<option'+(st.confirmResult===v?" selected":"")+'>'+v+'</option>').join("")+"</select>")+
+    fld("确认人","<input id='cfBy' value='"+esc(st.confirmBy)+"' placeholder='人工确认人姓名'>")+
+    fld("确认日期","<input id='cfDate' type='date' value='"+esc(st.confirmDate||today())+"'>")+
+    fld("确认意见 / 理由","<input id='cfNote' value='"+esc(st.confirmNote)+"' placeholder='有条件放行或退回时必填'>")+
+    '</div><div class="row" style="margin-top:10px"><button class="primary" onclick="saveConfirm()">保存人工确认记录</button>'+
+    '<span class="sub">确认记录计入审计日志，系统不会自动过门。</span></div>';
+
+  if(p.confirmations.filter(x=>x.gate===g).length){
+    h+='<h4>本门历史确认记录</h4><div class="tw"><table><thead><tr><th>日期</th><th>结论</th><th>确认人</th><th>意见</th></tr></thead><tbody>'+
+      p.confirmations.filter(x=>x.gate===g).slice().reverse().map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+statusBadge(x.result)+'</td><td>'+esc(x.by)+'</td><td>'+esc(x.note)+'</td></tr>').join("")+
+      '</tbody></table></div>';
+  }
+  return h;
+}
+function fld(l,inner){ return '<div class="fld"><label>'+l+'</label>'+inner+'</div>'; }
+function artTable(p,g,type,arr){
+  return '<div class="tw"><table><thead><tr><th style="width:36px">#</th><th>产物名称</th><th style="width:40%">上传地址（本地路径 / 服务器路径）</th>'+
+    (type==="outputs"?'<th style="width:70px">版本</th>':"")+'<th style="width:130px">备注</th><th style="width:104px">操作</th></tr></thead><tbody>'+
+    arr.map((a,i)=>{
+      const tpl=matchTemplate(a.name);
+      return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(a.name)+
+        (tpl?' <span class="badge info" title="有实物模板">模板</span>':"")+'</td>'+
+      '<td><input value="'+esc(a.path)+'" placeholder="如 D:\\APQP\\项目号\\'+esc(g)+'\\..." onchange="setArt(\''+g+'\',\''+type+'\','+i+',\'path\',this.value)"></td>'+
+      (type==="outputs"?'<td><input value="'+esc(a.version||"")+'" onchange="setArt(\''+g+'\',\''+type+'\','+i+',\'version\',this.value)"></td>':"")+
+      '<td><input value="'+esc(a.note||"")+'" onchange="setArt(\''+g+'\',\''+type+'\','+i+',\'note\',this.value)"></td>'+
+      '<td class="c">'+(tpl?'<button class="sm" onclick="openTemplate(\''+tpl.id+'\')">实物模板</button> ':"")+
+      '<button class="sm danger" onclick="delArt(\''+g+'\',\''+type+'\','+i+')">删</button></td></tr>';
+    }).join("")+
+    '</tbody></table></div><div class="row" style="margin-top:6px">'+
+    '<input id="newArt_'+type+'" placeholder="先填产物名称，回车或点按钮添加" style="max-width:300px" onkeydown="if(event.key===\'Enter\')addArt(\''+g+'\',\''+type+'\')">'+
+    '<button class="sm" onclick="addArt(\''+g+'\',\''+type+'\')">+ 添加产物</button></div>';
+}
+
+function setVerdict(id,v){
+  const p=DB.projects.find(x=>x.id===curProj), c=p.checklist.find(x=>x.id===id);
+  c.verdict=v;
+  if((v==="否"||v==="待定")&&!c.action){
+    c.action="针对「"+c.item+"」制定纠正/关闭措施，明确责任人与截止日期";
+    c.actionStatus="未闭环"; c.actionOwner=c.owner;
+  }
+  if(v==="是"||v==="不适用"){ c.actionStatus="已关闭"; }
+  const g=p.gates[c.gate];
+  if(g.status==="已放行"||g.status==="有条件放行") g.status="待人工确认";
+  save(); renderProj();
+  if(v==="否"||v==="待定") toast("已生成开口项，请到「措施计划台账」补充责任人与截止日期");
+}
+function setArt(g,type,i,k,v){ const p=DB.projects.find(x=>x.id===curProj); p.gates[g].artifacts[type][i][k]=v; save(); }
+function delArt(g,type,i){ const p=DB.projects.find(x=>x.id===curProj); p.gates[g].artifacts[type].splice(i,1); save(); renderProj(); }
+function addArt(g,type){
+  const inp=document.getElementById("newArt_"+type);
+  const n=inp?inp.value.trim():"";
+  if(!n){ toast("请先填写新增产物名称，再点击添加"); if(inp)inp.focus(); return; }
+  const p=DB.projects.find(x=>x.id===curProj);
+  p.gates[g].artifacts[type].push({name:n,path:"",version:"",note:""});
+  save(); renderProj(); toast("已添加产物：" + n);
+}
+function saveConfirm(){
+  const p=DB.projects.find(x=>x.id===curProj), g=curGate, st=p.gates[g];
+  const result=document.getElementById("cfResult").value, by=document.getElementById("cfBy").value.trim(),
+        date=document.getElementById("cfDate").value, note=document.getElementById("cfNote").value.trim();
+  if(result==="未确认"){ toast("请选择确认结论"); return; }
+  if(!by){ toast("请填写确认人"); return; }
+  if((result==="有条件放行"||result==="退回")&&!note){ toast("有条件放行或退回必须填写理由"); return; }
+  st.status = result==="退回" ? "退回" : (result==="有条件放行" ? "有条件放行" : "已放行");
+  st.confirmResult=result; st.confirmBy=by; st.confirmDate=date; st.confirmNote=note;
+  p.confirmations.push({gate:g,result,by,date,note});
+  save(); toast("已保存人工确认记录：" + result); renderProj();
+}
+
+function renderActions(p){
+  const list=p.checklist.filter(c=>c.action);
+  if(!list.length) return '<div class="empty">当前无措施计划。在门径检查表中将某项判定为「否 / 待定」时自动生成。</div>';
+  return '<div class="tw"><table><thead><tr><th style="width:44px">ID</th><th style="width:80px">门径</th><th>检查项</th><th style="width:180px">措施内容</th>'+
+    '<th style="width:90px">责任人</th><th style="width:115px">截止日期</th><th style="width:95px">状态</th><th style="width:150px">关闭证据/路径</th></tr></thead><tbody>'+
+    list.map(c=>'<tr><td class="c">'+c.id+'</td><td>'+esc(c.gate)+'</td><td class="sub">'+esc(c.item)+'</td>'+
+      '<td><textarea onchange="setAct(\''+c.id+'\',\'action\',this.value)">'+esc(c.action)+'</textarea></td>'+
+      '<td><input value="'+esc(c.actionOwner)+'" onchange="setAct(\''+c.id+'\',\'actionOwner\',this.value)"></td>'+
+      '<td><input type="date" value="'+esc(c.due)+'" onchange="setAct(\''+c.id+'\',\'due\',this.value)"></td>'+
+      '<td><select onchange="setAct(\''+c.id+'\',\'actionStatus\',this.value)">'+
+        ["未闭环","进行中","已关闭"].map(v=>'<option'+(c.actionStatus===v?" selected":"")+'>'+v+'</option>').join("")+'</select></td>'+
+      '<td><input value="'+esc(c.closeEvidence)+'" placeholder="证据路径" onchange="setAct(\''+c.id+'\',\'closeEvidence\',this.value)"></td>'+
+    '</tr>').join("")+'</tbody></table></div>';
+}
+function setAct(id,k,v){ const p=DB.projects.find(x=>x.id===curProj), c=p.checklist.find(x=>x.id===id); c[k]=v; save(); if(k==="actionStatus") renderProj(); }
+
+function renderChangeLog(p){
+  return '<div class="row" style="margin-bottom:10px"><input id="clReason" placeholder="变更原因/内容" style="max-width:300px">'+
+    '<input id="clBy" placeholder="申请人" style="max-width:110px"><input id="clApp" placeholder="批准人" style="max-width:110px">'+
+    '<input id="clDate" type="date" value="'+today()+'" style="max-width:140px">'+
+    '<select id="clGate" style="max-width:130px">'+GATES.map(g=>'<option>'+g+'</option>').join("")+'</select>'+
+    '<button class="primary sm" onclick="addLog(\'changeLog\')">+ 添加变更日志</button></div>'+
+    simpleTable(["日期","影响门径","变更原因/内容","申请人","批准人"],p.changeLog.map(x=>[x.date,x.gate,x.reason,x.by,x.app]));
+}
+function renderLessons(p){
+  return '<div class="row" style="margin-bottom:10px"><input id="lsTopic" placeholder="经验教训主题" style="max-width:240px">'+
+    '<input id="lsDetail" placeholder="问题与固化去向（家族FMEA/CP/横向展开）" style="flex:1;min-width:260px">'+
+    '<input id="lsDate" type="date" value="'+today()+'" style="max-width:140px">'+
+    '<button class="primary sm" onclick="addLog(\'lessons\')">+ 添加经验教训</button></div>'+
+    simpleTable(["日期","主题","内容与固化去向"],p.lessons.map(x=>[x.date,x.topic,x.detail]));
+}
+function simpleTable(heads,rows){
+  return rows.length? '<div class="tw"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>' : '<div class="empty">暂无记录</div>';
+}
+function addLog(kind){
+  const p=DB.projects.find(x=>x.id===curProj);
+  if(kind==="changeLog"){
+    const reason=document.getElementById("clReason").value.trim(); if(!reason){toast("请填写变更原因");return;}
+    p.changeLog.push({date:document.getElementById("clDate").value,gate:document.getElementById("clGate").value,reason,by:document.getElementById("clBy").value.trim(),app:document.getElementById("clApp").value.trim()});
+  }else{
+    const topic=document.getElementById("lsTopic").value.trim(); if(!topic){toast("请填写主题");return;}
+    p.lessons.push({date:document.getElementById("lsDate").value,topic,detail:document.getElementById("lsDetail").value.trim()});
+  }
+  save(); renderProj(); toast("已保存");
+}
+
+function renderPPAP(p){
+  const q=p.ppap;
+  return '<div class="note">依据 PPAP 第四版：批准 / 临时批准 / 拒收（5.2）；临时批准须限量限时并跟踪转正；记录保存在用期＋1个日历年（第6部分）。</div>'+
+    '<div class="formgrid">'+
+    fld("PPAP 批准状态","<select onchange='setPPAP(\"result\",this.value)'>"+["未提交","批准","临时批准","拒收"].map(v=>'<option'+(q.result===v?" selected":"")+'>'+v+'</option>').join("")+"</select>")+
+    fld("临时批准数量上限","<input value='"+esc(q.limitQty)+"' onchange='setPPAP(\"limitQty\",this.value)' placeholder='仅限临时批准'>")+
+    fld("临时批准到期日","<input type='date' value='"+esc(q.limitDate)+"' onchange='setPPAP(\"limitDate\",this.value)'>")+
+    fld("再提交 / 转正记录","<input value='"+esc(q.resubmit)+"' onchange='setPPAP(\"resubmit\",this.value)' placeholder='再次提交PPAP日期与结果'>")+
+    '</div><h3>PSW 关键信息（对应检查表输出产物）</h3>'+
+    '<div class="sub">提交等级写在 PSW 字段 19（默认 3）；字段 23/24 为有效生产件数与运行小时，须与有效生产运行记录一致；字段 27 由经授权的组织代表签署。</div>';
+}
+function setPPAP(k,v){ const p=DB.projects.find(x=>x.id===curProj); p.ppap[k]=v; save(); renderProj(); }
+
+function renderCfg(){
+  document.getElementById("cfgGates").innerHTML='<div class="tw"><table><thead><tr><th>门径</th><th>名称</th><th class="c">检查项数</th><th>放行判据</th></tr></thead><tbody>'+
+    GATES.map(g=>'<tr><td><b>'+esc(g)+'</b></td><td>'+esc(GATE_META[g].name)+'</td><td class="c">'+SEED.items.filter(x=>x[0]===g).length+'</td><td class="sub">'+esc(SEED.gateCriteria[g])+'</td></tr>').join("")+
+    '<tr><td><b>合计</b></td><td>6 个质量门节点</td><td class="c"><b>'+SEED.items.length+'</b></td><td></td></tr></tbody></table></div>';
+  document.getElementById("tplLibrary").innerHTML='<div class="tw"><table><thead><tr><th style="width:50px">编号</th><th style="width:90px">门径</th><th style="width:230px">模板名称</th><th style="width:160px">依据</th><th>用途说明</th><th style="width:95px">操作</th></tr></thead><tbody>'+
+    TEMPLATES.map(t=>'<tr><td class="c">'+t.id+'</td><td>'+esc(t.gate)+'</td><td><b>'+esc(t.name)+'</b></td><td class="sub">'+esc(t.ref)+'</td><td class="sub">'+esc(t.desc)+'</td>'+
+      '<td class="c"><button class="sm" onclick="openTemplate(\''+t.id+'\')">查看/下载</button></td></tr>').join("")+
+    '</tbody></table></div>';
+}
+
+function openModal(title,html){ document.getElementById("modalTitle").textContent=title; document.getElementById("modalBody").innerHTML=html; document.getElementById("modal").classList.add("on"); }
+function closeModal(){ document.getElementById("modal").classList.remove("on"); }
+function openTemplate(id){
+  const t=TEMPLATES.find(x=>x.id===id); if(!t)return;
+  const pre=t.preRows||[], blanks=t.rows||0;
+  let h='<div class="note">'+esc(t.desc)+'</div>'+
+    '<div class="sub" style="margin-bottom:8px">适用门径：'+esc(t.gate)+' · 依据：'+esc(t.ref)+' · 可在线填写后下载 CSV（Excel 直接打开）或打印</div>'+
+    '<div class="tw"><table id="tplTable"><thead><tr>'+t.cols.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>';
+  const row=(vals)=>'<tr>'+t.cols.map((c,i)=>'<td>'+(vals&&vals[i]!==undefined&&vals[i]!==""?
+    '<input value="'+esc(vals[i])+'" readonly style="background:#f4f7fb">' :
+    '<input placeholder="填写">')+'</td>').join("")+'</tr>';
+  pre.forEach(r=>h+=row(r));
+  for(let i=0;i<blanks;i++) h+=row(null);
+  h+='</tbody></table></div>'+
+    '<div class="row" style="margin-top:12px"><button class="primary" onclick="downloadTemplateCsv(\''+t.id+'\')">下载 CSV（Excel）</button>'+
+    '<button onclick="printTemplate()">打印 / 另存 PDF</button>'+
+    '<button onclick="closeModal()">关闭</button></div>';
+  openModal(t.name,h);
+}
+function csvCell(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
+function downloadTemplateCsv(id){
+  const t=TEMPLATES.find(x=>x.id===id); if(!t)return;
+  const rows=[[t.name+"（依据："+t.ref+"）"],[t.desc],t.cols];
+  document.querySelectorAll("#tplTable tbody tr").forEach(tr=>rows.push([...tr.querySelectorAll("input")].map(i=>i.value)));
+  const csv="\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=t.id+"_"+t.name.replace(/[\\/:*?"<>|]/g,"_")+".csv"; a.click(); URL.revokeObjectURL(a.href);
+  toast("已下载模板：" + t.name);
+}
+function printTemplate(){
+  const w=window.open("","_blank"); if(!w){ toast("请允许弹出窗口后重试"); return; }
+  const title=document.getElementById("modalTitle").textContent;
+  w.document.write("<html><head><meta charset='utf-8'><title>"+title+"</title><style>body{font-family:Microsoft YaHei,sans-serif;padding:18px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #888;padding:5px}input{border:none;width:100%;font-size:11px}h1{font-size:15px}</style></head><body><h1>"+title+"</h1>"+document.getElementById("tplTable").outerHTML+"</body></html>");
+  w.document.close(); setTimeout(()=>w.print(),300);
+}
+function editProject(id){
+  const p=id?DB.projects.find(x=>x.id===id):makeProject();
+  openModal(id?"编辑项目档案":"新建项目",
+    '<div class="formgrid">'+
+    fld("顾客零件号","<input id='pCode' value='"+esc(p.code)+"'>")+
+    fld("项目名称","<input id='pName' value='"+esc(p.name)+"' placeholder='如 转向节总成'>")+
+    fld("顾客","<input id='pCust' value='"+esc(p.customer)+"'>")+
+    fld("设计责任","<select id='pDes'>"+["有设计责任","无设计责任"].map(v=>'<option'+(p.designResp===v?" selected":"")+'>'+v+'</option>').join("")+"</select>")+
+    fld("PPAP 提交等级","<select id='pLvl'>"+["1","2","3","4","5"].map(v=>'<option'+(p.submitLevel===v?" selected":"")+'>'+v+'</option>').join("")+"</select>")+
+    fld("计划 SOP","<input id='pSop' type='date' value='"+esc(p.sop)+"'>")+
+    fld("项目经理","<input id='pMgr' value='"+esc(p.manager)+"'>")+
+    fld("项目状态","<select id='pSt'>"+["进行中","已批准","暂停"].map(v=>'<option'+(p.status===v?" selected":"")+'>'+v+'</option>').join("")+"</select>")+
+    '</div><div style="margin-top:10px">'+fld("顾客特定要求（CSR）","<textarea id='pCsr'>"+esc(p.csr)+"</textarea>")+'</div>'+
+    '<div class="row" style="margin-top:14px"><button class="primary" onclick="saveProject(\''+(id||"")+'\')">保存</button><button onclick="closeModal()">取消</button></div>');
+}
+function saveProject(id){
+  const get=x=>document.getElementById(x).value.trim();
+  if(!get("pCode")||!get("pName")){ toast("顾客零件号与项目名称必填"); return; }
+  if(id){
+    const p=DB.projects.find(x=>x.id===id);
+    Object.assign(p,{code:get("pCode"),name:get("pName"),customer:get("pCust"),designResp:get("pDes"),submitLevel:get("pLvl"),sop:get("pSop"),manager:get("pMgr"),status:get("pSt"),csr:get("pCsr")});
+  }else{
+    const p=makeProject({code:get("pCode"),name:get("pName"),customer:get("pCust"),designResp:get("pDes"),submitLevel:get("pLvl"),sop:get("pSop"),manager:get("pMgr"),status:get("pSt"),csr:get("pCsr")});
+    DB.projects.push(p); curProj=p.id; curGate=GATES[0];
+  }
+  save(); closeModal(); renderDash(); toast("项目已保存");
+}
+function delProject(id){
+  if(!confirm("确认删除该项目及其全部检查记录？此操作不可撤销。")) return;
+  DB.projects=DB.projects.filter(x=>x.id!==id); if(curProj===id)curProj=null; save(); renderDash(); toast("已删除");
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="APQP_PPAP_项目数据备份_"+today()+".json"; a.click(); URL.revokeObjectURL(a.href);
+  toast("已导出备份");
+}
+document.getElementById("btnExport").onclick=exportData;
+document.getElementById("btnExport2").onclick=exportData;
+document.getElementById("btnImport").onclick=()=>document.getElementById("fileImport").click();
+document.getElementById("btnImport2").onclick=()=>document.getElementById("fileImport").click();
+document.getElementById("fileImport").onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.projects||!Array.isArray(d.projects))throw 0;
+    if(!confirm("导入将覆盖当前全部数据，确认继续？"))return; save(d); curProj=null; renderDash(); toast("导入成功");
+  }catch(err){ toast("备份文件格式无效"); } }; r.readAsText(f); e.target.value="";
+};
+document.getElementById("btnClearDemo").onclick=()=>{
+  DB.projects=DB.projects.filter(p=>!p.demo); if(DB.projects.some(p=>p.id===curProj)===false)curProj=null; save(); renderDash(); toast("已清除示例项目");
+};
+document.getElementById("btnResetAll").onclick=()=>{
+  if(!confirm("将清空全部项目数据，确认继续？建议先导出备份。"))return;
+  save({projects:[]}); curProj=null; renderDash(); toast("已清空");
+};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{ switchView(b.dataset.view); if(b.dataset.view==="dash")renderDash(); if(b.dataset.view==="cfg")renderCfg(); if(b.dataset.view==="proj")renderProj(); });
+document.getElementById("fltCustomer").onchange=renderDash;
+document.getElementById("fltStatus").onchange=renderDash;
+document.getElementById("anDim").onchange=renderAnalysis;
+document.getElementById("anCustom").oninput=renderAnalysis;
+document.getElementById("anMetric").onchange=renderAnalysis;
+document.getElementById("btnNewProj").onclick=()=>editProject(null);
+document.getElementById("modal").onclick=e=>{ if(e.target.id==="modal")closeModal(); };
+
+renderDash(); renderCfg();
+</script>
+</body>
+</html>
