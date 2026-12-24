@@ -55,12 +55,25 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 .badge.info{background:var(--accent-soft);color:var(--accent)}
 .badge.req{background:#fff3e6;color:var(--req)}
 .badge.gd{background:#eafaf1;color:var(--gd)}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .kpi .n{font-size:26px;font-weight:700;color:var(--navy);line-height:1.2}
 .kpi .l{font-size:12px;color:var(--ink-soft);margin-top:2px}
 .kpi.alert .n{color:var(--danger)}
 .kpi.warn .n{color:var(--warn)}
+.gantt{position:relative;height:32px;min-width:260px;background:#fbfcfe}
+.gantt .wk{position:absolute;top:0;bottom:0;border-left:1px solid #e9eff6;font-size:10px;color:var(--muted);padding-left:2px}
+.gantt .barp{position:absolute;top:6px;height:8px;border-radius:4px;background:#93b8e8}
+.gantt .bara{position:absolute;top:17px;height:8px;border-radius:4px;background:#48a67a}
+.gantt .bara.late{background:#d9534f}
+.gantt .today{position:absolute;top:0;bottom:0;width:1px;background:#d9534f}
+.tl-brief{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.risknum input{text-align:center;font-weight:700;font-size:14px;padding:4px 2px;color:var(--navy);background:#f7faff;-moz-appearance:textfield}
+.risknum input::-webkit-outer-spin-button,.risknum input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.riskdesc input{max-width:170px}
+#hoverTip{display:none;position:fixed;z-index:9999;background:#1b2b41;color:#fff;padding:9px 12px;border-radius:6px;font-size:12.5px;line-height:1.55;box-shadow:0 6px 20px rgba(15,32,55,.28);white-space:normal;word-break:break-word;pointer-events:none;max-width:460px}
+.glegend{display:flex;gap:16px;font-size:11.5px;color:var(--ink-soft);margin:6px 0}
+.glegend i{display:inline-block;width:16px;height:7px;border-radius:3px;margin-right:4px;vertical-align:1px}
 .bar{height:7px;border-radius:4px;background:#e6edf5;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}
@@ -81,6 +94,9 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 .gnode .gn{font-size:11px;color:var(--ink-soft);font-weight:600}
 .gnode .gt{font-weight:700;font-size:13px;color:var(--navy);margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gnode .gp{font-size:11px;color:var(--ink-soft)}
+.tabgroup{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tlabel{font-size:11.5px;font-weight:700;color:var(--navy2);background:#e8eff8;padding:3px 9px;border-radius:5px;white-space:nowrap}
+.tabgroup .tabs{margin:0;border:none;flex:1}
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
 .tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--ink-soft)}
 .tabs button.on{border-bottom-color:var(--navy2);color:var(--navy);font-weight:700}
@@ -138,6 +154,7 @@ td input,td select,td textarea{padding:4px 6px;font-size:12.5px}
           <option value="ppap.result">PPAP 批准状态</option>
           <option value="designResp">设计责任</option>
           <option value="submitLevel">提交等级</option>
+          <option value="manager">项目经理</option>
           <option value="custom">自定义字段…</option>
         </select>
         <input id="anCustom" placeholder="字段名如 manager / customer" style="width:190px;display:none">
@@ -150,6 +167,10 @@ td input,td select,td textarea{padding:4px 6px;font-size:12.5px}
         </select>
       </h2>
       <div id="analysisBody"></div>
+    </div>
+    <div class="card">
+      <h2>里程碑与风险总览</h2>
+      <div id="pmOverview"></div>
     </div>
     <div class="card">
       <h2>项目列表 <span class="spacer"></span>
@@ -206,7 +227,7 @@ const GATE_META = {
   "PPAP": {name:"PPAP批准专项", code:"PPAP", criterion:SEED.gateCriteria["PPAP"], inputs:["1.1触发情形判定","顾客书面处置与提交等级","有效生产运行记录"], outputs:["变更判定单","PPAP提交计划与CSR清单","按S/R/*汇总的18项证据包","内部预审问题清单","已签署PSW与提交凭证","PPAP状态台账与临时批准跟踪"]}
 };
 const GATES = SEED.gates;
-const STORE_KEY = "apqp_ppap_pm_v2";
+const STORE_KEY = "apqp_ppap_pm_v3";
 
 const TEMPLATES = [
   {id:"T01",gate:"Gate 0-1",name:"项目时间计划（0.10）",ref:"APQP 0.10",match:["时间计划"],
@@ -344,8 +365,19 @@ function makeProject(p){
     id:uid(), code:"", name:"", customer:"", designResp:"有设计责任", csr:"", submitLevel:"3",
     sop:"", manager:"", status:"进行中", demo:false,
     checklist:makeChecklist(), actions:[], changeLog:[], lessons:[], ppap:{result:"未提交",limitQty:"",limitDate:"",resubmit:""},
-    confirmations:[], gates, created:today()
+    confirmations:[], gates, created:today(),
+    timeline:[], team:[], rasic:{rows:[],matrix:{},mode:"RASIC"}, risks:[]
   }, p||{});
+}
+function normalizeProject(p){
+  if(!p.timeline) p.timeline=[];
+  if(!p.team) p.team=[];
+  if(!p.rasic) p.rasic={rows:[],matrix:{},mode:"RASIC"};
+  if(!p.rasic.rows) p.rasic.rows=[];
+  if(!p.rasic.matrix) p.rasic.matrix={};
+  if(!p.rasic.mode) p.rasic.mode="RASIC";
+  if(!p.risks) p.risks=[];
+  return p;
 }
 function dayOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function demoDone(p,g,by,result){
@@ -427,10 +459,64 @@ function demoProjects(){
   p.gates["Gate 5"].status="进行中";
   p.ppap={result:"批准",limitQty:"",limitDate:"",resubmit:""};
   P.push(p);
+  P.forEach(demoPMData);
   return P;
 }
+function shiftDate(base,days){ if(!base)return ""; const d=new Date(base+"T00:00:00"); if(isNaN(d))return ""; d.setDate(d.getDate()+days); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function riskLevel(s,pp){ const v=(Number(s)||0)*(Number(pp)||0); return v>=12?"高":(v>=6?"中":"低"); }
+function demoPMData(p){
+  const pm=p.manager||"项目经理";
+  p.team=[
+    {name:pm,func:"项目管理",role:"APQP 项目经理",dept:"项目部",contact:"内部",load:40,duty:"整体策划、门径推进与顾客接口",join:dayOffset(-200),exit:""},
+    {name:"工程-李工",func:"产品设计",role:"设计负责人",dept:"工程部",contact:"内部",load:30,duty:"DFMEA、图纸与规范",join:dayOffset(-200),exit:""},
+    {name:"质量-王工",func:"质量",role:"质量策划",dept:"质量部",contact:"内部",load:35,duty:"控制计划、MSA、PPAP 证据",join:dayOffset(-195),exit:""},
+    {name:"制造-赵工",func:"制造",role:"过程负责人",dept:"制造部",contact:"内部",load:25,duty:"过程流程图、PFMEA、试生产",join:dayOffset(-190),exit:""},
+    {name:"采购-孙工",func:"采购",role:"采购与供应商",dept:"采购部",contact:"内部",load:20,duty:"外购件、工装量具交期",join:dayOffset(-190),exit:""}
+  ];
+  const T=p.team.map(t=>t.name);
+  const acts=[
+    ["A1","项目策划与产品保证计划","Gate 0-1",0,1,[2,3],[4]],
+    ["A2","DFMEA 与特殊特性识别","Gate 2",1,1,[2],[0,3,4]],
+    ["A3","量具与 MSA 计划","Gate 3",2,2,[1],[0,3,4]],
+    ["A4","过程流程图与 PFMEA","Gate 3",1,3,[2],[0,4]],
+    ["A5","控制计划与防错确认","Gate 3",2,3,[1],[0,4]],
+    ["A6","有效生产运行组织","Gate 4",0,3,[2,1],[4]],
+    ["A7","PPAP 提交与 PSW 签署","Gate 4",0,2,[1,3],[4]],
+    ["A8","量产移交与经验教训","Gate 5",0,2,[3,1],[4]]
+  ];
+  p.rasic={mode:"RASIC",rows:[],matrix:{}};
+  acts.forEach(a=>{
+    p.rasic.rows.push({id:a[0],name:a[1],gate:a[2]});
+    const m={}; T.forEach(n=>m[n]="I");
+    const A=T[a[3]], R=T[a[4]];
+    m[A]=(A===R)?"A/R":"A";
+    if(A!==R) m[R]="R";
+    (a[5]||[]).forEach(idx=>{const n=T[idx]; if(n&&m[n]==="I")m[n]="S";});
+    p.rasic.matrix[a[0]]=m;
+  });
+  const offsets={"Gate 0-1":-240,"Gate 2":-180,"Gate 3":-120,"Gate 4":-60,"PPAP":-45,"Gate 5":-10};
+  p.timeline=GATES.map((g,i)=>{
+    const end=shiftDate(p.sop||dayOffset(180),offsets[g]||0);
+    const start=shiftDate(end,-21);
+    const st=p.gates[g].status;
+    const done=(st==="已放行"||st==="有条件放行");
+    const actEnd=done?(p.gates[g].confirmDate||end):"";
+    const status=done?"已完成":(st==="未开始"?"未开始":(end<today()?"逾期":"进行中"));
+    return {id:"TL"+(i+1),name:g+" · "+GATE_META[g].name+" 门径评审",gate:g,milestone:true,
+      planStart:start,planEnd:end,actStart:done?start:(status==="未开始"?"":start),actEnd,
+      owner:pm,progress:done?100:(status==="未开始"?0:50),status,pred:i>0?"TL"+i:""};
+  });
+  p.risks=[
+    {id:"R-001",desc:"长周期量具交期影响 MSA 时序",gate:"Gate 2",cat:"进度/资源",s:4,p:3,
+      action:"Gate 2 提前下单并锁定备用量具方案",owner:"采购-孙工",due:dayOffset(15),status:"进行中"},
+    {id:"R-002",desc:"试生产能力波动导致 Ppk 不足",gate:"Gate 4",cat:"过程能力",s:5,p:2,
+      action:"提前完成设备点检与红兔子验证",owner:"质量-王工",due:dayOffset(10),status:"未闭环"},
+    {id:"R-003",desc:"顾客 CSR 变更未及时识别",gate:"Gate 0-1",cat:"顾客要求",s:3,p:1,
+      action:"Gate 1 固化 CSR 清单并逐门复核",owner:pm,due:dayOffset(-20),status:"已关闭"}
+  ];
+}
 function load(){
-  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){const d=JSON.parse(raw); if(d&&Array.isArray(d.projects)) return d;} }catch(e){}
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){const d=JSON.parse(raw); if(d&&Array.isArray(d.projects)){d.projects.forEach(normalizeProject); return d;}} }catch(e){}
   const d={projects:demoProjects()};
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){}
   return d;
@@ -469,9 +555,16 @@ function renderDash(){
   const unclosed=ps.reduce((a,p)=>a+projStats(p).unclosed,0);
   const overdue=ps.reduce((a,p)=>a+projStats(p).overdue,0);
   const approved=ps.filter(p=>p.gates["Gate 5"].status==="已放行").length;
+  const totalM=ps.reduce((a,p)=>a+(p.timeline||[]).length,0);
+  const doneM=ps.reduce((a,p)=>a+(p.timeline||[]).filter(t=>t.status==="已完成").length,0);
+  const lateM=ps.reduce((a,p)=>a+(p.timeline||[]).filter(t=>t.status==="逾期").length,0);
+  const highRisk=ps.reduce((a,p)=>a+(p.risks||[]).filter(r=>riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭").length,0);
+  const msPct=totalM?Math.round(doneM/totalM*100):0;
   document.getElementById("kpis").innerHTML=
     kpi(total,"项目总数","")+kpi(total-approved,"在研项目","")+kpi(waiting,"待人工确认门径","warn")+
-    kpi(unclosed,"未闭环措施","")+kpi(overdue,"逾期预警","alert");
+    kpi(unclosed,"未闭环措施","")+kpi(overdue,"逾期预警","alert")+
+    kpi(msPct+"%","里程碑达成率","")+kpi(lateM,"逾期里程碑",lateM?"alert":"")+
+    kpi(highRisk,"未关闭高风险",highRisk?"alert":"");
 
   const cust=document.getElementById("fltCustomer"), old=cust.value;
   cust.innerHTML='<option value="">全部顾客</option>'+[...new Set(ps.map(p=>p.customer).filter(Boolean))].map(c=>'<option>'+esc(c)+'</option>').join("");
@@ -493,7 +586,26 @@ function renderDash(){
       '<button class="danger sm" onclick="delProject(\''+p.id+'\')">删除</button></div>'+
     '</div>';
   }).join("") : '<div class="empty">暂无项目，点击「新建项目」开始</div>';
-  renderAnalysis();
+  renderAnalysis(); renderPMOverview();
+}
+function renderPMOverview(){
+  const ps=DB.projects;
+  let h='<div class="tw"><table class="small"><thead><tr><th>项目</th><th class="c">团队人数</th><th class="c">RASIC 校验</th>'+
+    '<th class="c">里程碑</th><th class="c">已完成</th><th class="c">逾期</th><th class="c">达成率</th><th class="c">高风险</th></tr></thead><tbody>';
+  ps.forEach(p=>{
+    const tl=p.timeline||[], done=tl.filter(t=>t.status==="已完成").length, late=tl.filter(t=>t.status==="逾期").length;
+    const pct=tl.length?Math.round(done/tl.length*100):0;
+    const bad=rasicCheck(p).filter(c=>!c.ok).length;
+    const hr=(p.risks||[]).filter(r=>riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭").length;
+    h+='<tr><td><b>'+esc(p.code)+'</b> '+esc(p.name)+'</td><td class="c">'+(p.team||[]).length+'</td>'+
+      '<td class="c">'+(bad?'<span class="badge danger">'+bad+' 行不合规</span>':'<span class="badge ok">通过</span>')+'</td>'+
+      '<td class="c">'+tl.length+'</td><td class="c">'+done+'</td><td class="c">'+(late?'<span class="badge danger">'+late+'</span>':'0')+'</td>'+
+      '<td class="c">'+pct+'%</td><td class="c">'+(hr?'<span class="badge danger">'+hr+'</span>':'0')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  const highs=[]; ps.forEach(p=>(p.risks||[]).forEach(r=>{ if(riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭") highs.push([p.code,r.id,r.desc,r.owner,r.due,r.status]); }));
+  h+='<h3>未关闭高风险清单（'+highs.length+' 项）</h3>'+simpleTable(["项目","编号","风险描述","责任人","截止日","状态"],highs);
+  document.getElementById("pmOverview").innerHTML=h;
 }
 function kpi(n,l,c){ return '<div class="kpi '+c+'"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>'; }
 function getPath(o,p){ return String(p).split(".").reduce((a,k)=>a==null?undefined:a[k],o); }
@@ -514,7 +626,7 @@ function renderAnalysis(){
   const metricLabel={count:"项目数",pct:"平均完成率",unclosed:"未闭环措施",overdue:"逾期数"}[metric];
   rows.sort((a,b)=>b[metric]-a[metric]);
   const max=Math.max(1,...rows.map(r=>r[metric]));
-  const dimNames={current:"当前门径",customer:"顾客",status:"项目状态","ppap.result":"PPAP 批准状态",designResp:"设计责任",submitLevel:"提交等级"};
+  const dimNames={current:"当前门径",customer:"顾客",status:"项目状态","ppap.result":"PPAP 批准状态",designResp:"设计责任",submitLevel:"提交等级",manager:"项目经理"};
   const dimName=dimNames[dim]||dim;
   if(!rows.length){ document.getElementById("analysisBody").innerHTML='<div class="empty">暂无项目数据</div>'; return; }
   let h='<div class="sub" style="margin-bottom:8px">按 <b>'+esc(dimName)+'</b> 分组，按 <b>'+metricLabel+'</b> 降序 · 共 '+DB.projects.length+' 个项目</div>';
@@ -562,10 +674,18 @@ function renderProj(){
         '<div style="margin-top:5px">'+statusBadge(st)+(gs.unclosed?' <span class="badge danger">'+gs.unclosed+'</span>':"")+'</div></button>';
     }).join("")+'</div></div>';
 
-  h+='<div class="card"><div class="tabs">'+
-    tab("gate","门径详情",curTab)+tab("actions","措施计划台账 ("+p.checklist.filter(c=>c.action).length+")",curTab)+
+  const actCount=p.checklist.filter(c=>c.action).length+p.risks.filter(r=>r.action&&r.status!=="已关闭").length;
+  h+='<div class="card">'+
+    '<div class="tabgroup"><span class="tlabel">质量门作业</span><div class="tabs">'+
+    tab("gate","门径详情",curTab)+tab("actions","措施计划台账 ("+actCount+")",curTab)+
     tab("changelog","变更日志",curTab)+tab("lessons","经验教训",curTab)+tab("ppap","PPAP 状态",curTab)+
-    '</div><div id="tabContent"></div></div>';
+    '</div></div>'+
+    '<div class="tabgroup"><span class="tlabel">计划与组织</span><div class="tabs">'+
+    tab("timeline","时间轴/甘特",curTab)+tab("team","团队矩阵",curTab)+tab("rasic","RASIC 矩阵",curTab)+
+    '</div></div>'+
+    '<div class="tabgroup"><span class="tlabel">风险与评审</span><div class="tabs">'+
+    tab("risks","风险登记册",curTab)+tab("pack","门径评审包",curTab)+
+    '</div></div><div id="tabContent"></div></div>';
   document.getElementById("projBody").innerHTML=h;
   renderTab(p);
 }
@@ -580,6 +700,11 @@ function renderTab(p){
   else if(curTab==="changelog") el.innerHTML=renderChangeLog(p);
   else if(curTab==="lessons") el.innerHTML=renderLessons(p);
   else if(curTab==="ppap") el.innerHTML=renderPPAP(p);
+  else if(curTab==="timeline") el.innerHTML=renderTimeline(p);
+  else if(curTab==="team") el.innerHTML=renderTeam(p);
+  else if(curTab==="rasic") el.innerHTML=renderRasic(p);
+  else if(curTab==="risks") el.innerHTML=renderRisks(p);
+  else if(curTab==="pack") el.innerHTML=renderGatePack(p);
 }
 
 function renderGate(p){
@@ -681,21 +806,264 @@ function saveConfirm(){
   save(); toast("已保存人工确认记录：" + result); renderProj();
 }
 
+function exportTableCSV(kind,headers,rows,name){
+  const lines=[headers].concat(rows).map(r=>r.map(csvCell).join(",")).join("\r\n");
+  const blob=new Blob(["\ufeff"+lines],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=name; a.click(); URL.revokeObjectURL(a.href); toast("已导出 "+name);
+}
+function sopSchedule(){
+  const p=DB.projects.find(x=>x.id===curProj);
+  if(!p.sop){ toast("请先在项目档案中填写计划 SOP"); return; }
+  const off={"Gate 0-1":-240,"Gate 2":-180,"Gate 3":-120,"Gate 4":-60,"PPAP":-45,"Gate 5":-10};
+  const kept=(p.timeline||[]).filter(t=>!t.milestone);
+  const ms=GATES.map((g,i)=>{
+    const end=shiftDate(p.sop,off[g]||0), start=shiftDate(end,-21);
+    const st=p.gates[g].status, done=(st==="已放行"||st==="有条件放行");
+    const actEnd=done?(p.gates[g].confirmDate||end):"";
+    return {id:"TL"+(i+1),name:g+" · "+GATE_META[g].name+" 门径评审",gate:g,milestone:true,
+      planStart:start,planEnd:end,actStart:done?start:"",actEnd,owner:p.manager,
+      progress:done?100:0,status:done?"已完成":"未开始",pred:i>0?"TL"+i:""};
+  });
+  p.timeline=ms.concat(kept); save(); renderProj(); toast("已按 SOP "+p.sop+" 倒排 6 个门径里程碑");
+}
+let tlDetailOpen=false;
+function toggleTLDetail(){ tlDetailOpen=!tlDetailOpen; renderProj(); }
+function renderTimeline(p){
+  const tl=p.timeline||[];
+  const dates=tl.flatMap(t=>[t.planStart,t.planEnd,t.actStart,t.actEnd]).filter(Boolean);
+  dates.push(today()); dates.sort();
+  const minD=dates[0]||dayOffset(-60), maxD=dates[dates.length-1]||dayOffset(120);
+  const startW=shiftDate(minD,-7);
+  const spanDays=Math.max(84,Math.min(280,Math.ceil((new Date(maxD+"T00:00:00")-new Date(startW+"T00:00:00"))/86400000)+14));
+  const weeks=Math.ceil(spanDays/7);
+  const pct=d=>{ if(!d)return null; const n=(new Date(d+"T00:00:00")-new Date(startW+"T00:00:00"))/86400000; return Math.max(0,Math.min(100,n/spanDays*100)); };
+  const bar=(d1,d2,cls)=>{ const a=pct(d1),b=pct(d2); if(a==null||b==null)return "";
+    const left=Math.min(a,b),w=Math.max(1.5,Math.abs(b-a));
+    return '<div class="'+cls+'" style="left:'+left+'%;width:'+w+'%"></div>'; };
+  let h='<h2>项目时间轴 / 甘特（APQP 0.10）<span class="spacer"></span>'+
+    '<button class="sm" onclick="toggleTLDetail()">'+(tlDetailOpen?"收起":"展开")+'固定信息（日期/责任人/进度/状态）</button> '+
+    '<button class="sm" onclick="sopSchedule()">按 SOP 倒排里程碑</button> '+
+    '<button class="sm" onclick="exportTL()">导出 CSV</button> '+
+    '<button class="primary sm" onclick="addTL()">+ 添加任务</button></h2>'+
+    '<div class="note">计划 SOP：<b>'+esc(p.sop||"未填写")+'</b>　·　甘特按周刻度，蓝条＝计划、绿条＝实际、红条＝逾期实际。门径人工确认放行时自动回填实际完成日。'+
+    (tlDetailOpen?'':'　·　固定信息已收起，点击上方按钮展开编辑日期、责任人等字段。')+'</div>'+
+    '<div class="glegend"><span><i style="background:#93b8e8"></i>计划</span><span><i style="background:#48a67a"></i>实际完成</span><span><i style="background:#d9534f"></i>逾期实际</span><span><i style="background:#d9534f;width:1px;height:11px"></i>今天</span></div>'+
+    '<div class="tw"><table class="small"><thead><tr><th style="width:34px">#</th><th style="width:190px">任务名称</th><th style="width:78px">门径</th>'+
+    (tlDetailOpen?'<th style="width:110px">计划起</th><th style="width:110px">计划止</th><th style="width:110px">实际起</th><th style="width:110px">实际止</th>'+
+    '<th style="width:80px">责任人</th><th style="width:60px">进度%</th><th style="width:75px">状态</th>':'')+
+    '<th'+(tlDetailOpen?' style="min-width:280px"':'')+'>甘特（'+weeks+' 周）</th><th style="width:40px">操作</th></tr></thead><tbody>';
+  tl.forEach((t,i)=>{
+    let gantt='<div class="gantt">';
+    const step=Math.max(4,Math.ceil(weeks/5));
+    for(let w=0;w<=weeks;w+=step) gantt+='<div class="wk" style="left:'+(w/weeks*100)+'%">W'+(w+1)+'</div>';
+    gantt+=bar(t.planStart,t.planEnd,"barp");
+    gantt+=bar(t.actStart,t.actEnd||today(),"bara"+(t.status==="逾期"?" late":""));
+    const tp=pct(today()); if(tp!=null) gantt+='<div class="today" style="left:'+tp+'%"></div>';
+    gantt+='</div>';
+    const brief=(t.planStart||t.planEnd||t.owner)
+      ? '<div class="tl-brief">计划 '+(t.planStart||"—")+' ~ '+(t.planEnd||"—")+(t.owner?' · '+esc(t.owner):'')+(t.status?' · '+esc(t.status):'')+'</div>' : '';
+    h+='<tr><td class="c">'+(i+1)+'</td><td>'+(t.milestone?'<span class="badge info">里程碑</span> ':"")+
+      '<input value="'+esc(t.name)+'" onchange="setTL('+i+',\'name\',this.value)">'+brief+'</td>'+
+      '<td><select onchange="setTL('+i+',\'gate\',this.value)">'+GATES.map(g=>'<option'+(t.gate===g?" selected":"")+'>'+g+'</option>').join("")+'</select></td>'+
+      (tlDetailOpen?['planStart','planEnd','actStart','actEnd'].map(k=>'<td><input type="date" value="'+esc(t[k]||"")+'" onchange="setTL('+i+',\''+k+'\',this.value)"></td>').join("")+
+      '<td><input value="'+esc(t.owner||"")+'" onchange="setTL('+i+',\'owner\',this.value)"></td>'+
+      '<td><input type="number" min="0" max="100" value="'+(t.progress||0)+'" onchange="setTL('+i+',\'progress\',this.value)"></td>'+
+      '<td><select onchange="setTL('+i+',\'status\',this.value)">'+["未开始","进行中","已完成","逾期","阻塞"].map(v=>'<option'+(t.status===v?" selected":"")+'>'+v+'</option>').join("")+'</select></td>':'')+
+      '<td>'+gantt+'</td><td class="c"><button class="sm danger" onclick="delTL('+i+')">删</button></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  const done=tl.filter(t=>t.status==="已完成").length, late=tl.filter(t=>t.status==="逾期").length;
+  h+='<div class="note">任务总数 '+tl.length+' · 已完成 '+done+' · 逾期 '+late+' · 里程碑按时达成率 '+(tl.length?Math.round(done/tl.length*100):0)+'%</div>';
+  return h;
+}
+function setTL(i,k,v){ const p=DB.projects.find(x=>x.id===curProj); p.timeline[i][k]=v; save(); if(k==="status")renderProj(); }
+function addTL(){ const p=DB.projects.find(x=>x.id===curProj);
+  p.timeline.push({id:uid(),name:"新任务",gate:curGate,milestone:false,planStart:today(),planEnd:shiftDate(today(),14),actStart:"",actEnd:"",owner:p.manager,progress:0,status:"未开始",pred:""});
+  save(); renderProj(); toast("已添加任务"); }
+function delTL(i){ const p=DB.projects.find(x=>x.id===curProj); p.timeline.splice(i,1); save(); renderProj(); }
+function exportTL(){ const p=DB.projects.find(x=>x.id===curProj);
+  exportTableCSV("timeline",["任务名称","门径","里程碑","计划开始","计划结束","实际开始","实际结束","责任人","进度%","状态"],
+    p.timeline.map(t=>[t.name,t.gate,t.milestone?"是":"否",t.planStart,t.planEnd,t.actStart,t.actEnd,t.owner,t.progress,t.status]),
+    p.code+"_时间轴.csv"); }
+
+function renderTeam(p){
+  const team=p.team||[], load=team.reduce((a,t)=>a+(Number(t.load)||0),0);
+  let h='<h2>项目团队矩阵（APQP 0.1/0.2）<span class="spacer"></span>'+
+    '<button class="sm" onclick="exportTeam()">导出 CSV</button> '+
+    '<button class="primary sm" onclick="addTeam()">+ 添加成员</button></h2>'+
+    '<div class="note">跨职能团队应覆盖 PM、工程、质量、制造、采购。成员投入比例合计 <b>'+load+'%</b>'+(load>100?' <span class="badge danger">超过 100%，注意资源冲突</span>':'')+'。</div>'+
+    '<div class="tw"><table class="small"><thead><tr><th style="width:34px">#</th><th style="width:85px">姓名</th><th style="width:95px">职能</th><th style="width:120px">项目角色</th>'+
+    '<th style="width:80px">部门</th><th style="width:90px">联系方式</th><th style="width:70px">投入%</th><th>职责说明</th><th style="width:110px">加入</th><th style="width:110px">退出</th><th style="width:40px">操作</th></tr></thead><tbody>';
+  team.forEach((t,i)=>{
+    h+='<tr><td class="c">'+(i+1)+'</td>'+
+      ['name','func','role','dept','contact','load','duty','join','exit'].map(k=>'<td><input'+(k==="load"?' type="number" min="0" max="100"':"")+' value="'+esc(t[k]||"")+'" onchange="setTeam('+i+',\''+k+'\',this.value)"></td>').join("")+
+      '<td class="c"><button class="sm danger" onclick="delTeam('+i+')">删</button></td></tr>';
+  });
+  h+='</tbody></table></div>'+(team.length?'':'<div class="empty">暂无团队成员，点击「+ 添加成员」建立跨职能团队</div>');
+  return h;
+}
+function setTeam(i,k,v){ const p=DB.projects.find(x=>x.id===curProj); const old=p.team[i].name;
+  p.team[i][k]=v;
+  if(k==="name"&&old&&old!==v){ p.rasic.rows.forEach(r=>{ if(p.rasic.matrix[r.id]&&p.rasic.matrix[r.id][old]!==undefined){p.rasic.matrix[r.id][v]=p.rasic.matrix[r.id][old]; delete p.rasic.matrix[r.id][old];} }); }
+  save(); if(k==="load")renderProj(); }
+function addTeam(){ const p=DB.projects.find(x=>x.id===curProj);
+  p.team.push({name:"新成员",func:"",role:"",dept:"",contact:"",load:0,duty:"",join:today(),exit:""});
+  save(); renderProj(); toast("已添加成员，请同步维护 RASIC 矩阵"); }
+function delTeam(i){ const p=DB.projects.find(x=>x.id===curProj); const n=p.team[i].name;
+  p.team.splice(i,1); p.rasic.rows.forEach(r=>{if(p.rasic.matrix[r.id])delete p.rasic.matrix[r.id][n];});
+  save(); renderProj(); }
+function exportTeam(){ const p=DB.projects.find(x=>x.id===curProj);
+  exportTableCSV("team",["姓名","职能","项目角色","部门","联系方式","投入%","职责说明","加入","退出"],
+    p.team.map(t=>[t.name,t.func,t.role,t.dept,t.contact,t.load,t.duty,t.join,t.exit]),p.code+"_项目团队矩阵.csv"); }
+
+function rasicCheck(p){
+  const ms=(p.team||[]).map(t=>t.name);
+  return p.rasic.rows.map(r=>{
+    const m=p.rasic.matrix[r.id]||{}, vals=ms.map(n=>m[n]||"");
+    const aCount=vals.filter(v=>v==="A"||v==="A/R").length;
+    const hasR=vals.some(v=>v==="R"||v==="A/R");
+    return {id:r.id,ok:aCount===1&&hasR,msg:aCount===0?"缺 A":(aCount>1?"多个 A":(!hasR?"缺 R":"通过"))};
+  });
+}
+function renderRasic(p){
+  const ms=(p.team||[]).map(t=>t.name), checks=rasicCheck(p), bad=checks.filter(c=>!c.ok).length;
+  let h='<h2>RASIC 职责矩阵<span class="spacer"></span>'+
+    '<button class="sm" onclick="exportRasic()">导出 CSV</button> '+
+    '<button class="primary sm" onclick="addRasicRow()">+ 添加活动</button></h2>'+
+    '<div class="note"><b>R</b> 负责执行 · <b>A</b> 最终批准（唯一） · <b>S</b> 支持 · <b>I</b> 知会 · <b>C</b> 咨询；同一人兼批准与执行时标 <b>A/R</b>。'+
+    '校验规则：每行恰 1 个 A、至少 1 个 R。当前 <b>'+(bad?'<span class="badge danger">'+bad+' 行不合规</span>':'<span class="badge ok">全部通过</span>')+'</b>。</div>'+
+    '<div class="tw"><table class="small"><thead><tr><th style="width:44px">编号</th><th style="width:210px">活动 / 交付物</th><th style="width:75px">门径</th>'+
+    ms.map(n=>'<th class="c" style="width:90px">'+esc(n)+'</th>').join("")+'<th style="width:80px">校验</th><th style="width:40px">操作</th></tr></thead><tbody>';
+  p.rasic.rows.forEach(r=>{
+    const ck=checks.find(c=>c.id===r.id)||{ok:false,msg:"待校验"};
+    h+='<tr><td class="c">'+esc(r.id)+'</td><td><input value="'+esc(r.name)+'" onchange="setRasicRow(\''+r.id+'\',\'name\',this.value)"></td>'+
+      '<td><select onchange="setRasicRow(\''+r.id+'\',\'gate\',this.value)">'+GATES.map(g=>'<option'+(r.gate===g?" selected":"")+'>'+g+'</option>').join("")+'</select></td>'+
+      ms.map(n=>'<td class="c"><select onchange="setRasic(\''+r.id+'\',\''+esc(n)+'\',this.value)">'+
+        ["","R","A","S","I","C","A/R"].map(v=>'<option'+(((p.rasic.matrix[r.id]||{})[n]||"")===v?" selected":"")+'>'+(v||"—")+'</option>').join("")+'</select></td>').join("")+
+      '<td class="c"><span class="badge '+(ck.ok?"ok":"danger")+'">'+ck.msg+'</span></td>'+
+      '<td class="c"><button class="sm danger" onclick="delRasicRow(\''+r.id+'\')">删</button></td></tr>';
+  });
+  h+='</tbody></table></div>'+(ms.length?'':'<div class="empty">请先在「团队矩阵」添加成员，再配置 RASIC 矩阵</div>');
+  return h;
+}
+function setRasicRow(id,k,v){ const p=DB.projects.find(x=>x.id===curProj), r=p.rasic.rows.find(x=>x.id===id); r[k]=v; save(); }
+function setRasic(id,member,v){ const p=DB.projects.find(x=>x.id===curProj); if(!p.rasic.matrix[id])p.rasic.matrix[id]={}; p.rasic.matrix[id][member]=v; save(); renderProj(); }
+function addRasicRow(){ const p=DB.projects.find(x=>x.id===curProj);
+  const id="A"+(p.rasic.rows.length+1); p.rasic.rows.push({id,name:"新 APQP 活动",gate:curGate});
+  p.rasic.matrix[id]={}; (p.team||[]).forEach(t=>p.rasic.matrix[id][t.name]="I"); save(); renderProj(); }
+function delRasicRow(id){ const p=DB.projects.find(x=>x.id===curProj); p.rasic.rows=p.rasic.rows.filter(x=>x.id!==id); delete p.rasic.matrix[id]; save(); renderProj(); }
+function exportRasic(){ const p=DB.projects.find(x=>x.id===curProj); const ms=(p.team||[]).map(t=>t.name);
+  exportTableCSV("rasic",["编号","活动/交付物","门径"].concat(ms).concat(["校验"]),
+    p.rasic.rows.map(r=>[r.id,r.name,r.gate].concat(ms.map(n=>(p.rasic.matrix[r.id]||{})[n]||"")).concat([(rasicCheck(p).find(c=>c.id===r.id)||{}).msg||""])),
+    p.code+"_RASIC矩阵.csv"); }
+
+function showTip(el){
+  const txt=el.value||"";
+  if(el.scrollWidth<=el.clientWidth+1||!txt){ hideTip(); return; }
+  let t=document.getElementById("hoverTip");
+  if(!t){ t=document.createElement("div"); t.id="hoverTip"; document.body.appendChild(t); }
+  t.textContent=txt;
+  t.style.display="block";
+  const r=el.getBoundingClientRect(), w=Math.min(460,Math.max(220,r.width));
+  t.style.width=w+"px";
+  const left=Math.max(8,Math.min(r.left,window.innerWidth-w-12));
+  let top=r.bottom+6;
+  if(top+t.offsetHeight>window.innerHeight-8) top=Math.max(8,r.top-t.offsetHeight-6);
+  t.style.left=left+"px"; t.style.top=top+"px";
+}
+function hideTip(){ const t=document.getElementById("hoverTip"); if(t) t.style.display="none"; }
+window.addEventListener("scroll",hideTip,true);
+function renderRisks(p){
+  const risks=p.risks||[], high=risks.filter(r=>riskLevel(r.s,r.p)==="高").length;
+  let h='<h2>风险登记册<span class="spacer"></span>高风险 <b>'+high+'</b> 项 '+
+    '<button class="sm" onclick="exportRisks()">导出 CSV</button> '+
+    '<button class="primary sm" onclick="addRisk()">+ 添加风险</button></h2>'+
+    '<div class="note">等级按 <b>S（严重度）× P（发生概率）</b>：≥12 高、6–11 中、&lt;6 低。带应对措施且未关闭的风险自动汇总到「措施计划台账」。</div>'+
+    '<div class="tw"><table class="small" style="max-width:1180px"><thead><tr><th style="width:56px">编号</th><th style="width:170px">风险描述</th><th style="width:96px">门径</th><th style="width:95px">类别</th>'+
+    '<th class="risknum" style="width:56px">S</th><th class="risknum" style="width:56px">P</th><th style="width:64px">等级</th><th style="width:210px">应对措施</th>'+
+    '<th style="width:82px">责任人</th><th style="width:112px">截止日</th><th style="width:85px">状态</th><th style="width:40px">操作</th></tr></thead><tbody>';
+  risks.forEach((r,i)=>{
+    const lv=riskLevel(r.s,r.p), cls=lv==="高"?"danger":(lv==="中"?"warn":"ok");
+    h+='<tr><td class="c">'+esc(r.id)+'</td><td class="riskdesc"><input value="'+esc(r.desc)+'" onmouseenter="showTip(this)" onmouseleave="hideTip()" onfocus="showTip(this)" onblur="hideTip()" onchange="setRisk('+i+',\'desc\',this.value)"></td>'+
+      '<td><select onchange="setRisk('+i+',\'gate\',this.value)">'+GATES.map(g=>'<option'+(r.gate===g?" selected":"")+'>'+g+'</option>').join("")+'</select></td>'+
+      '<td><input value="'+esc(r.cat)+'" onchange="setRisk('+i+',\'cat\',this.value)"></td>'+
+      '<td class="risknum"><input type="number" min="1" max="5" value="'+(r.s||1)+'" oninput="setRisk('+i+',\'s\',this.value)"></td>'+
+      '<td class="risknum"><input type="number" min="1" max="5" value="'+(r.p||1)+'" oninput="setRisk('+i+',\'p\',this.value)"></td>'+
+      '<td class="c" id="riskLv'+i+'"><span class="badge '+cls+'">'+lv+' '+((Number(r.s)||0)*(Number(r.p)||0))+'</span></td>'+
+      '<td class="riskact"><input value="'+esc(r.action||"")+'" onmouseenter="showTip(this)" onmouseleave="hideTip()" onfocus="showTip(this)" onblur="hideTip()" onchange="setRisk('+i+',\'action\',this.value)"></td>'+
+      '<td><input value="'+esc(r.owner||"")+'" onchange="setRisk('+i+',\'owner\',this.value)"></td>'+
+      '<td><input type="date" value="'+esc(r.due||"")+'" onchange="setRisk('+i+',\'due\',this.value)"></td>'+
+      '<td><select onchange="setRisk('+i+',\'status\',this.value)">'+["未闭环","进行中","已关闭"].map(v=>'<option'+(r.status===v?" selected":"")+'>'+v+'</option>').join("")+'</select></td>'+
+      '<td class="c"><button class="sm danger" onclick="delRisk('+i+')">删</button></td></tr>';
+  });
+  h+='</tbody></table></div>'+(risks.length?'':'<div class="empty">暂无风险条目</div>');
+  return h;
+}
+function setRisk(i,k,v){
+  const p=DB.projects.find(x=>x.id===curProj); p.risks[i][k]=v; save();
+  if(k==="s"||k==="p"){
+    const el=document.getElementById("riskLv"+i), r=p.risks[i];
+    if(el){ const lv=riskLevel(r.s,r.p), cls=lv==="高"?"danger":(lv==="中"?"warn":"ok");
+      el.innerHTML='<span class="badge '+cls+'">'+lv+' '+((Number(r.s)||0)*(Number(r.p)||0))+'</span>'; }
+  } else if(k==="status") renderProj();
+}
+function addRisk(){ const p=DB.projects.find(x=>x.id===curProj);
+  p.risks.push({id:"R-"+String(p.risks.length+1).padStart(3,"0"),desc:"新风险",gate:curGate,cat:"",s:3,p:2,action:"",owner:"",due:"",status:"未闭环"});
+  save(); renderProj(); }
+function delRisk(i){ const p=DB.projects.find(x=>x.id===curProj); p.risks.splice(i,1); save(); renderProj(); }
+function exportRisks(){ const p=DB.projects.find(x=>x.id===curProj);
+  exportTableCSV("risks",["编号","风险描述","门径","类别","S","P","等级","应对措施","责任人","截止日","状态"],
+    p.risks.map(r=>[r.id,r.desc,r.gate,r.cat,r.s,r.p,riskLevel(r.s,r.p),r.action,r.owner,r.due,r.status]),p.code+"_风险登记册.csv"); }
+
+function renderGatePack(p){
+  const g=curGate, m=GATE_META[g], st=p.gates[g], gs=gateStats(p,g);
+  const risks=p.risks.filter(r=>r.gate===g), ms=p.timeline.filter(t=>t.gate===g);
+  const recall=p.confirmations.filter(x=>x.gate===g);
+  let h='<h2>门径评审包 · '+esc(g)+' '+esc(m.name)+'<span class="spacer"></span>'+
+    '<button class="sm" onclick="window.print()">打印评审包</button></h2>'+
+    '<div class="note"><b>放行判据：</b>'+esc(m.criterion)+'　·　当前状态：'+statusBadge(st.status)+'</div>'+
+    '<h3>① 输入产物与上传地址</h3>'+simpleTable(["产物","上传地址"],st.artifacts.inputs.map(a=>[a.name,a.path||"未登记"]))+
+    '<h3>② 输出产物与上传地址</h3>'+simpleTable(["产物","上传地址","版本"],st.artifacts.outputs.map(a=>[a.name,a.path||"未登记",a.version||""]))+
+    '<h3>③ 检查表结论（'+gs.done+'/'+gs.applicable+' 通过，'+gs.unclosed+' 项未闭环）</h3>'+
+    simpleTable(["编号","检查项","判定","措施","责任人","截止日"],
+      p.checklist.filter(c=>c.gate===g&&c.verdict!=="是"&&c.verdict!=="不适用").map(c=>[c.id,c.item,c.verdict,c.action||"",c.actionOwner,c.due]))+
+    '<h3>④ 人工确认记录</h3>'+simpleTable(["日期","结论","确认人","意见"],recall.map(x=>[x.date,x.result,x.by,x.note]))+
+    '<h3>⑤ 关联风险与里程碑</h3>'+
+    simpleTable(["风险编号","描述","等级","应对措施","状态"],risks.map(r=>[r.id,r.desc,riskLevel(r.s,r.p),r.action,r.status]))+
+    simpleTable(["里程碑任务","计划开始","计划结束","实际结束","状态"],ms.map(t=>[t.name,t.planStart,t.planEnd,t.actEnd,t.status]));
+  return h;
+}
+
 function renderActions(p){
-  const list=p.checklist.filter(c=>c.action);
-  if(!list.length) return '<div class="empty">当前无措施计划。在门径检查表中将某项判定为「否 / 待定」时自动生成。</div>';
-  return '<div class="tw"><table><thead><tr><th style="width:44px">ID</th><th style="width:80px">门径</th><th>检查项</th><th style="width:180px">措施内容</th>'+
+  const chk=p.checklist.filter(c=>c.action).map(c=>({src:"检查表开口项",id:c.id,gate:c.gate,subject:c.item,action:c.action,owner:c.actionOwner,due:c.due,status:c.actionStatus,evidence:c.closeEvidence,type:"chk"}));
+  const rsk=(p.risks||[]).filter(r=>r.action).map(r=>({src:"风险应对措施",id:r.id,gate:r.gate,subject:r.desc,action:r.action,owner:r.owner,due:r.due,status:r.status,evidence:"",type:"risk"}));
+  const list=chk.concat(rsk);
+  if(!list.length) return '<div class="empty">当前无措施计划。在门径检查表中将某项判定为「否 / 待定」，或在风险登记册中填写应对措施后，将自动汇总到此。</div>';
+  return '<div class="note">统一归口：检查表开口项 '+chk.length+' 条 · 风险应对措施 '+rsk.length+' 条。按单一责任人＋截止日期＋关闭证据跟踪。</div>'+
+    '<div class="tw"><table><thead><tr><th style="width:100px">来源</th><th style="width:50px">ID</th><th style="width:80px">门径</th><th>检查项 / 风险描述</th><th style="width:180px">措施内容</th>'+
     '<th style="width:90px">责任人</th><th style="width:115px">截止日期</th><th style="width:95px">状态</th><th style="width:150px">关闭证据/路径</th></tr></thead><tbody>'+
-    list.map(c=>'<tr><td class="c">'+c.id+'</td><td>'+esc(c.gate)+'</td><td class="sub">'+esc(c.item)+'</td>'+
-      '<td><textarea onchange="setAct(\''+c.id+'\',\'action\',this.value)">'+esc(c.action)+'</textarea></td>'+
-      '<td><input value="'+esc(c.actionOwner)+'" onchange="setAct(\''+c.id+'\',\'actionOwner\',this.value)"></td>'+
-      '<td><input type="date" value="'+esc(c.due)+'" onchange="setAct(\''+c.id+'\',\'due\',this.value)"></td>'+
-      '<td><select onchange="setAct(\''+c.id+'\',\'actionStatus\',this.value)">'+
-        ["未闭环","进行中","已关闭"].map(v=>'<option'+(c.actionStatus===v?" selected":"")+'>'+v+'</option>').join("")+'</select></td>'+
-      '<td><input value="'+esc(c.closeEvidence)+'" placeholder="证据路径" onchange="setAct(\''+c.id+'\',\'closeEvidence\',this.value)"></td>'+
+    list.map(x=>'<tr><td><span class="badge '+(x.type==="chk"?"info":"warn")+'">'+x.src+'</span></td><td class="c">'+esc(x.id)+'</td><td>'+esc(x.gate)+'</td><td class="sub">'+esc(x.subject)+'</td>'+
+      '<td><textarea onchange="setAct(\''+x.id+'\',\'action\',this.value,\''+x.type+'\')">'+esc(x.action)+'</textarea></td>'+
+      '<td><input value="'+esc(x.owner)+'" onchange="setAct(\''+x.id+'\',\'owner\',this.value,\''+x.type+'\')"></td>'+
+      '<td><input type="date" value="'+esc(x.due)+'" onchange="setAct(\''+x.id+'\',\'due\',this.value,\''+x.type+'\')"></td>'+
+      '<td><select onchange="setAct(\''+x.id+'\',\'status\',this.value,\''+x.type+'\')">'+
+        ["未闭环","进行中","已关闭"].map(v=>'<option'+(x.status===v?" selected":"")+'>'+v+'</option>').join("")+'</select></td>'+
+      '<td><input value="'+esc(x.evidence)+'" placeholder="证据路径" onchange="setAct(\''+x.id+'\',\'evidence\',this.value,\''+x.type+'\')"></td>'+
     '</tr>').join("")+'</tbody></table></div>';
 }
-function setAct(id,k,v){ const p=DB.projects.find(x=>x.id===curProj), c=p.checklist.find(x=>x.id===id); c[k]=v; save(); if(k==="actionStatus") renderProj(); }
+function setAct(id,k,v,type){
+  const p=DB.projects.find(x=>x.id===curProj);
+  if(type==="risk"){
+    const r=(p.risks||[]).find(x=>x.id===id);
+    if(r){ const map={owner:"owner",due:"due",status:"status",action:"action"}; if(map[k])r[map[k]]=v; }
+  }else{
+    const c=p.checklist.find(x=>x.id===id); if(!c)return;
+    const map={action:"action",owner:"actionOwner",due:"due",status:"actionStatus",evidence:"closeEvidence"};
+    if(map[k])c[map[k]]=v;
+  }
+  save(); if(k==="status")renderProj();
+}
 
 function renderChangeLog(p){
   return '<div class="row" style="margin-bottom:10px"><input id="clReason" placeholder="变更原因/内容" style="max-width:300px">'+
