@@ -74,22 +74,29 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 #hoverTip{display:none;position:fixed;z-index:9999;background:#1b2b41;color:#fff;padding:9px 12px;border-radius:6px;font-size:12.5px;line-height:1.55;box-shadow:0 6px 20px rgba(15,32,55,.28);white-space:normal;word-break:break-word;pointer-events:none;max-width:460px}
 .glegend{display:flex;gap:16px;font-size:11.5px;color:var(--ink-soft);margin:6px 0}
 .glegend i{display:inline-block;width:16px;height:7px;border-radius:3px;margin-right:4px;vertical-align:1px}
-/* SOP monthly timeline */
+/* SOP continuous X-axis timeline */
 .sop-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
 .sop-bar input[type=month]{width:155px}
 .sop-stats{display:flex;gap:10px;align-items:center;font-size:12px;flex-wrap:wrap}
-.sop-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}
-.sop-tbl{border-collapse:collapse;width:100%;min-width:760px;font-size:12px}
-.sop-tbl th,.sop-tbl td{border:1px solid var(--line);padding:0}
-.sop-tbl thead th{background:#edf2f8;color:var(--navy);font-weight:600;font-size:11.5px;padding:6px 4px;text-align:center;white-space:nowrap}
-.sop-tbl tbody tr:nth-child(even){background:#fff}
-.sop-tbl .pcol{width:230px;min-width:230px;padding:6px 10px;text-align:left;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sop-tbl .pcol a{cursor:pointer}
-.sop-tbl .pcol .sub{display:block;font-size:10.5px;line-height:1.4}
-.sop-cell{position:relative;height:42px;min-width:100px;background:#fbfcfe}
-.sop-cell.alt{background:#f4f8fd}
-.sop-cell.now{box-shadow:inset 2px 0 0 #d9534f}
-.sop-mark{position:absolute;top:50%;transform:translateY(-50%);left:4px;right:4px;display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 6px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;border:1px solid transparent}
+.sop-axis-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.sop-axis-inner{min-width:940px}
+.sop-axis-head,.sop-axis-row{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.sop-axis-row:last-child{border-bottom:none}
+.sop-axis-pcol{width:232px;min-width:232px;flex:none;padding:6px 10px;border-right:1px solid var(--line);background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.sop-axis-head .sop-axis-pcol{background:#edf2f8;color:var(--navy);font-weight:600;font-size:11.5px;padding:7px 10px}
+.sop-axis-pcol a{cursor:pointer}
+.sop-axis-pcol .sub{display:block;font-size:10.5px;line-height:1.4}
+.sop-axis-track{position:relative;flex:1;height:42px;background:#fbfcfe}
+.sop-axis-head .sop-axis-track{height:32px;background:#f4f8fc}
+.sop-axis-row:nth-child(even) .sop-axis-track{background:#f7fafe}
+.sop-axis-mband{position:absolute;top:0;bottom:0;background:#eff5fc;pointer-events:none}
+.sop-axis-tick{position:absolute;top:0;bottom:0;border-left:1px solid #e3ebf4;pointer-events:none}
+.sop-axis-tick.m{border-left-color:#cbd8e6}
+.sop-axis-mlabel{position:absolute;top:15px;font-size:11px;font-weight:600;color:var(--navy);transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.sop-axis-mlabel.now{color:var(--danger)}
+.sop-axis-today{position:absolute;top:0;bottom:0;width:2px;background:#d9534f;z-index:2;pointer-events:none}
+.sop-axis-today-lbl{position:absolute;top:0;transform:translateX(-50%);background:#d9534f;color:#fff;font-size:10px;font-weight:700;padding:0 4px;border-radius:3px;z-index:3;white-space:nowrap}
+.sop-mark{position:absolute;top:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;border:1px solid transparent;z-index:4}
 .sop-mark.g{background:var(--ok-bg);color:var(--ok);border-color:#a9dfc4}
 .sop-mark.y{background:var(--warn-bg);color:var(--warn);border-color:#f0d392}
 .sop-mark.r{background:var(--danger-bg);color:var(--danger);border-color:#f2b8b8}
@@ -98,7 +105,7 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 .lamp.g{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
 .lamp.y{background:var(--warn);box-shadow:0 0 0 3px var(--warn-bg)}
 .lamp.r{background:var(--danger);box-shadow:0 0 0 3px var(--danger-bg)}
-.sop-out{font-size:11px;color:var(--muted);padding:0 8px;white-space:nowrap}
+.sop-out{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
 .bar{height:7px;border-radius:4px;background:#e6edf5;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}
@@ -684,38 +691,59 @@ function renderSopTimeline(){
   const months=monthsBetween(from,to), now=ymOf(today());
   document.getElementById("sopFrom").value=from;
   document.getElementById("sopTo").value=to;
-  document.getElementById("sopRangeInfo").innerHTML='当前范围：<b>'+from+'</b> 至 <b>'+to+'</b>（共 '+months.length+' 个月 · 当前月 '+now+'）';
+  document.getElementById("sopRangeInfo").innerHTML='当前范围：<b>'+from+'</b> 至 <b>'+to+'</b>（共 '+months.length+' 个月 · 主刻度按月、辅助刻度按周 · 当前月 '+now+'）';
   const lampName={r:"红灯",y:"黄灯",g:"绿灯"}, lamps={r:0,y:0,g:0};
   DB.projects.forEach(p=>lamps[sopLamp(p)]++);
   document.getElementById("sopStats").innerHTML=
     '<i class="lamp r"></i> 红灯 <b>'+lamps.r+'</b>　<i class="lamp y"></i> 黄灯 <b>'+lamps.y+'</b>　<i class="lamp g"></i> 绿灯 <b>'+lamps.g+'</b>';
   if(!DB.projects.length){ document.getElementById("sopTimeline").innerHTML='<div class="empty">暂无项目，点击「新建项目」开始</div>'; return; }
-  let h='<div class="sop-wrap"><table class="sop-tbl"><thead><tr><th class="pcol">项目 / 当前门径</th>'+
-    months.map(m=>'<th'+(m===now?' style="color:#c53030"':'')+'>'+m+(m===now?' <span style="font-size:10px">今</span>':'')+'</th>').join("")+'</tr></thead><tbody>';
-  DB.projects.forEach(p=>{
-    const l=sopLamp(p), st=projStats(p), ym=ymOf(p.sop);
-    const name=esc(p.code||"未编号")+' · '+esc(p.name||"未命名项目");
-    h+='<tr><td class="pcol"><i class="lamp '+l+'"></i> <a onclick="openProject(\''+p.id+'\')" title="整体状态：'+lampName[l]+'"><b>'+name+'</b></a>'+
-      '<span class="sub">'+esc(st.current)+' · '+lampName[l]+(p.demo?' · 示例':'')+'</span></td>';
-    months.forEach((m,i)=>{
-      const isNow=m===now, alt=i%2===1;
-      let cell='<td class="sop-cell'+(alt?' alt':'')+(isNow?' now':'')+'">';
-      if(ym===m){
-        cell+='<span class="sop-mark '+l+'" title="'+lampName[l]+' · 计划 SOP '+esc(p.sop)+'" onclick="openProject(\''+p.id+'\')">'+
-          '<i class="lamp '+l+'"></i>'+esc(p.sop)+'</span>';
-      } else if(!ym && i===0){
-        cell+='<span class="sop-out">未填 SOP</span>';
-      } else if(ym && ym<from && i===0){
-        cell+='<span class="sop-out">SOP '+esc(p.sop)+'（早于范围）</span>';
-      } else if(ym && ym>to && i===months.length-1){
-        cell+='<span class="sop-out">SOP '+esc(p.sop)+'（晚于范围）</span>';
-      }
-      cell+='</td>';
-      h+=cell;
-    });
-    h+='</tr>';
+
+  const ax0=new Date(from+"-01T00:00:00");
+  const ax1=new Date(to+"-01T00:00:00"); ax1.setMonth(ax1.getMonth()+1);
+  const span=ax1-ax0;
+  const pos=d=>Math.max(0,Math.min(100,(d-ax0)/span*100));
+  const shiftAt=x=>x<8?"translateX(0)":(x>92?"translateX(-100%)":"translateX(-50%)");
+  let grid="", labels="";
+  months.forEach((m,i)=>{
+    const ms=new Date(m+"-01T00:00:00"), me=new Date(m+"-01T00:00:00"); me.setMonth(me.getMonth()+1);
+    const l=pos(ms), r=pos(me), mid=(l+r)/2;
+    if(i%2===1) grid+='<div class="sop-axis-mband" style="left:'+l+'%;width:'+(r-l)+'%"></div>';
+    grid+='<div class="sop-axis-tick m" style="left:'+l+'%"></div>';
+    labels+='<span class="sop-axis-mlabel'+(m===now?' now':'')+'" style="left:'+mid+'%">'+m+'</span>';
   });
-  h+='</tbody></table></div>';
+  if(ymDiff(from,to)<=24){
+    for(let d=new Date(ax0); d<ax1; d.setDate(d.getDate()+7)){
+      grid+='<div class="sop-axis-tick" style="left:'+pos(d)+'%"></div>';
+    }
+  }
+  const td=new Date(today()+"T00:00:00");
+  const todayX=(td>=ax0&&td<ax1)?pos(td):null;
+  const todayLine=todayX!==null?'<div class="sop-axis-today" style="left:'+todayX+'%"></div>':"";
+  const todayLbl=todayX!==null?'<div class="sop-axis-today-lbl" style="left:'+todayX+'%;transform:'+shiftAt(todayX)+'">今 '+today()+'</div>':"";
+
+  let h='<div class="sop-axis-wrap"><div class="sop-axis-inner">'+
+    '<div class="sop-axis-head"><div class="sop-axis-pcol">项目 / 当前门径</div><div class="sop-axis-track">'+
+    grid+labels+todayLbl+'</div></div>';
+  DB.projects.forEach(p=>{
+    const l=sopLamp(p), st=projStats(p), sop=p.sop;
+    const name=esc(p.code||"未编号")+' · '+esc(p.name||"未命名项目");
+    h+='<div class="sop-axis-row"><div class="sop-axis-pcol"><i class="lamp '+l+'"></i> <a onclick="openProject(\''+p.id+'\')" title="整体状态：'+lampName[l]+'"><b>'+name+'</b></a>'+
+      '<span class="sub">'+esc(st.current)+' · '+lampName[l]+(p.demo?' · 示例':'')+'</span></div><div class="sop-axis-track">'+grid+todayLine;
+    if(sop&&/^\d{4}-\d{2}-\d{2}$/.test(sop)){
+      const sd=new Date(sop+"T00:00:00");
+      if(sd>=ax0&&sd<ax1){
+        const x=pos(sd);
+        h+='<span class="sop-mark '+l+'" style="left:'+x+'%;transform:'+shiftAt(x)+'" title="'+lampName[l]+' · 计划 SOP '+esc(sop)+'" onclick="openProject(\''+p.id+'\')">'+
+          '<i class="lamp '+l+'"></i>'+esc(sop)+'</span>';
+      } else {
+        h+='<span class="sop-out">SOP '+esc(sop)+'（'+(sd<ax0?"早于范围":"晚于范围")+'）</span>';
+      }
+    } else {
+      h+='<span class="sop-out">未填 SOP</span>';
+    }
+    h+='</div></div>';
+  });
+  h+='</div></div>';
   document.getElementById("sopTimeline").innerHTML=h;
 }
 function applySopRange(){
