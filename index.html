@@ -68,7 +68,7 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 .gantt .bara.late{background:#d9534f}
 .gantt .today{position:absolute;top:0;bottom:0;width:1px;background:#d9534f}
 .tl-brief{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap}
-.risknum input{text-align:center;font-weight:700;font-size:14px;padding:4px 2px;color:var(--navy);background:#f7faff;-moz-appearance:textfield}
+.risknum input{min-width:44px;text-align:center;font-weight:700;font-size:14px;padding:4px 2px;color:var(--navy);background:#f7faff;-moz-appearance:textfield}
 .risknum input::-webkit-outer-spin-button,.risknum input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .riskdesc input{max-width:170px}
 #hoverTip{display:none;position:fixed;z-index:9999;background:#1b2b41;color:#fff;padding:9px 12px;border-radius:6px;font-size:12.5px;line-height:1.55;box-shadow:0 6px 20px rgba(15,32,55,.28);white-space:normal;word-break:break-word;pointer-events:none;max-width:460px}
@@ -152,19 +152,56 @@ td input,td select,td textarea{padding:4px 6px;font-size:12.5px}
 .modal .box{background:#fff;border-radius:12px;padding:20px 22px;max-width:620px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .modal h3{margin:0 0 14px;color:var(--navy);font-size:16px}
 .toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:60;display:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+/* collapsible sidebar layout */
+.side-toggle{padding:5px 10px;font-size:15px;line-height:1}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:242px;flex:none;background:#142844;color:#dbe7f5;display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);transition:width .18s;z-index:20;border-right:1px solid #0d1d33}
+body.side-collapsed .sidebar{width:58px}
+.side-scroll{flex:1;overflow-y:auto;padding:10px 8px}
+.side-group{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.side-group:last-child{border-bottom:none}
+.side-title{font-size:11px;color:#8fb2d8;font-weight:700;padding:4px 8px;letter-spacing:.4px;display:flex;align-items:center;gap:6px}
+.side-item,.side-proj{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:none;color:#dbe7f5;padding:7px 9px;border-radius:6px;text-align:left;font-size:12.5px;white-space:nowrap;overflow:hidden;cursor:pointer}
+.side-item:hover,.side-proj:hover{background:rgba(255,255,255,.1);color:#fff}
+.side-item.on,.side-proj.on{background:#fff;color:var(--navy);font-weight:700}
+.side-proj{padding-left:16px;font-size:12px}
+.side-proj .sp{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.side-proj .sq{font-size:10px;color:#8fb2d8;flex:none}
+.side-proj.on .sq{color:var(--navy2)}
+.side-add{background:transparent;border:1px dashed rgba(255,255,255,.28);color:#a8c5e4;font-size:11.5px;padding:4px 8px;border-radius:6px;width:100%;margin-top:4px}
+.side-add:hover{border-color:#fff;color:#fff}
+.side-foot{border-top:1px solid rgba(255,255,255,.1);padding:8px}
+.side-foot button{width:100%;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#dbe7f5;font-size:11.5px}
+body.side-collapsed .txt,body.side-collapsed .side-title span,body.side-collapsed .side-proj .sp,body.side-collapsed .side-proj .sq,body.side-collapsed .side-add,body.side-collapsed .side-foot{display:none}
+body.side-collapsed .side-item,body.side-collapsed .side-proj{justify-content:center;padding:8px 0}
+body.side-collapsed .sidebar{padding:0}
+main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
+/* customer communication notes */
+.comm-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.comm-card.important{border-left:4px solid var(--danger)}
+.comm-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.comm-title{font-weight:700;color:var(--navy);font-size:13.5px}
+.comm-body{font-size:12.5px;color:var(--ink);white-space:pre-wrap;line-height:1.65;margin:6px 0}
+.comm-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.comm-tag{font-size:10.5px;padding:1px 7px;border-radius:10px;background:#eef3f9;color:var(--navy2)}
+.comm-tag.type{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.comm-tag.time{background:var(--warn-bg);color:var(--warn)}
+.comm-meta{font-size:11.5px;color:var(--ink-soft)}
+/* tools */
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tool-card{border:1px solid var(--line);border-radius:9px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.tool-card h3{margin:0;color:var(--navy);font-size:14px}
+.tool-frame{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:10px}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.timeline{grid-template-columns:repeat(3,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}}
-@media print{header,.pact,.hdr-tools,.tabs,.no-print{display:none!important}main{padding:0}.card{break-inside:avoid}}
+@media print{header,.sidebar,.pact,.hdr-tools,.tabs,.no-print{display:none!important}main{padding:0}.card{break-inside:avoid}}
 </style>
 </head>
 <body>
 
 <header>
+  <button class="side-toggle" id="btnToggleSide" title="折叠/展开侧边菜单">☰</button>
   <div class="logo">APQP / PPAP 项目管理平台 <small>单机单用户 · 质量门驱动</small></div>
-  <div class="nav">
-    <button class="on" data-view="dash">项目总体进度</button>
-    <button data-view="proj">分项目预览</button>
-    <button data-view="cfg">基础配置</button>
-  </div>
+  <span class="spacer"></span>
   <div class="hdr-tools">
     <button id="btnExport">导出备份</button>
     <button id="btnImport">导入备份</button>
@@ -172,12 +209,35 @@ td input,td select,td textarea{padding:4px 6px;font-size:12.5px}
   </div>
 </header>
 
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="side-scroll">
+    <div class="side-group">
+      <button class="side-item on" data-view="dash" title="项目总体进度"><span class="ico">▦</span><span class="txt">项目总体进度</span></button>
+    </div>
+    <div class="side-group">
+      <button class="side-item" data-view="proj" id="sideProjRoot" title="当前项目总体进度预览"><span class="ico">▤</span><span class="txt">分项目预览 · 当前项目</span></button>
+      <div class="side-title"><span>项目列表（点击进入分项目预览）</span></div>
+      <div id="sideProjects"></div>
+      <button class="side-add" id="btnSideNewProj">+ 新建项目</button>
+    </div>
+    <div class="side-group">
+      <button class="side-item" data-view="tools" title="常用工具"><span class="ico">◇</span><span class="txt">常用工具</span></button>
+      <div class="side-title"><span>快捷工具</span></div>
+      <div id="sideTools"></div>
+    </div>
+    <div class="side-group">
+      <button class="side-item" data-view="cfg" title="基础配置"><span class="ico">⚙</span><span class="txt">基础配置</span></button>
+    </div>
+  </div>
+  <div class="side-foot"><button id="btnSideCollapse">« 收起菜单</button></div>
+</aside>
 <main>
   <!-- 总体进度 -->
   <section class="view on" id="view-dash">
     <div class="kpis" id="kpis"></div>
     <div class="card">
-      <h2>SOP 时间轴（按月 · 红绿黄灯）<span class="spacer"></span>
+      <h2>SOP 时间轴（按月范围 · 红绿黄灯）<span class="spacer"></span>
         <span class="sub">范围</span>
         <input id="sopFrom" type="month" aria-label="起始月" style="width:150px">
         <span class="sub">至</span>
@@ -262,7 +322,28 @@ td input,td select,td textarea{padding:4px 6px;font-size:12.5px}
       </div>
     </div>
   </section>
+
+  <!-- 常用工具 -->
+  <section class="view" id="view-tools">
+    <div class="card">
+      <h2>常用工具 <span class="spacer"></span>
+        <button class="sm" id="btnAddTool">+ 添加自定义工具</button>
+      </h2>
+      <p class="sub">优先复用 GitHub 成熟开源工具，不在本平台重复开发专业工具代码。点击「嵌入使用」直接在本页打开，或「新窗口打开」独立使用。</p>
+      <div class="tool-grid" id="toolGrid"></div>
+    </div>
+    <div class="card" id="toolStageCard" style="display:none">
+      <h2 id="toolStageTitle"></h2>
+      <div id="toolStageNote" class="sub"></div>
+      <div class="row" style="margin:8px 0">
+        <button class="sm" id="btnToolExternal">新窗口打开</button>
+        <button class="sm" id="btnToolClose">关闭嵌入</button>
+      </div>
+      <iframe id="toolFrame" class="tool-frame" style="display:none" title="外部工具"></iframe>
+    </div>
+  </section>
 </main>
+</div>
 
 <div class="modal" id="modal"><div class="box"><h3 id="modalTitle"></h3><div id="modalBody"></div></div></div>
 <div class="toast" id="toast"></div>
@@ -280,6 +361,23 @@ const GATE_META = {
 };
 const GATES = SEED.gates;
 const STORE_KEY = "apqp_ppap_pm_v3";
+const DEFAULT_COMM_TYPES=["邮件","会议","电话","重要通知","正式函件","现场审核","即时消息"];
+const DEFAULT_TIME_TAGS=["当日跟进","本周内","下周","SOP前","PPAP前","长期跟踪"];
+const DEFAULT_COMM_TAGS=["需正式回复","待闭环","已闭环","高优先级","顾客升级","CSR变更"];
+const BUILTIN_TOOLS=[
+  {id:"fmea",name:"FMEA 工具（Open FMEA）",cat:"FMEA",url:"https://fmea.open-eqms.com",embed:true,
+   src:"dromation/open-fmea · 52 stars · GPL-3.0",
+   desc:"单 HTML 浏览器版，支持 DFMEA / PFMEA / 系统 FMEA、结构分析、风险矩阵、措施与验证。以在线版嵌入，不复制其 GPL 代码。"},
+  {id:"timeline",name:"时间轴工具（内置甘特）",cat:"时间轴",url:"#builtin-timeline",embed:false,
+   src:"平台内置功能",
+   desc:"跳转当前项目的「时间轴/甘特」页签，含 SOP 倒排里程碑、计划/实际/逾期对比与 CSV 导出。"},
+  {id:"ganttlib",name:"高级甘特参考（frappe/gantt）",cat:"时间轴",url:"https://frappe.github.io/gantt/",embed:false,
+   src:"frappe/gantt · 6178 stars · MIT",
+   desc:"高赞开源 JavaScript 甘特库官方示例，适合需要任务依赖、复杂排程时参考。"},
+  {id:"8d",name:"8D 工具（开源方案入口）",cat:"8D",url:"https://github.com/esanmar/fmea",embed:false,
+   src:"esanmar/fmea · 20 stars · Python Streamlit",
+   desc:"含 8D / FMEA / SPC / Gage R&R / Pareto 的开源制造质量工具集。GitHub 暂无高赞可直接嵌入的 8D 网页版，此处提供现成开源入口，不重复开发；另可下载 8D 报告模板。"}
+];
 
 const TEMPLATES = [
   {id:"T01",gate:"Gate 0-1",name:"项目时间计划（0.10）",ref:"APQP 0.10",match:["时间计划"],
@@ -418,7 +516,7 @@ function makeProject(p){
     sop:"", manager:"", status:"进行中", demo:false,
     checklist:makeChecklist(), actions:[], changeLog:[], lessons:[], ppap:{result:"未提交",limitQty:"",limitDate:"",resubmit:""},
     confirmations:[], gates, created:today(),
-    timeline:[], team:[], rasic:{rows:[],matrix:{},mode:"RASIC"}, risks:[]
+    timeline:[], team:[], rasic:{rows:[],matrix:{},mode:"RASIC"}, risks:[], comms:[]
   }, p||{});
 }
 function normalizeProject(p){
@@ -429,6 +527,7 @@ function normalizeProject(p){
   if(!p.rasic.matrix) p.rasic.matrix={};
   if(!p.rasic.mode) p.rasic.mode="RASIC";
   if(!p.risks) p.risks=[];
+  if(!p.comms) p.comms=[];
   return p;
 }
 function dayOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -512,6 +611,7 @@ function demoProjects(){
   p.ppap={result:"批准",limitQty:"",limitDate:"",resubmit:""};
   P.push(p);
   P.forEach(demoPMData);
+  P.forEach(demoCommData);
   return P;
 }
 function shiftDate(base,days){ if(!base)return ""; const d=new Date(base+"T00:00:00"); if(isNaN(d))return ""; d.setDate(d.getDate()+days); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -567,15 +667,37 @@ function demoPMData(p){
       action:"Gate 1 固化 CSR 清单并逐门复核",owner:pm,due:dayOffset(-20),status:"已关闭"}
   ];
 }
+function demoCommData(p){
+  const base=[
+    {date:dayOffset(-12),type:"邮件",title:"顾客工程变更通知（ECN 预沟通）",contact:p.customer+" · 工程部",
+     summary:"顾客计划调整「"+(p.name||"零件")+"」相关技术规范，要求在下一次门径评审前完成可行性初判并提交影响评估。",
+     action:"工程评估图纸与工装影响，形成书面反馈并提交顾客",owner:p.manager||"项目经理",due:dayOffset(-2),important:true,tags:["需正式回复","CSR变更","高优先级"]},
+    {date:dayOffset(-6),type:"会议",title:"APQP 门径进度周会纪要",contact:p.customer+" · SQE",
+     summary:"确认当前门径交付物状态与未闭环措施清单；顾客要求对逾期项补充遏制方案并明确关闭日期。",
+     action:"更新措施台账并发送会议纪要",owner:p.manager||"项目经理",due:dayOffset(3),important:false,tags:["本周内","待闭环"]},
+    {date:dayOffset(-25),type:"重要通知",title:"PPAP 提交等级与格式要求确认",contact:p.customer+" · 质量部",
+     summary:"顾客书面确认提交等级 Level "+(p.submitLevel||"3")+" 及 AAR、全尺寸报告等证据格式要求，随 PSW 一并提交。",
+     action:"将顾客要求登记至 CSR 清单并传递至项目组",owner:p.manager||"项目经理",due:dayOffset(-20),important:true,tags:["PPAP前","已闭环"]}
+  ];
+  p.comms=base.map((c,i)=>Object.assign({id:"C"+(i+1)+"_"+p.code},c));
+}
+function initDBExtras(d){
+  if(!d.commTypes) d.commTypes=DEFAULT_COMM_TYPES.slice();
+  if(!d.timeTags) d.timeTags=DEFAULT_TIME_TAGS.slice();
+  if(!d.commTags) d.commTags=DEFAULT_COMM_TAGS.slice();
+  if(!d.customTools) d.customTools=[];
+  if(d.sideCollapsed===undefined) d.sideCollapsed=false;
+}
 function load(){
-  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){const d=JSON.parse(raw); if(d&&Array.isArray(d.projects)){d.projects.forEach(normalizeProject); return d;}} }catch(e){}
-  const d={projects:demoProjects()};
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){const d=JSON.parse(raw); if(d&&Array.isArray(d.projects)){d.projects.forEach(normalizeProject); initDBExtras(d); return d;}} }catch(e){}
+  const d={projects:demoProjects()}; initDBExtras(d);
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){}
   return d;
 }
 let DB=load();
 function save(d){ if(d!==undefined) DB=d; try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ toast("本地存储不可用，本次修改仅保留在当前页面"); } }
 let curProj=null, curGate=null, curTab="gate";
+let curCommFilter={type:"",tag:"",q:"",important:false}, curToolId=null;
 
 function gateStats(p,g){
   const list=p.checklist.filter(c=>c.gate===g);
@@ -638,7 +760,7 @@ function renderDash(){
       '<button class="danger sm" onclick="delProject(\''+p.id+'\')">删除</button></div>'+
     '</div>';
   }).join("") : '<div class="empty">暂无项目，点击「新建项目」开始</div>';
-  renderSopTimeline(); renderAnalysis(); renderPMOverview();
+  renderSopTimeline(); renderAnalysis(); renderPMOverview(); renderSidebar();
 }
 function renderPMOverview(){
   const ps=DB.projects;
@@ -791,21 +913,55 @@ function renderAnalysis(){
   document.getElementById("analysisBody").innerHTML=h;
 }
 
-function openProject(id){ curProj=id; curGate=GATES.find(g=>DB.projects.find(p=>p.id===id).gates[g].status!=="已放行")||GATES[0]; curTab="gate"; switchView("proj"); renderProj(); }
+function openProject(id){
+  const p=DB.projects.find(x=>x.id===id); if(!p){ toast("项目不存在"); return; }
+  curProj=id; curGate=GATES.find(g=>p.gates[g].status!=="已放行")||GATES[0]; curTab="gate";
+  switchView("proj"); renderProj(); renderSidebar();
+}
+function sideProjRoot(){
+  if(!curProj||!DB.projects.some(p=>p.id===curProj)){
+    if(!DB.projects.length){ toast("请先在左侧或总体进度页新建项目"); return; }
+    curProj=DB.projects[0].id;
+  }
+  const p=DB.projects.find(x=>x.id===curProj);
+  curGate=GATES.find(g=>p.gates[g].status!=="已放行")||GATES[0];
+  curTab="overview"; switchView("proj"); renderProj(); renderSidebar();
+}
 function switchView(v){
   document.querySelectorAll(".view").forEach(e=>e.classList.remove("on"));
   document.getElementById("view-"+v).classList.add("on");
-  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
+  document.querySelectorAll(".side-item").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
+  if(v==="tools") renderTools();
+  if(v==="cfg") renderCfg();
+}
+function setSideCollapsed(v){
+  DB.sideCollapsed=!!v;
+  document.body.classList.toggle("side-collapsed", DB.sideCollapsed);
+  document.getElementById("btnSideCollapse").textContent=DB.sideCollapsed?"»":"« 收起菜单";
+  document.getElementById("btnToggleSide").title=DB.sideCollapsed?"展开侧边菜单":"折叠侧边菜单";
+}
+function renderSidebar(){
+  const lampName={r:"红灯",y:"黄灯",g:"绿灯"};
+  document.getElementById("sideProjects").innerHTML=DB.projects.map(p=>{
+    const l=sopLamp(p), st=projStats(p);
+    return '<button class="side-proj'+(curProj===p.id?" on":"")+'" onclick="openProject(\''+p.id+'\')" title="'+esc(p.code)+' · '+esc(p.name)+' · '+lampName[l]+' · '+esc(st.current)+'">'+
+      '<i class="lamp '+l+'"></i><span class="sp">'+esc(p.code||"未编号")+' '+esc(p.name||"未命名")+'</span><span class="sq">'+esc(st.current)+'</span></button>';
+  }).join("")||'<div class="side-title" style="padding-left:16px">暂无项目</div>';
+  const allTools=BUILTIN_TOOLS.concat(DB.customTools||[]);
+  document.getElementById("sideTools").innerHTML=allTools.map(t=>
+    '<button class="side-proj'+(curToolId===t.id?" on":"")+'" onclick="openTool(\''+t.id+'\')" title="'+esc(t.name)+'">'+
+    '<span class="sq">'+esc(t.cat||"自定义")+'</span><span class="sp">'+esc(t.name.split("（")[0])+'</span></button>').join("");
+  setSideCollapsed(DB.sideCollapsed);
 }
 
 function renderProj(){
   const p=DB.projects.find(x=>x.id===curProj);
-  if(!p){ document.getElementById("projBody").innerHTML='<div class="card empty">请先在总体进度页新建或选择一个项目</div>'; return; }
+  if(!p){ document.getElementById("projBody").innerHTML='<div class="card empty">请在左侧项目列表选择或新建项目</div>'; return; }
   const s=projStats(p);
   let h='<div class="card"><h2>'+esc(p.code)+' · '+esc(p.name)+
     (p.demo?' <span class="badge warn">示例数据</span>':"")+statusBadge(p.status)+
     '<span class="spacer"></span><button class="sm" onclick="editProject(\''+p.id+'\')">编辑档案</button>'+
-    '<button class="sm" onclick="switchView(\'dash\')">返回列表</button></h2>'+
+    '<button class="sm" onclick="switchView(\'dash\')">总体进度</button></h2>'+
     '<div class="row sub" style="gap:18px"><span>顾客：'+esc(p.customer)+'</span><span>设计责任：'+esc(p.designResp)+'</span>'+
     '<span>提交等级：Level '+esc(p.submitLevel)+'</span><span>计划SOP：'+esc(p.sop)+'</span><span>PM：'+esc(p.manager)+'</span>'+
     '<span>CSR：'+esc(p.csr||"无")+'</span></div>'+
@@ -820,6 +976,9 @@ function renderProj(){
 
   const actCount=p.checklist.filter(c=>c.action).length+p.risks.filter(r=>r.action&&r.status!=="已关闭").length;
   h+='<div class="card">'+
+    '<div class="tabgroup"><span class="tlabel">项目预览</span><div class="tabs">'+
+    tab("overview","总体进度预览",curTab)+
+    '</div></div>'+
     '<div class="tabgroup"><span class="tlabel">质量门作业</span><div class="tabs">'+
     tab("gate","门径详情",curTab)+tab("actions","措施计划台账 ("+actCount+")",curTab)+
     tab("changelog","变更日志",curTab)+tab("lessons","经验教训",curTab)+tab("ppap","PPAP 状态",curTab)+
@@ -829,6 +988,9 @@ function renderProj(){
     '</div></div>'+
     '<div class="tabgroup"><span class="tlabel">风险与评审</span><div class="tabs">'+
     tab("risks","风险登记册",curTab)+tab("pack","门径评审包",curTab)+
+    '</div></div>'+
+    '<div class="tabgroup"><span class="tlabel">客户往来 · 非质量门</span><div class="tabs">'+
+    tab("comm","客户沟通摘要 ("+(p.comms||[]).length+")",curTab)+
     '</div></div><div id="tabContent"></div></div>';
   document.getElementById("projBody").innerHTML=h;
   renderTab(p);
@@ -839,7 +1001,9 @@ function pickTab(t){ curTab=t; renderProj(); }
 
 function renderTab(p){
   const el=document.getElementById("tabContent");
-  if(curTab==="gate") el.innerHTML=renderGate(p);
+  if(curTab==="overview") el.innerHTML=renderProjOverview(p);
+  else if(curTab==="gate") el.innerHTML=renderGate(p);
+  else if(curTab==="comm") el.innerHTML=renderComm(p);
   else if(curTab==="actions") el.innerHTML=renderActions(p);
   else if(curTab==="changelog") el.innerHTML=renderChangeLog(p);
   else if(curTab==="lessons") el.innerHTML=renderLessons(p);
@@ -849,6 +1013,151 @@ function renderTab(p){
   else if(curTab==="rasic") el.innerHTML=renderRasic(p);
   else if(curTab==="risks") el.innerHTML=renderRisks(p);
   else if(curTab==="pack") el.innerHTML=renderGatePack(p);
+}
+
+function renderProjOverview(p){
+  const s=projStats(p), l=sopLamp(p), lampName={r:"红灯",y:"黄灯",g:"绿灯"};
+  const doneG=GATES.filter(g=>p.gates[g].status==="已放行").length;
+  const lateM=(p.timeline||[]).filter(t=>t.status==="逾期").length;
+  const hr=(p.risks||[]).filter(r=>riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭").length;
+  const comms=(p.comms||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  let h='<div class="row" style="margin-bottom:10px"><span class="badge '+(l==="r"?"danger":l==="y"?"warn":"ok")+'">整体状态：'+lampName[l]+'</span>'+
+    '<span class="sub">计划 SOP：'+esc(p.sop||"未填")+' · PPAP 状态：'+esc(p.ppap.result)+' · 顾客：'+esc(p.customer||"未填")+' · PM：'+esc(p.manager||"未填")+'</span></div>';
+  h+='<div class="kpis">'+
+    kpi(s.pct+"%","检查表完成率","")+kpi(doneG+"/"+GATES.length,"已放行门径","")+
+    kpi(s.waiting,"待人工确认",s.waiting?"warn":"")+kpi(s.unclosed,"未闭环措施","")+
+    kpi(s.overdue,"逾期措施",s.overdue?"alert":"")+kpi(lateM,"逾期里程碑",lateM?"alert":"")+
+    kpi(hr,"未关闭高风险",hr?"alert":"")+kpi(comms.length,"客户沟通摘要","")+'</div>';
+  h+='<h3>门径进度</h3><div class="tw"><table class="small"><thead><tr><th>门径</th><th class="c">检查表完成率</th><th class="c">门径状态</th><th class="c">输入/输出已登记</th><th>人工确认</th></tr></thead><tbody>';
+  GATES.forEach(g=>{
+    const gs=gateStats(p,g), st=p.gates[g], arts=st.artifacts;
+    const reg=arts.inputs.filter(a=>a.path.trim()).length+"/"+arts.inputs.length+" · "+arts.outputs.filter(a=>a.path.trim()).length+"/"+arts.outputs.length;
+    h+='<tr><td><b>'+esc(g)+'</b> '+esc(GATE_META[g].name)+'</td><td class="c">'+gs.pct+'%（'+gs.done+'/'+gs.applicable+'）</td>'+
+      '<td class="c">'+statusBadge(st.status)+'</td><td class="c">'+reg+'</td>'+
+      '<td>'+esc(st.confirmBy||"—")+(st.confirmDate?' · '+esc(st.confirmDate):'')+(st.confirmNote?' · '+esc(st.confirmNote):'')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<h3>近期客户沟通摘要（非质量门）</h3>';
+  if(!comms.length) h+='<div class="empty" style="padding:16px">暂无客户沟通摘要，可在「客户往来 · 非质量门」中新增</div>';
+  else h+=comms.slice(0,5).map(c=>'<div class="comm-meta" style="padding:4px 0;border-bottom:1px dashed var(--line)">'+
+    '<b>'+esc(c.date)+'</b> · <span class="badge info">'+esc(c.type)+'</span> '+(c.important?' <span class="badge danger">重要</span>':'')+
+    ' <b>'+esc(c.title)+'</b> · '+esc((c.summary||"").slice(0,80))+((c.summary||"").length>80?"…":"")+'</div>').join("")+
+    '<div style="margin-top:8px"><button class="sm" onclick="pickTab(\'comm\')">查看全部客户沟通摘要</button></div>';
+  return h;
+}
+function commTagList(c){
+  const timeSet=new Set((DB.timeTags||[]).concat(DEFAULT_TIME_TAGS));
+  return (c.tags||[]).map(t=>'<span class="comm-tag'+(timeSet.has(t)?" time":"")+'">'+esc(t)+'</span>').join("");
+}
+function renderComm(p){
+  const f=curCommFilter, all=(p.comms||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const types=DB.commTypes||DEFAULT_COMM_TYPES, tags=(DB.timeTags||[]).concat(DB.commTags||[]).filter((v,i,a)=>a.indexOf(v)===i);
+  const list=all.filter(c=>(!f.type||c.type===f.type)&&(!f.tag||(c.tags||[]).includes(f.tag))&&(!f.important||c.important)&&
+    (!f.q||[c.title,c.summary,c.contact,c.action,c.type,(c.tags||[]).join(" ")].join(" ").toLowerCase().includes(f.q.toLowerCase())));
+  let h='<div class="note">本模块为<b>客户沟通摘要（笔记）</b>，独立于 APQP/PPAP 质量门检查表，不计入门径放行与 43 项检查表完成率；支持自定义沟通类型、时间标签与自定义标签。</div>';
+  h+='<div class="row" style="margin:10px 0">'+
+    '<select id="cmType" style="width:130px" onchange="setCommFilter()"><option value="">全部类型</option>'+types.map(t=>'<option'+(f.type===t?" selected":"")+'>'+esc(t)+'</option>').join("")+'</select>'+
+    '<select id="cmTag" style="width:140px" onchange="setCommFilter()"><option value="">全部标签</option>'+tags.map(t=>'<option'+(f.tag===t?" selected":"")+'>'+esc(t)+'</option>').join("")+'</select>'+
+    '<input id="cmQ" placeholder="关键词检索标题/内容/对接人" value="'+esc(f.q)+'" style="width:230px" oninput="setCommFilter(true)">'+
+    '<label class="sub" style="white-space:nowrap"><input type="checkbox" id="cmImp" style="width:auto"'+(f.important?" checked":"")+' onchange="setCommFilter()"> 仅看重要</label>'+
+    '<span class="spacer"></span><button class="primary sm" onclick="editComm(\'\')">+ 新增沟通摘要</button>'+
+    '<button class="sm" onclick="manageCommTags()">管理标签</button>'+
+    '<button class="sm" onclick="exportComm(\''+p.id+'\')">导出 CSV</button>'+
+    '<span class="sub">共 '+list.length+' / '+all.length+' 条</span></div>';
+  if(!list.length) return h+'<div class="empty">暂无符合条件的客户沟通摘要</div>';
+  return h+list.map(c=>'<div class="comm-card'+(c.important?" important":"")+'">'+
+    '<div class="comm-top"><span class="sub"><b>'+esc(c.date||"未填日期")+'</b></span>'+
+    '<span class="comm-tag type">'+esc(c.type||"未分类")+'</span>'+
+    (c.important?'<span class="badge danger">重要</span>':'')+
+    '<span class="comm-title">'+esc(c.title||"无标题")+'</span><span class="spacer"></span>'+
+    '<button class="sm" onclick="editComm(\''+c.id+'\')">编辑</button>'+
+    '<button class="danger sm" onclick="delComm(\''+c.id+'\')">删除</button></div>'+
+    '<div class="comm-meta">对接人：'+esc(c.contact||"未填")+'　·　责任人：'+esc(c.owner||"未填")+
+    (c.due?'　·　跟进截止：'+esc(c.due):'')+'</div>'+
+    '<div class="comm-body">'+esc(c.summary||"")+'</div>'+
+    (c.action?'<div class="sub"><b>后续动作：</b>'+esc(c.action)+'</div>':'')+
+    '<div class="comm-tags">'+commTagList(c)+'</div></div>').join("");
+}
+function setCommFilter(keepInput){
+  curCommFilter={type:document.getElementById("cmType").value,tag:document.getElementById("cmTag").value,
+    q:document.getElementById("cmQ").value,important:document.getElementById("cmImp").checked};
+  if(keepInput){
+    const p=DB.projects.find(x=>x.id===curProj), el=document.getElementById("tabContent");
+    if(p&&el) el.innerHTML=renderComm(p);
+    const q=document.getElementById("cmQ"); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
+  } else renderProj();
+}
+function editComm(id){
+  const p=DB.projects.find(x=>x.id===curProj); if(!p){ toast("请先选择项目"); return; }
+  const c=id?(p.comms||[]).find(x=>x.id===id):null;
+  const types=DB.commTypes||DEFAULT_COMM_TYPES, timeTags=DB.timeTags||DEFAULT_TIME_TAGS, commTags=DB.commTags||DEFAULT_COMM_TAGS;
+  const tagAll=timeTags.concat(commTags).filter((v,i,a)=>a.indexOf(v)===i);
+  const curTags=c&&c.tags?c.tags:[];
+  const chk=(list,extra)=>list.map(t=>'<label class="sub" style="display:inline-flex;align-items:center;gap:3px;margin:2px 10px 2px 0;white-space:nowrap"><input type="checkbox" class="cm-tag-chk" value="'+esc(t)+'" style="width:auto"'+(curTags.includes(t)?" checked":"")+'>'+esc(t)+'</label>').join("")+(extra||"");
+  const body='<div class="formgrid">'+
+    fld("沟通日期","<input id='cmDate' type='date' value='"+esc(c?c.date:today())+"'>")+
+    fld("沟通类型","<select id='cmTypeF'>"+types.map(t=>'<option'+(c&&c.type===t?" selected":"")+'>'+esc(t)+'</option>').join("")+"</select>")+
+    fld("对接人 / 顾客方","<input id='cmContact' value='"+esc(c?c.contact:"")+"' placeholder='如 客户SQE / 工程部'>")+
+    fld("跟进截止日","<input id='cmDue' type='date' value='"+esc(c?c.due:"")+"'>")+
+    '</div><div style="margin-top:10px">'+fld("摘要标题","<input id='cmTitle' value='"+esc(c?c.title:"")+"' placeholder='一句话概括沟通主题'>")+'</div>'+
+    '<div style="margin-top:10px">'+fld("沟通内容摘要","<textarea id='cmSummary' style='min-height:100px'>"+esc(c?c.summary:"")+"</textarea>")+'</div>'+
+    '<div class="formgrid" style="margin-top:10px">'+
+    fld("后续动作","<input id='cmAction' value='"+esc(c?c.action:"")+"'>")+
+    fld("责任人","<input id='cmOwner' value='"+esc(c?c.owner:"")+"'>")+'</div>'+
+    '<div class="row" style="margin-top:10px"><label class="sub" style="white-space:nowrap"><input type="checkbox" id=\'cmImportant\' style="width:auto"'+(c&&c.important?" checked":"")+'> 标记为重要沟通</label></div>'+
+    '<h3>时间标签</h3><div>'+chk(timeTags)+'</div>'+
+    '<h3>状态 / 自定义标签</h3><div>'+chk(commTags)+'</div>'+
+    '<div style="margin-top:8px">'+fld("补充自定义标签（逗号分隔，自动入库）","<input id='cmNewTags' placeholder='如：工装确认、客户特批'>")+'</div>'+
+    '<div class="row" style="margin-top:14px"><button class="primary" onclick="saveComm(\''+(id||"")+'\')">保存</button><button onclick="closeModal()">取消</button></div>';
+  openModal(id?"编辑客户沟通摘要":"新增客户沟通摘要",body);
+}
+function saveComm(id){
+  const p=DB.projects.find(x=>x.id===curProj); if(!p)return;
+  const get=x=>document.getElementById(x).value.trim();
+  const title=get("cmTitle"), summary=get("cmSummary");
+  if(!title||!summary){ toast("摘要标题与沟通内容必填"); return; }
+  const tags=[...document.querySelectorAll(".cm-tag-chk:checked")].map(e=>e.value);
+  const extra=get("cmNewTags").split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+  extra.forEach(t=>{ if(!tags.includes(t))tags.push(t); });
+  extra.forEach(t=>{ if(!DB.commTags.includes(t)&&!DB.timeTags.includes(t))DB.commTags.push(t); });
+  const data={date:get("cmDate"),type:get("cmTypeF"),contact:get("cmContact"),due:get("cmDue"),title,
+    summary,action:get("cmAction"),owner:get("cmOwner"),important:document.getElementById("cmImportant").checked,tags};
+  if(id){ const c=(p.comms||[]).find(x=>x.id===id); if(c)Object.assign(c,data); }
+  else { p.comms=p.comms||[]; p.comms.push(Object.assign({id:uid()},data)); }
+  save(); closeModal(); renderProj(); toast("客户沟通摘要已保存");
+}
+function delComm(id){
+  const p=DB.projects.find(x=>x.id===curProj); if(!p)return;
+  if(!confirm("确认删除该条客户沟通摘要？"))return;
+  p.comms=(p.comms||[]).filter(x=>x.id!==id); save(); renderProj(); toast("已删除");
+}
+function manageCommTags(){
+  const list=(title,arr,fn)=>'<h3>'+title+'</h3><div class="row" style="margin-bottom:8px"><input id="'+fn+'In" placeholder="新增'+title+'" style="flex:1"><button class="sm" onclick="addCommTag(\''+fn+'\')">添加</button></div>'+
+    '<div>'+arr.map((t,i)=>'<span class="comm-tag" style="display:inline-flex;align-items:center;gap:4px;margin:2px 4px 2px 0">'+esc(t)+' <a href="javascript:void(0)" onclick="delCommTag(\''+fn+'\','+i+')" title="删除">×</a></span>').join("")+'</div>';
+  openModal("管理沟通类型与标签",
+    '<p class="sub">删除标签仅影响未来可选清单，不会删除已记录笔记中的标签。</p>'+
+    list("沟通类型",DB.commTypes,"commTypes")+list("时间标签",DB.timeTags,"timeTags")+list("自定义标签",DB.commTags,"commTags")+
+    '<div class="row" style="margin-top:16px"><button class="primary" onclick="closeModal();renderProj()">完成</button></div>');
+}
+function addCommTag(key){
+  const el=document.getElementById(key+"In"); const v=el&&el.value.trim();
+  if(!v){ toast("请输入标签名称"); return; }
+  if(DB[key].includes(v)){ toast("标签已存在"); return; }
+  DB[key].push(v); save(); manageCommTags(); toast("已添加标签");
+}
+function delCommTag(key,i){ DB[key].splice(i,1); save(); manageCommTags(); }
+function exportComm(id){
+  const p=DB.projects.find(x=>x.id===id); if(!p)return;
+  const cols=["日期","沟通类型","标题","对接人","重要","摘要","后续动作","责任人","跟进截止日","标签"];
+  const rows=(p.comms||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(c=>
+    [c.date,c.type,c.title,c.contact,c.important?"是":"否",c.summary,c.action,c.owner,c.due,(c.tags||[]).join(" / ")]);
+  downloadCSV("客户沟通摘要_"+p.code+"_"+today()+".csv",cols,rows);
+}
+function downloadCSV(name,cols,rows){
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const csv="\ufeff"+[cols.map(q).join(",")].concat(rows.map(r=>r.map(q).join(","))).join("\r\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download=name; a.click(); URL.revokeObjectURL(a.href); toast("已导出 CSV");
 }
 
 function renderGate(p){
@@ -1253,6 +1562,89 @@ function renderPPAP(p){
 }
 function setPPAP(k,v){ const p=DB.projects.find(x=>x.id===curProj); p.ppap[k]=v; save(); renderProj(); }
 
+function allTools(){ return BUILTIN_TOOLS.concat(DB.customTools||[]); }
+function openToolExternal(url){ window.open(url,"_blank"); }
+function renderTools(){
+  const tools=allTools();
+  document.getElementById("toolGrid").innerHTML=tools.map(t=>{
+    const isCustom=!BUILTIN_TOOLS.some(b=>b.id===t.id);
+    return '<div class="tool-card">'+
+      '<div class="row"><span class="badge info">'+esc(t.cat||"自定义")+'</span>'+
+      (isCustom?'<span class="badge warn">自定义</span>':'')+'<span class="spacer"></span>'+
+      (isCustom?'<button class="danger sm" onclick="delTool(\''+t.id+'\')">删除</button>':'')+'</div>'+
+      '<h3>'+esc(t.name)+'</h3>'+
+      '<div class="sub">'+esc(t.desc||"")+'</div>'+
+      '<div class="sub">来源：'+esc(t.src||"用户添加")+'</div>'+
+      '<div class="row" style="margin-top:6px">'+
+      (t.embed?'<button class="primary sm" onclick="openTool(\''+t.id+'\')">嵌入使用</button>':'<button class="sm" onclick="openTool(\''+t.id+'\')">打开工具</button>')+
+      '<button class="sm" onclick="openToolExternal(\''+esc(t.url)+'\')">新窗口打开</button>'+
+      (t.id==="8d"?'<button class="sm" onclick="download8DTpl()">下载 8D 模板</button>':'')+
+      '</div></div>';
+  }).join("");
+  const cur=tools.find(t=>t.id===curToolId);
+  const card=document.getElementById("toolStageCard"), frame=document.getElementById("toolFrame");
+  if(!cur){ card.style.display="none"; frame.src="about:blank"; return; }
+  card.style.display="";
+  document.getElementById("toolStageTitle").textContent=cur.name;
+  document.getElementById("toolStageNote").innerHTML='来源：'+esc(cur.src||"用户添加")+' · '+esc(cur.desc||"");
+  document.getElementById("btnToolExternal").onclick=()=>openToolExternal(cur.url);
+  if(cur.embed&&/^https?:\/\//.test(cur.url)){
+    frame.style.display=""; frame.src=cur.url;
+  } else {
+    frame.style.display="none"; frame.src="about:blank";
+    if(cur.url==="#builtin-timeline") document.getElementById("toolStageNote").innerHTML+=' · <button class="sm" onclick="openBuiltinTimeline()">跳转到当前项目时间轴/甘特</button>';
+  }
+}
+function openTool(id){
+  const t=allTools().find(x=>x.id===id); if(!t){ toast("工具不存在"); return; }
+  curToolId=id; switchView("tools"); renderTools(); renderSidebar();
+  if(t.url==="#builtin-timeline") openBuiltinTimeline();
+}
+function openBuiltinTimeline(){
+  if(!curProj||!DB.projects.some(p=>p.id===curProj)){
+    if(!DB.projects.length){ toast("请先在左侧新建项目"); return; }
+    curProj=DB.projects[0].id;
+  }
+  curTab="timeline"; switchView("proj"); renderProj(); renderSidebar();
+}
+function closeToolStage(){ curToolId=null; renderTools(); renderSidebar(); }
+function addTool(){
+  openModal("添加自定义工具",
+    '<div class="formgrid">'+
+    fld("工具名称","<input id='tlName' placeholder='如：8D 在线报告'>")+
+    fld("分类","<select id='tlCat'><option>FMEA</option><option>时间轴</option><option>8D</option><option>其他</option></select>")+
+    '</div><div style="margin-top:10px">'+fld("工具地址（http/https）","<input id='tlUrl' placeholder='https://...'>")+'</div>'+
+    '<div style="margin-top:10px">'+fld("说明","<textarea id='tlDesc'></textarea>")+'</div>'+
+    '<div class="row" style="margin-top:10px"><label class="sub" style="white-space:nowrap"><input type="checkbox" id=\'tlEmbed\' style="width:auto"> 允许在本页嵌入（iframe）</label></div>'+
+    '<div class="row" style="margin-top:14px"><button class="primary" onclick="saveTool()">保存</button><button onclick="closeModal()">取消</button></div>');
+}
+function saveTool(){
+  const get=x=>document.getElementById(x).value.trim();
+  const name=get("tlName"), url=get("tlUrl");
+  if(!name||!/^https?:\/\//.test(url)){ toast("请填写工具名称与 http/https 地址"); return; }
+  DB.customTools=DB.customTools||[];
+  DB.customTools.push({id:"CT"+uid(),name,cat:get("tlCat"),url,desc:get("tlDesc"),embed:document.getElementById("tlEmbed").checked,src:"用户添加"});
+  save(); closeModal(); renderTools(); renderSidebar(); toast("工具已添加");
+}
+function delTool(id){
+  if(!confirm("确认删除该自定义工具？"))return;
+  DB.customTools=(DB.customTools||[]).filter(t=>t.id!==id);
+  if(curToolId===id)curToolId=null;
+  save(); renderTools(); renderSidebar(); toast("已删除");
+}
+function download8DTpl(){
+  const cols=["阶段","项目","内容","责任人","截止日","状态","证据/备注"];
+  const rows=[["D0","准备与策划","问题概述、顾客与范围、8D 编号","","","",""],
+    ["D1","组建团队","跨职能成员与职责（RASIC）","","","",""],
+    ["D2","描述问题","5W2H、不良率、批次与发生地点","","","",""],
+    ["D3","临时遏制","库存/在制/在途围堵与全检方案","","","",""],
+    ["D4","根因与逸出点","5Why、鱼骨图、验证数据与逸出原因","","","",""],
+    ["D5","永久纠正措施","措施选型与验证（含 PFMEA/CP 更新）","","","",""],
+    ["D6","实施与效果确认","实施记录、连续批次验证数据","","","",""],
+    ["D7","预防再发","水平展开、经验教训与体系文件更新","","","",""],
+    ["D8","关闭与认可","顾客签核、归档与团队认可","","","",""]];
+  downloadCSV("8D问题解决报告模板_"+today()+".csv",cols,rows);
+}
 function renderCfg(){
   document.getElementById("cfgGates").innerHTML='<div class="tw"><table><thead><tr><th>门径</th><th>名称</th><th class="c">检查项数</th><th>放行判据</th></tr></thead><tbody>'+
     GATES.map(g=>'<tr><td><b>'+esc(g)+'</b></td><td>'+esc(GATE_META[g].name)+'</td><td class="c">'+SEED.items.filter(x=>x[0]===g).length+'</td><td class="sub">'+esc(SEED.gateCriteria[g])+'</td></tr>').join("")+
@@ -1352,7 +1744,20 @@ document.getElementById("btnResetAll").onclick=()=>{
   if(!confirm("将清空全部项目数据，确认继续？建议先导出备份。"))return;
   save({projects:[]}); curProj=null; renderDash(); toast("已清空");
 };
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{ switchView(b.dataset.view); if(b.dataset.view==="dash")renderDash(); if(b.dataset.view==="cfg")renderCfg(); if(b.dataset.view==="proj")renderProj(); });
+document.querySelectorAll(".side-item").forEach(b=>b.onclick=()=>{
+  if(b.id==="sideProjRoot"){ sideProjRoot(); return; }
+  const v=b.dataset.view;
+  switchView(v);
+  if(v==="dash")renderDash();
+  if(v==="proj")renderProj();
+  if(v==="cfg")renderCfg();
+  if(v==="tools")renderTools();
+});
+document.getElementById("btnToggleSide").onclick=()=>{ setSideCollapsed(!DB.sideCollapsed); save(); };
+document.getElementById("btnSideCollapse").onclick=()=>{ setSideCollapsed(!DB.sideCollapsed); save(); };
+document.getElementById("btnSideNewProj").onclick=()=>editProject(null);
+document.getElementById("btnAddTool").onclick=addTool;
+document.getElementById("btnToolClose").onclick=closeToolStage;
 document.getElementById("fltCustomer").onchange=renderDash;
 document.getElementById("fltStatus").onchange=renderDash;
 document.getElementById("anDim").onchange=renderAnalysis;
@@ -1365,7 +1770,7 @@ document.getElementById("btnSopAuto").onclick=()=>{ DB.sopRange=null; save(); re
 document.getElementById("btnNewProj").onclick=()=>editProject(null);
 document.getElementById("modal").onclick=e=>{ if(e.target.id==="modal")closeModal(); };
 
-renderDash(); renderCfg();
+renderDash(); renderCfg(); renderTools(); renderSidebar();
 </script>
 </body>
 </html>
