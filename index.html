@@ -256,6 +256,37 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
 .gate-chk-item input[type=checkbox]{width:16px;height:16px;margin-top:1px;flex:none}
 .gate-chk-item:hover{background:#f7fafd}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.timeline{grid-template-columns:repeat(3,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}}
+.cdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.cdot.ok{background:#48bb78}.cdot.warn{background:#ed8936}.cdot.info{background:#63b3ed}.cdot.muted{background:#a0aec0}
+#sideMask{display:none;position:fixed;inset:56px 0 0 0;background:rgba(15,30,50,.42);z-index:19}
+@media(max-width:820px){
+  header{padding:0 10px;gap:8px}
+  .logo{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .logo small{display:none}
+  .side-toggle{font-size:16px;padding:4px 8px;flex:none}
+  .hdr-tools{gap:4px;flex:none}
+  .hdr-tools button{padding:4px 7px;font-size:11.5px;white-space:nowrap}
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:56px;height:calc(100vh - 56px);width:262px;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 18px rgba(0,0,0,.22);z-index:21}
+  body.side-collapsed .sidebar{width:262px}
+  body.mobile-side-open .sidebar{transform:translateX(0)}
+  body.mobile-side-open #sideMask{display:block}
+  .side-foot{display:none}
+  main{padding:12px 10px}
+  .card{padding:12px}
+  .card h2{font-size:15px}
+  .grid{grid-template-columns:1fr}
+  .timeline{grid-template-columns:repeat(2,1fr)}
+  .formgrid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kpi{padding:10px 12px}
+  .kpi .n{font-size:22px}
+  .tw table{min-width:560px}
+  .sop-axis-inner{min-width:840px}
+  .modal{padding:8px}
+  .modal .box{padding:14px;max-height:92vh}
+  .toast{left:12px;right:12px;bottom:12px;text-align:center}
+}
 @media print{header,.sidebar,.pact,.hdr-tools,.tabs,.no-print{display:none!important}main{padding:0}.card{break-inside:avoid}}
 </style>
 <style id="ossFgCss">
@@ -273,12 +304,14 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
   <div class="logo">APQP / PPAP 项目管理平台 <small>单机单用户 · 质量门驱动</small></div>
   <span class="spacer"></span>
   <div class="hdr-tools">
+    <button id="btnCloud" title="云端同步">☁ 云同步</button>
     <button id="btnExport">导出备份</button>
     <button id="btnImport">导入备份</button>
     <input type="file" id="fileImport" accept=".json" style="display:none">
   </div>
 </header>
 
+<div id="sideMask"></div>
 <div class="layout">
 <aside class="sidebar" id="sidebar">
   <div class="side-scroll">
@@ -394,9 +427,14 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
       <p class="sub">下载模板 → 填写并存入对应门径的产物路径 → 把路径登记回平台，即完成 A 方案的证据闭环。所有模板依据 AIAG APQP 第 3 版 / PPAP 第 4 版等手册。支持上传企业自定义模板替换内置模板：CSV 解析为可在线填写表格，其他格式（Excel/Word/PDF/图片等）按原文件保存并下载；替换记录随全库备份导出。</p>
       <div class="tw" id="tplLibrary"></div>
     </div>
+    <div class="card" id="cloudCard">
+      <h2>云端同步（GitHub 私有数据仓库）<span class="spacer"></span><button class="sm" id="btnCloudCfgHelp">配置说明</button></h2>
+      <p class="sub">本地浏览器仍为主存储，离线可用；配置 Token 后可在手机、平板、电脑间同步同一份数据。数据仅存入你自己的私有仓库，不进入公开的 Pages 仓库。每次同步形成一次 commit，可回滚。</p>
+      <div id="cloudForm"></div>
+    </div>
     <div class="card">
       <h2>数据管理</h2>
-      <p class="sub">全部数据保存在本机浏览器 localStorage，不上传、不共享。建议定期导出 JSON 备份。</p>
+      <p class="sub">全部数据保存在本机浏览器 localStorage；启用云端同步后额外备份到私有仓库。建议仍定期导出 JSON 备份。</p>
       <div class="row">
         <button id="btnExport2">导出全库备份（JSON）</button>
         <button id="btnImport2">导入备份</button>
@@ -1065,6 +1103,7 @@ function save(d){
   if(d!==undefined){ DB=d; dirtyState=null; renderDirtyBanner(); }
   else if(!dirtySuspend && !window.__APQP_AUTOSAVE_TEST__){ try{ autoMarkDirty(); }catch(e){} }
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ toast("本地存储不可用，本次修改仅保留在当前页面"); }
+  cloudOnLocalSave();
 }
 let curProj=null, curGate=null, curTab="gate", curView="dash";
 let curCommFilter={type:"",tag:"",q:"",important:false}, curToolId=null, curResProj=null;
@@ -1419,6 +1458,7 @@ function navTo(v){
   if(dirtyState && v!==curView) guardNav(act); else act();
 }
 function switchView(v){
+  document.body.classList.remove("mobile-side-open");
   curView=v;
   document.querySelectorAll(".view").forEach(e=>e.classList.remove("on"));
   document.getElementById("view-"+v).classList.add("on");
@@ -3025,7 +3065,19 @@ document.querySelectorAll(".side-item").forEach(b=>b.onclick=()=>{
   };
   if(dirtyState && (v!==curView || (v==="tools"&&curToolId))) guardNav(act); else act();
 });
-document.getElementById("btnToggleSide").onclick=()=>setSideCollapsed(!DB.sideCollapsed);
+document.getElementById("btnToggleSide").onclick=()=>{
+  if(window.innerWidth<=820){ document.body.classList.toggle("mobile-side-open"); }
+  else setSideCollapsed(!DB.sideCollapsed);
+};
+document.getElementById("sideMask").onclick=()=>document.body.classList.remove("mobile-side-open");
+document.getElementById("btnCloud").onclick=()=>{ navTo("cfg"); setTimeout(()=>{ const el=document.getElementById("cloudCard"); if(el)el.scrollIntoView({behavior:"smooth",block:"start"}); },60); };
+document.getElementById("btnCloudCfgHelp").onclick=()=>openModal("云同步配置步骤",
+  '<div class="note">1. 在 GitHub 生成 Fine-grained Personal Access Token：Settings → Developer settings → Personal access tokens → Fine-grained tokens，仅选择仓库 <b>APQP-PPAP-Data</b>，权限只勾选 <b>Contents: Read and write</b>，有效期建议 90 天。<br>'+
+  '2. 在本页粘贴 Token → 保存配置 → 测试连接。<br>'+
+  '3. 首次在这台设备使用：先点「从云端拉取」取得其他设备的最新数据；若本机数据才是最新，点「推送到云端」。<br>'+
+  '4. 手机 / 平板打开同一网址，各自填一次 Token 后即可拉取与推送。建议开启「修改后自动推送」。<br>'+
+  '5. 多台设备不要同时离线编辑同一份数据；出现冲突时系统会提示选择「拉取云端」或「强制覆盖」。</div>'+
+  '<div class="row" style="margin-top:12px"><button onclick="closeModal()">知道了</button></div>');
 document.getElementById("btnSideCollapse").onclick=()=>setSideCollapsed(!DB.sideCollapsed);
 document.getElementById("btnSideNewProj").onclick=()=>editProject(null);
 /* embedded tools bindings */
@@ -3563,6 +3615,194 @@ function exportProjectPptx(pid){
   }catch(e){ toast("生成 PPTX 失败："+e.message); }
 }
 
+/* ===== 云端同步（GitHub 私有数据仓库，本地优先 + 显式/自动同步） ===== */
+const CLOUD_KEY = "apqp_cloud_sync_v1";
+const CLOUD_RECORDS_KEY = "apqp_8d_pm_records";
+let cloudPushTimer = null, cloudBusy = false;
+
+function cloudCfg(){
+  let c={};
+  try{ c=JSON.parse(localStorage.getItem(CLOUD_KEY)||"{}")||{}; }catch(e){}
+  return Object.assign({
+    token:"", owner:"LiuChao-1120", repo:"APQP-PPAP-Data", branch:"main",
+    path:"data/db.json", autoSync:false, lastSha:"", lastSyncAt:"", localDirty:false,
+    deviceId:"DEV-"+Math.random().toString(36).slice(2,8).toUpperCase()
+  },c);
+}
+function saveCloudCfg(c){
+  try{ localStorage.setItem(CLOUD_KEY,JSON.stringify(c)); }catch(e){}
+  cloudStatus();
+}
+function cloudApi(c,path,opt){
+  const url="https://api.github.com/repos/"+encodeURIComponent(c.owner)+"/"+encodeURIComponent(c.repo)+path;
+  return fetch(url,Object.assign({headers:{
+    "Authorization":"Bearer "+c.token,
+    "Accept":"application/vnd.github+json",
+    "X-GitHub-Api-Version":"2022-11-28"
+  }},opt||{}));
+}
+function b64utf8(s){
+  const bytes=new TextEncoder().encode(s); let bin="";
+  for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+function unb64utf8(b){
+  const bin=atob((b||"").replace(/\s/g,"")); const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function cloudPayload(c){
+  let records=[];
+  try{ records=JSON.parse(localStorage.getItem(CLOUD_RECORDS_KEY)||"[]")||[]; }catch(e){}
+  return {schema:"apqp-ppap-cloud-v1",updatedAt:new Date().toISOString(),device:c.deviceId,db:DB,records:records};
+}
+function cloudStatus(){
+  const c=cloudCfg(), btn=document.getElementById("btnCloud");
+  const el=document.getElementById("cloudState");
+  let txt="未配置", cls="muted";
+  if(c.token){
+    txt = c.localDirty ? "待同步" : (c.lastSyncAt ? "已同步" : "待同步");
+    cls = c.localDirty ? "warn" : (c.lastSyncAt ? "ok" : "info");
+  }
+  if(btn){ btn.innerHTML='<span class="cdot '+cls+'"></span>云同步'; btn.title="云端同步："+txt+(c.lastSyncAt?" · 上次 "+c.lastSyncAt:""); }
+  if(el){
+    const when=c.lastSyncAt?c.lastSyncAt.replace("T"," ").slice(0,19):"从未同步";
+    el.innerHTML='<span class="badge '+cls+'">'+txt+'</span> <span class="sub">设备 '+esc(c.deviceId)+' · 上次同步 '+esc(when)+'</span>';
+  }
+  return c;
+}
+function cloudOnLocalSave(){
+  if(dirtySuspend || window.__APQP_AUTOSAVE_TEST__) return;
+  const c=cloudCfg();
+  if(!c.token) return;
+  c.localDirty=true; saveCloudCfg(c);
+  if(c.autoSync){ clearTimeout(cloudPushTimer); cloudPushTimer=setTimeout(()=>cloudPush(true),4500); }
+}
+function cloudForm(){
+  const box=document.getElementById("cloudForm"); if(!box) return;
+  const c=cloudCfg();
+  box.innerHTML=
+    '<div class="row" style="gap:14px;align-items:flex-start">'+
+      '<div style="flex:1;min-width:180px"><label class="sub">Personal Access Token（Fine-grained，仅授予该私有仓库 Contents 读写）</label>'+
+      '<input type="password" id="cfToken" value="'+esc(c.token)+'" placeholder="github_pat_..." autocomplete="off"></div>'+
+      '<div style="width:140px"><label class="sub">仓库所有者</label><input id="cfOwner" value="'+esc(c.owner)+'"></div>'+
+      '<div style="width:180px"><label class="sub">私有数据仓库</label><input id="cfRepo" value="'+esc(c.repo)+'"></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:10px">'+
+      '<label class="row" style="gap:6px"><input type="checkbox" id="cfAuto" '+(c.autoSync?"checked":"")+' style="width:auto"> 修改后自动推送（防抖 4.5 秒）</label>'+
+      '<span class="spacer"></span>'+
+      '<button class="sm primary" id="btnCloudSave">保存配置</button>'+
+      '<button class="sm" id="btnCloudTest">测试连接</button>'+
+      '<button class="sm" id="btnCloudPull">从云端拉取</button>'+
+      '<button class="sm" id="btnCloudPush">推送到云端</button>'+
+    '</div>'+
+    '<div class="row" style="margin-top:10px" id="cloudState"></div>';
+  cloudStatus();
+  document.getElementById("btnCloudSave").onclick=cloudSaveForm;
+  document.getElementById("btnCloudTest").onclick=cloudTest;
+  document.getElementById("btnCloudPull").onclick=()=>cloudPull(false);
+  document.getElementById("btnCloudPush").onclick=()=>cloudPush(false);
+}
+function cloudSaveForm(){
+  const c=cloudCfg();
+  c.token=document.getElementById("cfToken").value.trim();
+  c.owner=document.getElementById("cfOwner").value.trim()||"LiuChao-1120";
+  c.repo=document.getElementById("cfRepo").value.trim()||"APQP-PPAP-Data";
+  c.autoSync=document.getElementById("cfAuto").checked;
+  saveCloudCfg(c); cloudForm();
+  toast(c.token?"云同步配置已保存到本机浏览器":"已清除 Token，停用云同步");
+}
+async function cloudTest(){
+  const c=cloudCfg();
+  if(!c.token){ toast("请先填写并保存 Personal Access Token"); return; }
+  try{
+    const r=await cloudApi(c,"",{method:"GET"});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.message||("HTTP "+r.status));
+    toast("连接成功："+d.full_name+(d.private?"（私有）":"（公开！请立即改为私有）"));
+  }catch(e){ toast("连接失败："+e.message); }
+}
+async function cloudPull(silent,force){
+  const c=cloudCfg();
+  if(!c.token){ if(!silent)toast("请先配置 Token"); return false; }
+  if(cloudBusy) return false;
+  if(c.localDirty&&!force&&!silent){
+    if(!confirm("本机有尚未推送的修改。拉取云端版本将覆盖本机数据，确认继续？")) return false;
+  }
+  cloudBusy=true;
+  try{
+    const r=await cloudApi(c,"/contents/"+c.path.split("/").map(encodeURIComponent).join("/")+"?ref="+encodeURIComponent(c.branch));
+    const d=await r.json();
+    if(r.status===404){ if(!silent)toast("云端暂无数据文件，请先推送"); return false; }
+    if(!r.ok) throw new Error(d.message||("HTTP "+r.status));
+    const payload=JSON.parse(unb64utf8(d.content));
+    if(!payload||!payload.db||!Array.isArray(payload.db.projects)) throw new Error("云端数据格式无效");
+    dirtySuspend=true;
+    try{
+      save(payload.db);
+      localStorage.setItem(CLOUD_RECORDS_KEY,JSON.stringify(payload.records||[]));
+    }finally{ dirtySuspend=false; }
+    c.lastSha=d.sha; c.lastSyncAt=new Date().toISOString(); c.localDirty=false;
+    saveCloudCfg(c); cloudForm();
+    if(typeof RECORDS!=="undefined"&&typeof loadRecords==="function"){ try{ RECORDS=loadRecords(); }catch(e){} }
+    curProj=null; curResProj=null;
+    renderDash(); renderSidebar(); renderRes(); renderCfg(); renderTools();
+    toast("已从云端拉取数据（"+payload.db.projects.length+" 个项目，来源 "+esc(payload.device||"未知设备")+"）");
+    return true;
+  }catch(e){ if(!silent)toast("拉取失败："+e.message); return false; }
+  finally{ cloudBusy=false; }
+}
+function cloudConflict(remoteSha,remoteAt){
+  const h='<div class="note warn">云端数据已由其他设备更新（'+(remoteAt?esc(String(remoteAt).replace("T"," ").slice(0,19)):"未知时间")+'），与本机上次同步版本不一致。请选择处理方式，避免静默覆盖。</div>'+
+    '<div class="row" style="margin-top:14px">'+
+      '<button class="primary" id="btnCfPull">拉取云端最新（放弃本机本次修改）</button>'+
+      '<button class="danger" id="btnCfForce">强制覆盖云端（以本机为准）</button>'+
+      '<button id="btnCfCancel">取消</button></div>';
+  openModal("云端同步冲突",h);
+  document.getElementById("btnCfPull").onclick=()=>{ closeModal(); cloudPull(false,true); };
+  document.getElementById("btnCfForce").onclick=()=>{ closeModal(); cloudPush(false,true); };
+  document.getElementById("btnCfCancel").onclick=closeModal;
+}
+async function cloudPush(silent,force){
+  const c=cloudCfg();
+  if(!c.token){ if(!silent)toast("请先配置 Token"); return false; }
+  if(cloudBusy) return false;
+  cloudBusy=true;
+  try{
+    const q="/contents/"+c.path.split("/").map(encodeURIComponent).join("/")+"?ref="+encodeURIComponent(c.branch);
+    const g=await cloudApi(c,q);
+    const gd=await g.json();
+    let sha="";
+    if(g.ok&&gd&&gd.content){ sha=gd.sha; }
+    else if(g.status!==404) throw new Error(gd.message||("HTTP "+g.status));
+    if(sha&&c.lastSha&&sha!==c.lastSha&&!force){
+      let remoteAt="";
+      try{ remoteAt=JSON.parse(unb64utf8(gd.content)).updatedAt; }catch(e){}
+      cloudConflict(sha,remoteAt); return false;
+    }
+    const payload=cloudPayload(c);
+    const body={message:"Sync APQP/PPAP data from "+c.deviceId+" at "+new Date().toISOString().slice(0,19)+"Z",content:b64utf8(JSON.stringify(payload))};
+    if(sha) body.sha=sha;
+    const r=await cloudApi(c,q,{method:"PUT",headers:{
+      "Authorization":"Bearer "+c.token,"Accept":"application/vnd.github+json",
+      "X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"
+    },body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.message||("HTTP "+r.status));
+    c.lastSha=d.content.sha; c.lastSyncAt=new Date().toISOString(); c.localDirty=false;
+    saveCloudCfg(c); cloudForm();
+    if(!silent) toast("已推送到云端私有仓库（"+payload.db.projects.length+" 个项目）");
+    return true;
+  }catch(e){ if(!silent)toast("推送失败："+e.message); return false; }
+  finally{ cloudBusy=false; }
+}
+function cloudInit(){
+  cloudForm();
+  const c=cloudCfg();
+  if(c.token&&c.autoSync&&!c.localDirty&&!window.__APQP_AUTOSAVE_TEST__) cloudPull(true);
+}
+
+cloudInit();
 renderDash(); renderCfg(); renderTools(); renderSidebar();
 </script>
 </body>
