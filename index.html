@@ -160,7 +160,12 @@ body.side-collapsed .sidebar{width:58px}
 .side-scroll{flex:1;overflow-y:auto;padding:10px 8px}
 .side-group{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
 .side-group:last-child{border-bottom:none}
-.side-title{font-size:11px;color:#8fb2d8;font-weight:700;padding:4px 8px;letter-spacing:.4px;display:flex;align-items:center;gap:6px}
+.side-title{font-size:11px;color:#8fb2d8;font-weight:700;padding:4px 8px;letter-spacing:.4px;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;border-radius:5px}
+.side-title:hover{background:rgba(255,255,255,.09);color:#dbe7f5}
+.side-title .caret{font-size:10px;width:11px;display:inline-block;transition:transform .15s}
+.side-title.collapsed .caret{transform:rotate(-90deg)}
+.side-title .cnt{margin-left:auto;font-size:10px;opacity:.75;font-weight:600}
+.side-sub-hidden{display:none!important}
 .side-item,.side-proj{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:none;color:#dbe7f5;padding:7px 9px;border-radius:6px;text-align:left;font-size:12.5px;white-space:nowrap;overflow:hidden;cursor:pointer}
 .side-item:hover,.side-proj:hover{background:rgba(255,255,255,.1);color:#fff}
 .side-item.on,.side-proj.on{background:#fff;color:var(--navy);font-weight:700}
@@ -191,9 +196,74 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
 .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .tool-card{border:1px solid var(--line);border-radius:9px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:6px}
 .tool-card h3{margin:0;color:var(--navy);font-size:14px}
-.tool-frame{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:10px}
+.tool-frame{width:100%;height:760px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:10px}
+/* embedded tools: FMEA / timeline / 8D */
+.tool-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px;padding:8px 10px;background:#f7fafd;border:1px solid var(--line);border-radius:8px}
+.tool-bar .spacer{flex:1}
+.tool-bar label{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+.tool-bar select,.tool-bar input[type=text],.tool-bar input[type=date]{width:auto;min-width:110px}
+.oss-note{font-size:11px;color:var(--muted);background:#f7fafd;border-left:3px solid var(--accent);padding:6px 10px;border-radius:0 6px 6px 0;margin:6px 0 10px}
+.fmea-tbl input[type=number]{width:52px;text-align:center;font-weight:700;padding:3px 2px}
+.fmea-tbl textarea{min-height:36px;padding:3px 6px;font-size:12px}
+.ap-badge{display:inline-block;min-width:26px;text-align:center;font-weight:800;font-size:12px;border-radius:5px;padding:1px 6px}
+.ap-badge.H,.ap-badge.r{background:var(--danger-bg);color:var(--danger)}
+.ap-badge.M,.ap-badge.y{background:var(--warn-bg);color:var(--warn)}
+.ap-badge.L,.ap-badge.g{background:var(--ok-bg);color:var(--ok)}
+.fg-wrap{--gv-grid-height:460px;--gv-upper-header-height:40px;--gv-lower-header-height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px}
+.fg-wrap svg.gantt .bar-wrapper .bar{fill:#ebf4fb;stroke:#2b6cb0;stroke-width:1;outline:none}
+.fg-wrap svg.gantt .bar-progress{fill:#2b6cb0}
+.fg-wrap svg.gantt .bar-label{fill:#1a365d;font-size:12px;font-weight:600}
+.tag-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.tag-chip{font-size:11.5px;padding:3px 10px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer}
+.tag-chip.on{background:var(--navy2);border-color:var(--navy2);color:#fff;font-weight:600}
+.tag-chip .cnt{opacity:.75;margin-left:3px}
+.tl-edit-tbl input[type=date]{min-width:118px}
+.tl-edit-tbl input[type=number]{width:62px;text-align:center}
+/* resource pool */
+.res-stat{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.res-stat span{font-size:12px;background:#f7fafd;border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+.res-stat b{color:var(--navy)}
+.res-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-bottom:12px}
+.res-sum .rs{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font-size:12px}
+.res-sum .rs b{color:var(--navy);display:block;font-size:13px}
+.res-tbl td.sub{white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.res-tbl input,.res-tbl select{padding:3px 5px;font-size:12px}
+.res-tbl input[type=number]{width:62px;text-align:center}
+.res-conflict{background:var(--warn-bg);border:1px solid #f0d392;border-radius:8px;padding:8px 12px;font-size:12px;color:#7c5310;margin-bottom:10px}
+/* dirty banner & project log */
+.dirty-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--warn-bg);border:1px solid #f0d392;color:#7c5310;border-radius:8px;padding:8px 14px;margin-bottom:14px;font-size:12.5px}
+.dirty-banner .spacer{flex:1}
+.dirty-dot{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}
+.dirty-list{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12px;line-height:1.8}
+/* resource analysis charts */
+.res-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin:4px 0 14px}
+.res-chart{border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:#fff}
+.res-chart h3{margin:0 0 8px;font-size:13px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.res-chart h3 .spacer{flex:1}
+.res-chart h3 .sub{font-size:11px}
+.rbar-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:11.5px}
+.rbar-row .lbl{width:116px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft)}
+.rbar-row .trk{flex:1;height:12px;background:#eef3f9;border-radius:6px;overflow:hidden;cursor:pointer}
+.rbar-row .trk i{display:block;height:100%;border-radius:6px;transition:width .2s}
+.rbar-row .val{width:60px;flex:none;text-align:right;font-weight:700;color:var(--navy)}
+.rbar-row.tense .lbl{color:var(--danger);font-weight:700}
+.rseg{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
+.rseg span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:700;min-width:0;overflow:hidden}
+.rleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink-soft)}
+.rleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.gate-chk-item{display:flex;gap:8px;align-items:flex-start;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:12.5px;cursor:pointer;line-height:1.5}
+.gate-chk-item:last-child{border-bottom:none}
+.gate-chk-item input[type=checkbox]{width:16px;height:16px;margin-top:1px;flex:none}
+.gate-chk-item:hover{background:#f7fafd}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.timeline{grid-template-columns:repeat(3,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}}
 @media print{header,.sidebar,.pact,.hdr-tools,.tabs,.no-print{display:none!important}main{padding:0}.card{break-inside:avoid}}
+</style>
+<style id="ossFgCss">
+/* Embedded MIT library: frappe/gantt v1.4.2 — https://github.com/frappe/gantt — Copyright (c) Frappe */
+.fg-wrap{--g-arrow-color: #1f2937;--g-bar-color: #fff;--g-bar-border: #fff;--g-tick-color-thick: #ededed;--g-tick-color: #f3f3f3;--g-actions-background: #f3f3f3;--g-border-color: #ebeff2;--g-text-muted: #7c7c7c;--g-text-light: #fff;--g-text-dark: #171717;--g-progress-color: #dbdbdb;--g-handle-color: #37352f;--g-weekend-label-color: #dcdce4;--g-expected-progress: #c4c4e9;--g-header-background: #fff;--g-row-color: #fdfdfd;--g-row-border-color: #c7c7c7;--g-today-highlight: #37352f;--g-popup-actions: #ebeff2;--g-weekend-highlight-color: #f7f7f7}.fg-wrap[data-theme=dark]{--g-arrow-color: #e5e5e5;--g-bar-color: #2a2a2a;--g-bar-border: #3a3a3a;--g-tick-color-thick: #1a1a1a;--g-tick-color: #0a0a0a;--g-actions-background: #1a1a1a;--g-border-color: #2a2a2a;--g-text-muted: #999999;--g-text-light: #ffffff;--g-text-dark: #f5f5f5;--g-progress-color: #4a4a4a;--g-handle-color: #d0d0d0;--g-weekend-label-color: #3a3a3a;--g-expected-progress: #5a5a5a;--g-header-background: #0a0a0a;--g-row-color: #141414;--g-row-border-color: #2a2a2a;--g-today-highlight: #999999;--g-popup-actions: #1a1a1a;--g-weekend-highlight-color: #0f0f0f}.fg-wrap .gantt-container{line-height:14.5px;position:relative;overflow:auto;font-size:12px;height:var(--gv-grid-height);width:100%;border-radius:8px;isolation:isolate}.fg-wrap .gantt-container .popup-wrapper{position:absolute;top:0;left:0;background:var(--g-header-background);box-shadow:0 10px 24px -3px #0003;padding:10px;border-radius:5px;width:max-content;z-index:1000}.fg-wrap .gantt-container .popup-wrapper .title{margin-bottom:2px;color:var(--g-text-dark);font-size:.85rem;font-weight:650;line-height:15px}.fg-wrap .gantt-container .popup-wrapper .subtitle{color:var(--g-text-dark);font-size:.8rem;margin-bottom:5px}.fg-wrap .gantt-container .popup-wrapper .details{color:var(--g-text-muted);font-size:.7rem}.fg-wrap .gantt-container .popup-wrapper .actions{margin-top:10px;margin-left:3px}.fg-wrap .gantt-container .popup-wrapper .action-btn{border:none;padding:5px 8px;background-color:var(--g-popup-actions);border-right:1px solid var(--g-border-color)}.fg-wrap .gantt-container .popup-wrapper .action-btn:hover{filter:brightness(97%)}.fg-wrap .gantt-container .popup-wrapper .action-btn:first-child{border-top-left-radius:4px;border-bottom-left-radius:4px}.fg-wrap .gantt-container .popup-wrapper .action-btn:last-child{border-right:none;border-top-right-radius:4px;border-bottom-right-radius:4px}.fg-wrap .gantt-container .grid-header{height:calc(var(--gv-lower-header-height) + var(--gv-upper-header-height) + 10px);background-color:var(--g-header-background);position:sticky;top:0;left:0;border-bottom:1px solid var(--g-row-border-color);z-index:1000}.fg-wrap .gantt-container .lower-text,.fg-wrap .gantt-container .upper-text{text-anchor:middle}.fg-wrap .gantt-container .upper-header{height:var(--gv-upper-header-height)}.fg-wrap .gantt-container .lower-header{height:var(--gv-lower-header-height)}.fg-wrap .gantt-container .lower-text{font-size:12px;position:absolute;width:calc(var(--gv-column-width) * .8);height:calc(var(--gv-lower-header-height) * .8);margin:0 calc(var(--gv-column-width) * .1);align-content:center;text-align:center;color:var(--g-text-muted)}.fg-wrap .gantt-container .upper-text{position:absolute;width:fit-content;font-weight:500;font-size:14px;color:var(--g-text-dark);height:calc(var(--gv-lower-header-height) * .66)}.fg-wrap .gantt-container .current-upper{position:sticky;left:0!important;padding-left:17px;background:var(--g-header-background)}.fg-wrap .gantt-container .side-header{position:sticky;top:0;right:0;float:right;z-index:1000;line-height:20px;font-weight:400;width:max-content;margin-left:auto;padding-right:10px;padding-top:10px;background:var(--g-header-background);display:flex}.fg-wrap .gantt-container .side-header *{transition-property:background-color;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s;background-color:var(--g-actions-background);border-radius:.5rem;border:none;padding:5px 8px;color:var(--g-text-dark);font-size:14px;letter-spacing:.02em;font-weight:420;box-sizing:content-box;margin-right:5px}.fg-wrap .gantt-container .side-header *:last-child{margin-right:0}.fg-wrap .gantt-container .side-header *:hover{filter:brightness(97.5%)}.fg-wrap .gantt-container .side-header select{width:60px;padding-top:2px;padding-bottom:2px}.fg-wrap .gantt-container .side-header select:focus{outline:none}.fg-wrap .gantt-container .date-range-highlight{background-color:var(--g-progress-color);border-radius:12px;height:calc(var(--gv-lower-header-height) - 6px);top:calc(var(--gv-upper-header-height) + 5px);position:absolute}.fg-wrap .gantt-container .current-highlight{position:absolute;background:var(--g-today-highlight);width:1px;z-index:999}.fg-wrap .gantt-container .current-ball-highlight{position:absolute;background:var(--g-today-highlight);z-index:1001;border-radius:50%}.fg-wrap .gantt-container .current-date-highlight{background:var(--g-today-highlight);color:var(--g-text-light);border-radius:5px}.fg-wrap .gantt-container .holiday-label{position:absolute;top:0;left:0;opacity:0;z-index:1000;background:var(--g-weekend-label-color);border-radius:5px;padding:2px 5px}.fg-wrap .gantt-container .holiday-label.show{opacity:100}.fg-wrap .gantt-container .extras{position:sticky;left:0}.fg-wrap .gantt-container .extras .adjust{position:absolute;left:8px;top:calc(var(--gv-grid-height) - 60px);background-color:var(--g-actions-background);color:var(--g-text-light);border:none;padding:8px;border-radius:3px}.fg-wrap .gantt-container .hide{display:none}.fg-wrap svg.gantt{user-select:none;-webkit-user-select:none;position:absolute}.fg-wrap svg.gantt .grid-background{fill:none}.fg-wrap svg.gantt .grid-row{fill:var(--g-row-color)}.fg-wrap svg.gantt .row-line{stroke:var(--g-border-color)}.fg-wrap svg.gantt .tick{stroke:var(--g-tick-color);stroke-width:.4}.fg-wrap svg.gantt .tick.thick{stroke:var(--g-tick-color-thick);stroke-width:.7}.fg-wrap svg.gantt .arrow{fill:none;stroke:var(--g-arrow-color);stroke-width:1.5}.fg-wrap svg.gantt .bar-wrapper .bar{fill:var(--g-bar-color);stroke:var(--g-bar-border);stroke-width:0;transition:stroke-width .3s ease}.fg-wrap svg.gantt .bar-progress{fill:var(--g-progress-color);border-radius:4px}.fg-wrap svg.gantt .bar-expected-progress{fill:var(--g-expected-progress)}.fg-wrap svg.gantt .bar-invalid{fill:transparent;stroke:var(--g-bar-border);stroke-width:1;stroke-dasharray:5}.fg-wrap :is(.gantt .bar-invalid)~.bar-label{fill:var(--g-text-light)}.fg-wrap svg.gantt .bar-label{fill:var(--g-text-dark);dominant-baseline:central;font-family:Helvetica;font-size:13px;font-weight:400}.fg-wrap svg.gantt .bar-label.big{fill:var(--g-text-dark);text-anchor:start}.fg-wrap svg.gantt .handle{fill:var(--g-handle-color);opacity:0;transition:opacity .3s ease}.fg-wrap svg.gantt .handle.active,.fg-wrap svg.gantt .handle.visible{cursor:ew-resize;opacity:1}.fg-wrap svg.gantt .handle.progress{fill:var(--g-text-muted)}.fg-wrap svg.gantt .bar-wrapper{cursor:pointer}.fg-wrap svg.gantt .bar-wrapper .bar{outline:1px solid var(--g-row-border-color);border-radius:3px}.fg-wrap svg.gantt .bar-wrapper:hover .bar{transition:transform .3s ease}.fg-wrap svg.gantt .bar-wrapper:hover .date-range-highlight{display:block}.fg-wrap svg.gantt .grid-column{fill:transparent;pointer-events:all}.fg-wrap svg.gantt .grid-column:hover{fill:var(--g-weekend-highlight-color);transition:fill .1s ease}
+
+
+.fg-wrap svg.gantt{height:var(--gv-grid-height);position:absolute;top:0;left:0;background:#fff}
 </style>
 </head>
 <body>
@@ -217,14 +287,19 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
     </div>
     <div class="side-group">
       <button class="side-item" data-view="proj" id="sideProjRoot" title="当前项目总体进度预览"><span class="ico">▤</span><span class="txt">分项目预览 · 当前项目</span></button>
-      <div class="side-title"><span>项目列表（点击进入分项目预览）</span></div>
-      <div id="sideProjects"></div>
+      <div class="side-title" data-sub="proj" onclick="toggleSub('proj')" title="点击收起/展开项目列表"><span class="caret">▾</span><span>项目列表（点击进入分项目预览）</span><span class="cnt" id="subCntProj"></span></div>
+      <div class="side-sub" data-sub="proj" id="sideProjects"></div>
       <button class="side-add" id="btnSideNewProj">+ 新建项目</button>
     </div>
     <div class="side-group">
-      <button class="side-item" data-view="tools" title="常用工具"><span class="ico">◇</span><span class="txt">常用工具</span></button>
-      <div class="side-title"><span>快捷工具</span></div>
-      <div id="sideTools"></div>
+      <button class="side-item" data-view="res" id="sideResRoot" title="资源池总览"><span class="ico">▣</span><span class="txt">资源池</span></button>
+      <div class="side-title" data-sub="res" onclick="toggleSub('res')" title="点击收起/展开项目资源池"><span class="caret">▾</span><span>项目资源池（随新建项目自动创建）</span><span class="cnt" id="subCntRes"></span></div>
+      <div class="side-sub" data-sub="res" id="sideRes"></div>
+    </div>
+    <div class="side-group">
+      <button class="side-item" data-view="tools" id="sideToolsRoot" title="常用工具"><span class="ico">◇</span><span class="txt">常用工具</span></button>
+      <div class="side-title" data-sub="tools" onclick="toggleSub('tools')" title="点击收起/展开内置工具"><span class="caret">▾</span><span>内置工具（离线可用）</span><span class="cnt" id="subCntTools"></span></div>
+      <div class="side-sub" data-sub="tools" id="sideTools"></div>
     </div>
     <div class="side-group">
       <button class="side-item" data-view="cfg" title="基础配置"><span class="ico">⚙</span><span class="txt">基础配置</span></button>
@@ -233,6 +308,7 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
   <div class="side-foot"><button id="btnSideCollapse">« 收起菜单</button></div>
 </aside>
 <main>
+  <div class="dirty-banner" id="dirtyBanner" style="display:none"></div>
   <!-- 总体进度 -->
   <section class="view on" id="view-dash">
     <div class="kpis" id="kpis"></div>
@@ -307,8 +383,11 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
       <div class="tw" id="cfgGates"></div>
     </div>
     <div class="card">
-      <h2>实物模板库（29 套，可下载填写）</h2>
-      <p class="sub">下载模板 → 填写并存入对应门径的产物路径 → 把路径登记回平台，即完成 A 方案的证据闭环。所有模板依据 AIAG APQP 第 3 版 / PPAP 第 4 版等手册。</p>
+      <h2>实物模板库（<span id="tplCount">29</span> 套，可下载填写）<span class="badge info" id="tplReplaced" style="display:none"></span><span class="spacer"></span>
+        <button class="sm primary" id="btnTplUpload">上传新模板（替换）</button>
+        <button class="sm" id="btnTplRestoreAll">恢复全部默认</button>
+      </h2>
+      <p class="sub">下载模板 → 填写并存入对应门径的产物路径 → 把路径登记回平台，即完成 A 方案的证据闭环。所有模板依据 AIAG APQP 第 3 版 / PPAP 第 4 版等手册。支持上传企业自定义模板替换内置模板：CSV 解析为可在线填写表格，其他格式（Excel/Word/PDF/图片等）按原文件保存并下载；替换记录随全库备份导出。</p>
       <div class="tw" id="tplLibrary"></div>
     </div>
     <div class="card">
@@ -323,23 +402,90 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
     </div>
   </section>
 
-  <!-- 常用工具 -->
-  <section class="view" id="view-tools">
+  <!-- 资源池 -->
+  <section class="view" id="view-res">
     <div class="card">
-      <h2>常用工具 <span class="spacer"></span>
-        <button class="sm" id="btnAddTool">+ 添加自定义工具</button>
+      <h2>资源池 <span class="spacer"></span>
+        <button class="sm primary" id="btnResAdd">+ 添加资源</button>
+        <button class="sm" id="btnResPreset">按模板补充</button>
+        <button class="sm" id="btnResTense">仅看紧张资源</button>
+        <button class="sm" id="btnResCsv">导出 CSV</button>
       </h2>
-      <p class="sub">优先复用 GitHub 成熟开源工具，不在本平台重复开发专业工具代码。点击「嵌入使用」直接在本页打开，或「新窗口打开」独立使用。</p>
+      <p class="sub">随每个新项目自动创建独立资源池；按项目管理常规配置人力、设备工装、物料样件、外部与预算资源，用于资源落实、负荷与共享冲突排查。不属于 43 项质量门检查表。</p>
+      <div class="res-stat" id="resStat"></div>
+      <div class="res-charts" id="resCharts"></div>
+      <div class="tool-bar">
+        <label>项目</label><select id="resProj" style="min-width:210px"></select>
+        <label>类别</label><select id="resCat" style="min-width:120px"></select>
+        <label>状态</label><select id="resStatus" style="min-width:100px"><option value="">全部</option><option>可用</option><option>紧张</option><option>占用</option><option>待落实</option></select>
+        <label>关键词</label><input type="text" id="resQ" placeholder="名称 / 责任人 / 供应商" style="min-width:160px">
+        <span class="spacer"></span>
+        <button class="sm" id="btnResReset">重置筛选</button>
+      </div>
+      <div id="resConflict"></div>
+      <div class="res-sum" id="resSum"></div>
+      <div class="tw" id="resTable"></div>
+    </div>
+  </section>
+
+  <!-- 常用工具（开源代码直接内嵌，离线可用） -->
+  <section class="view" id="view-tools">
+    <div class="card" id="toolHubCard">
+      <h2>常用工具 <span class="spacer"></span><span class="badge info">开源代码内嵌 · 离线可用</span></h2>
       <div class="tool-grid" id="toolGrid"></div>
     </div>
-    <div class="card" id="toolStageCard" style="display:none">
-      <h2 id="toolStageTitle"></h2>
-      <div id="toolStageNote" class="sub"></div>
-      <div class="row" style="margin:8px 0">
-        <button class="sm" id="btnToolExternal">新窗口打开</button>
-        <button class="sm" id="btnToolClose">关闭嵌入</button>
+
+    <div class="card" id="fmeaCard" style="display:none">
+      <h2>FMEA 工具（AIAG &amp; VDA 七步法工作表）<span class="spacer"></span>
+        <button class="sm primary" id="btnFmeaAdd">+ 新增失效行</button>
+        <button class="sm" id="btnFmeaCsv">导出 CSV</button>
+        <button class="sm" id="btnFmeaClose">返回工具列表</button>
+      </h2>
+      <div class="oss-note">AP（行动优先级）与 RPN 判定核心代码直接内嵌自 <b>heisenberg0066/mamba-fmea</b>（MIT，<code>src/core/fmea/ap.js</code>，遵循 AIAG-VDA 2019 S/O/D → AP 矩阵），可离线运行；工作表数据保存在本平台备份中，支持按项目标签筛选。</div>
+      <div class="tool-bar">
+        <label>分析类型</label><select id="fmeaType"><option>DFMEA</option><option>PFMEA</option><option>FMEA-MSR</option></select>
+        <label>评价模式</label><select id="fmeaMode"><option value="AP">AP（AIAG-VDA）</option><option value="RPN">RPN（经典）</option></select>
+        <label>项目标签</label><select id="fmeaProj"><option value="">全部项目</option></select>
+        <label>AP</label><select id="fmeaAp"><option value="">全部</option><option value="H">高 H</option><option value="M">中 M</option><option value="L">低 L</option></select>
+        <label>关键词</label><input type="text" id="fmeaQ" placeholder="失效模式 / 措施" style="min-width:140px">
+        <span class="spacer"></span><span id="fmeaStat" class="sub"></span>
       </div>
-      <iframe id="toolFrame" class="tool-frame" style="display:none" title="外部工具"></iframe>
+      <div class="tw" id="fmeaTable"></div>
+    </div>
+
+    <div class="card" id="tlToolCard" style="display:none">
+      <h2>时间轴工具（独立排程 · 项目标签）<span class="spacer"></span>
+        <button class="sm primary" id="btnTlAdd">+ 新增条目</button>
+        <button class="sm" id="btnTlCsv">导出 CSV</button>
+        <button class="sm" id="btnTlClose">返回工具列表</button>
+      </h2>
+      <div class="oss-note">甘特引擎直接内嵌自 <b>frappe/gantt</b> v1.4.2（MIT，6178 stars，零外部依赖）。这是<b>独立时间轴</b>，不与分项目时间轴联动；可为每条任务添加项目标签与自定义标签，按标签快速筛选查询。</div>
+      <div class="tool-bar">
+        <label>视图</label><select id="fgView"><option>Day</option><option selected>Week</option><option>Month</option><option>Year</option></select>
+        <label>项目标签筛选</label><select id="fgProj"><option value="">全部标签</option></select>
+        <label>关键词</label><input type="text" id="fgQ" placeholder="任务 / 责任人 / 标签" style="min-width:140px">
+        <span class="spacer"></span><span id="fgStat" class="sub"></span>
+      </div>
+      <div id="fgTags" class="tag-chips"></div>
+      <div class="fg-wrap" id="fgWrap"><div id="fgChart"></div></div>
+      <div class="tw" id="fgTable" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card" id="d8Card" style="display:none">
+      <h2>8D 报告（项目管理版 · D0–D8）<span class="spacer"></span>
+        <button class="sm primary" id="btn8dPrint">打印 / 另存 PDF</button>
+        <button class="sm" id="btn8dSave">生成离线报告</button>
+        <button class="sm" id="btn8dTpl">下载 8D CSV 模板</button>
+        <button class="sm" id="btn8dClose">返回工具列表</button>
+      </h2>
+      <div class="oss-note"><b>项目管理版</b>（平台自研，全本地离线）：面向汽车制造业项目问题解决与顾客投诉闭环，覆盖项目/顾客/零件号/质量门、5W2H、围堵与永久措施、根因与逸出点、FMEA/控制计划回流、水平展开及 PPAP/PPCN 联动；不含 IT 工单专用字段，无后端与外链依赖。</div>
+      <iframe id="d8Frame" class="tool-frame" title="8D 报告生成器"></iframe>
+    </div>
+
+    <div class="card" id="customToolCard" style="display:none">
+      <h2><span id="customToolTitle"></span><span class="spacer"></span><button class="sm" onclick="closeToolStage()">返回工具列表</button></h2>
+      <div id="customToolNote" class="sub"></div>
+      <iframe id="customToolFrame" class="tool-frame" title="自定义工具"></iframe>
     </div>
   </section>
 </main>
@@ -348,6 +494,109 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
 <div class="modal" id="modal"><div class="box"><h3 id="modalTitle"></h3><div id="modalBody"></div></div></div>
 <div class="toast" id="toast"></div>
 
+<script id="ossApJs">
+/* Embedded MIT source: heisenberg0066/mamba-fmea — src/core/fmea/ap.js (AIAG-VDA 2019 AP + RPN logic) */
+const OSS_FMEA=(()=>{
+// Action Priority (AP) and classic RPN logic.
+// The AP logic follows the AIAG-VDA (2019) method: a lookup over severity, occurrence (or frequency)
+// and detection (or monitoring) bands. The bands are encoded here as data, not copied text.
+
+const band = (v, edges) => { for (let i = 0; i < edges.length; i++) if (v >= edges[i]) return i; return edges.length; };
+
+// DFMEA / PFMEA. Bands: S [9-10, 7-8, 4-6, 2-3, 1], O [8-10, 6-7, 4-5, 2-3, 1], D [7-10, 5-6, 2-4, 1]
+const S_E = [9, 7, 4, 2], O_E = [8, 6, 4, 2], D_E = [7, 5, 2];
+const AP_DP = [
+  // S 9-10
+  ['HHHH', 'HHHH', 'HHHM', 'HMLL', 'LLLL'],
+  // S 7-8
+  ['HHHH', 'HHHM', 'HMMM', 'MMLL', 'LLLL'],
+  // S 4-6
+  ['HHMM', 'MMML', 'MLLL', 'LLLL', 'LLLL'],
+  // S 2-3
+  ['MMLL', 'LLLL', 'LLLL', 'LLLL', 'LLLL'],
+  // S 1
+  ['LLLL', 'LLLL', 'LLLL', 'LLLL', 'LLLL'],
+];
+
+function validRating(v) { return Number.isInteger(v) && v >= 1 && v <= 10; }
+
+/** AP for DFMEA/PFMEA. Returns 'H' | 'M' | 'L' or '' if any rating is missing. */
+function apDP(S, O, D) {
+  if (!validRating(S) || !validRating(O) || !validRating(D)) return '';
+  return AP_DP[band(S, S_E)][band(O, O_E)][band(D, D_E)];
+}
+
+// FMEA-MSR: severity S, frequency F, monitoring M.
+// Encoded as rules per severity band: list of [Fmin, Fmax, [[Mmin, Mmax, AP], ...]]
+const MSR = {
+  10: [[5, 10, [[1, 10, 'H']]], [4, 4, [[2, 10, 'H'], [1, 1, 'M']]], [3, 3, [[4, 10, 'H'], [2, 3, 'M'], [1, 1, 'L']]], [2, 2, [[4, 10, 'M'], [1, 3, 'L']]], [1, 1, [[1, 10, 'L']]]],
+  9: [[4, 10, [[1, 10, 'H']]], [2, 3, [[2, 10, 'H'], [1, 1, 'L']]], [1, 1, [[1, 10, 'L']]]],
+  7: [[6, 10, [[1, 10, 'H']]], [5, 5, [[5, 10, 'H'], [1, 4, 'M']]], [4, 4, [[7, 10, 'H'], [4, 6, 'M'], [1, 3, 'L']]], [3, 3, [[9, 10, 'H'], [7, 8, 'M'], [1, 6, 'L']]], [2, 2, [[7, 10, 'M'], [1, 6, 'L']]], [1, 1, [[1, 10, 'L']]]],
+  4: [[7, 10, [[1, 10, 'H']]], [5, 6, [[6, 10, 'H'], [1, 5, 'M']]], [2, 4, [[7, 10, 'M'], [1, 6, 'L']]], [1, 1, [[1, 10, 'L']]]],
+  2: [[7, 10, [[1, 10, 'H']]], [5, 6, [[7, 10, 'M'], [1, 6, 'L']]], [1, 4, [[1, 10, 'L']]]],
+  1: [[1, 10, [[1, 10, 'L']]]],
+};
+/** AP for FMEA-MSR. When M = 1 the severity of the mitigated effect (sMitigated) is used, if given. */
+function apMSR(S, F, M, sMitigated) {
+  if (!validRating(S) || !validRating(F) || !validRating(M)) return '';
+  const s = M === 1 && validRating(sMitigated) ? sMitigated : S;
+  const key = s >= 10 ? 10 : s >= 9 ? 9 : s >= 7 ? 7 : s >= 4 ? 4 : s >= 2 ? 2 : 1;
+  for (const [f0, f1, rows] of MSR[key]) if (F >= f0 && F <= f1) for (const [m0, m1, ap] of rows) if (M >= m0 && M <= m1) return ap;
+  return 'L';
+}
+
+function rpn(S, O, D) { return validRating(S) && validRating(O) && validRating(D) ? S * O * D : 0; }
+
+/** Unified evaluation for a risk row. mode: 'AP' | 'RPN'; type: 'DFMEA' | 'PFMEA' | 'MSR'. */
+function evaluate({ type, mode = 'AP', S, O, D, F, M, sMitigated, rpnHigh = 200, rpnMedium = 100 }) {
+  if (type === 'MSR') {
+    const ap = apMSR(S, F, M, sMitigated);
+    return { ap, rpn: rpn(S, F, M), level: ap };
+  }
+  const ap = apDP(S, O, D); const r = rpn(S, O, D);
+  if (mode === 'RPN') {
+    const level = !r ? '' : (r >= rpnHigh || (S >= 9 && O >= 4)) ? 'H' : r >= rpnMedium ? 'M' : 'L';
+    return { ap, rpn: r, level };
+  }
+  return { ap, rpn: r, level: ap };
+}
+
+const AP_WEIGHT = { H: 3, M: 2, L: 1, '': 0 };
+
+/** Full 10x10x10 matrix (for the AP matrix view and tests). */
+function apCube() { const out = []; for (let s = 1; s <= 10; s++) for (let o = 1; o <= 10; o++) for (let d = 1; d <= 10; d++) out.push([s, o, d, apDP(s, o, d)]); return out; }
+
+return {validRating,apDP,apMSR,rpn,evaluate,AP_WEIGHT,apCube};
+})();
+</script>
+<script id="ossFgJs">
+/* Embedded MIT library: frappe/gantt v1.4.2 — https://github.com/frappe/gantt — Copyright (c) Frappe */
+(function(b,m){typeof exports=="object"&&typeof module<"u"?module.exports=m():typeof define=="function"&&define.amd?define(m):(b=typeof globalThis<"u"?globalThis:b||self,b.Gantt=m())})(this,function(){"use strict";const b="year",m="month",x="day",M="hour",D="minute",T="second",Y="millisecond",A={[x]:864e5,[M]:36e5,[D]:6e4,[T]:1e3,[Y]:1},L="(?:Z|([+-]\\d{2}):?(\\d{2})?)$",E=new RegExp(`^(\\d{4}-\\d{2}-\\d{2})[T ](\\d{2}:\\d{2}.*?)${L}`),S=new RegExp(`[T ]00:00(:00(\\.0+)?)?${L}`),W=new RegExp(`[T ]23:59(:59(\\.\\d+)?)?${L}`),l={read_dates(n,t,e){const i=typeof n=="string"&&S.test(n);i&&typeof t=="string"&&(t=t.replace(W,""));const r=i&&(e||this.is_exact_time(t))?this.parse_moment(n):this.parse(n),a=this.parse(t);if(isNaN(r)||isNaN(a))return[r,a,!1];const o=d=>d instanceof Date?this.start_of(d,"day"):this.parse(d.split(/[ T]/)[0]);if(this.start_of(a,"day")<this.start_of(r,"day")&&o(n)<=o(t))return[r,this.start_of(r,"day"),!0];const h=!e&&!this.is_exact_time(t)&&Number(a)===Number(this.start_of(a,"day"));return[r,a,h]},is_exact_time(n){if(n instanceof Date){const t=(n.getHours()*60+n.getMinutes())*60+n.getSeconds();return t>0&&t<24*60*60-1}return E.test(n)&&!S.test(n)},parse_moment(n){const[,t,e,i,s="00"]=E.exec(n);return new Date(`${t}T${e}${i?`${i}:${s}`:"Z"}`)},parse_duration(n){const e=/([0-9]+)(y|min|ms|m|d|h|s)/gm.exec(n);if(e!==null){if(e[2]==="y")return{duration:parseInt(e[1]),scale:"year"};if(e[2]==="m")return{duration:parseInt(e[1]),scale:"month"};if(e[2]==="d")return{duration:parseInt(e[1]),scale:"day"};if(e[2]==="h")return{duration:parseInt(e[1]),scale:"hour"};if(e[2]==="min")return{duration:parseInt(e[1]),scale:"minute"};if(e[2]==="s")return{duration:parseInt(e[1]),scale:"second"};if(e[2]==="ms")return{duration:parseInt(e[1]),scale:"millisecond"}}},parse(n,t="-",e=/[.:]/){if(n instanceof Date)return n;if(typeof n=="string"){if(n=n.replace(S,""),E.test(n))return this.parse_moment(n);let i,s;const r=n.split(/[ T]/);i=r[0].split(t).map(o=>parseInt(o,10)),s=r[1]&&r[1].split(e),i[1]=i[1]?i[1]-1:0;let a=i;return s&&s.length?(s.length===4&&(s[3]="0."+s[3],s[3]=parseFloat(s[3])*1e3),a=a.concat(s)):a=a.concat([0,0,0,0]),new Date(...a)}},to_string(n,t=!1){if(!(n instanceof Date))throw new TypeError("Invalid argument type");const e=this.get_date_values(n).map((r,a)=>(a===1&&(r=r+1),a===6?v(r+"",3,"0"):v(r+"",2,"0"))),i=`${e[0]}-${e[1]}-${e[2]}`,s=`${e[3]}:${e[4]}:${e[5]}.${e[6]}`;return i+(t?" "+s:"")},format(n,t="YYYY-MM-DD HH:mm:ss.SSS",e="en"){const i=new Intl.DateTimeFormat(e,{month:"long"}),s=new Intl.DateTimeFormat(e,{month:"short"}),r=i.format(n),a=r.charAt(0).toUpperCase()+r.slice(1),o=this.get_date_values(n).map(g=>v(g,2,0)),h={YYYY:o[0],MM:v(+o[1]+1,2,0),DD:o[2],HH:o[3],mm:o[4],ss:o[5],SSS:v(o[6],3,0),D:o[2],MMMM:a,MMM:s.format(n)};let d=t;const _=[];return Object.keys(h).sort((g,c)=>c.length-g.length).forEach(g=>{d.includes(g)&&(d=d.replaceAll(g,`${_.length}`),_.push(h[g]))}),_.forEach((g,c)=>{d=d.replaceAll(`${c}`,g)}),d},diff(n,t,e="day"){return e=e.replace(/s$/,""),Math.round((this.to_units(n,e)-this.to_units(t,e))*100)/100},to_units(n,t){const e=Date.UTC(...this.get_date_values(n));if(t!==m&&t!==b)return e/A[t];const i=this.start_of(n,t),s=(e-Date.UTC(...this.get_date_values(i)))/A[x];return t===m?n.getFullYear()*12+n.getMonth()+s/this.get_days_in_month(n):n.getFullYear()+s/this.get_days_in_year(n)},from_units(n,t){if(t===m||t===b){const i=Math.floor(n),s=t===m?new Date(Math.floor(i/12),i%12,1):new Date(i,0,1),r=t===m?this.get_days_in_month(s):this.get_days_in_year(s);return this.add(s,Math.round((n-i)*r),x)}const e=Math.round(n*A[t]/1e3);return new Date(...this.get_utc_date_values(new Date(e*1e3)))},today(){const n=this.get_date_values(new Date).slice(0,3);return new Date(...n)},now(){return new Date},add(n,t,e){t=parseInt(t,10);const i=[n.getFullYear()+(e===b?t:0),n.getMonth()+(e===m?t:0),n.getDate()+(e===x?t:0),n.getHours()+(e===M?t:0),n.getMinutes()+(e===D?t:0),n.getSeconds()+(e===T?t:0),n.getMilliseconds()+(e===Y?t:0)];return new Date(...i)},start_of(n,t){const e={[b]:6,[m]:5,[x]:4,[M]:3,[D]:2,[T]:1,[Y]:0};function i(r){const a=e[t];return e[r]<=a}const s=[n.getFullYear(),i(b)?0:n.getMonth(),i(m)?1:n.getDate(),i(x)?0:n.getHours(),i(M)?0:n.getMinutes(),i(D)?0:n.getSeconds(),i(T)?0:n.getMilliseconds()];return new Date(...s)},clone(n){return new Date(...this.get_date_values(n))},get_date_values(n){return[n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds(),n.getMilliseconds()]},get_utc_date_values(n){return[n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),n.getUTCHours(),n.getUTCMinutes(),n.getUTCSeconds(),n.getUTCMilliseconds()]},convert_scales(n,t){const e={millisecond:11574074074074074e-24,second:11574074074074073e-21,minute:.0006944444444444445,hour:.041666666666666664,day:1,month:30,year:365},{duration:i,scale:s}=this.parse_duration(n);return i*e[s]/e[t]},get_days_in_month(n){const t=[31,28,31,30,31,30,31,31,30,31,30,31],e=n.getMonth();if(e!==1)return t[e];const i=n.getFullYear();return i%4===0&&i%100!=0||i%400===0?29:28},get_days_in_year(n){return n.getFullYear()%4?365:366}};function v(n,t,e){return n=n+"",t=t>>0,e=String(typeof e<"u"?e:" "),n.length>t?String(n):(t=t-n.length,t>e.length&&(e+=e.repeat(t/e.length)),e.slice(0,t)+String(n))}function p(n,t){return typeof n=="string"?(t||document).querySelector(n):n||null}function f(n,t){const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(let i in t)i==="append_to"?t.append_to.appendChild(e):i==="innerHTML"?e.innerHTML=t.innerHTML:i==="style"?e.style.cssText=t.style:i==="clipPath"?e.setAttribute("clip-path","url(#"+t[i]+")"):e.setAttribute(i,t[i]);return e}function X(n,t,e,i){const s=I(n,t,e,i);if(s===n){const r=document.createEvent("HTMLEvents");r.initEvent("click",!0,!0),r.eventName="click",s.dispatchEvent(r)}}function I(n,t,e,i,s="0.4s",r="0.1s"){const a=n.querySelector("animate");if(a)return p.attr(a,{attributeName:t,from:e,to:i,dur:s,begin:"click + "+r}),n;const o=f("animate",{attributeName:t,from:e,to:i,dur:s,begin:r,calcMode:"spline",values:e+";"+i,keyTimes:"0; 1",keySplines:q("ease-out")});return n.appendChild(o),n}function q(n){return{ease:".25 .1 .25 1",linear:"0 0 1 1","ease-in":".42 0 1 1","ease-out":"0 0 .58 1","ease-in-out":".42 0 .58 1"}[n]}p.on=(n,t,e,i)=>{i?p.delegate(n,t,e,i):(i=e,p.bind(n,t,i))},p.off=(n,t,e)=>{n.removeEventListener(t,e)},p.bind=(n,t,e)=>{t.split(/\s+/).forEach(function(i){n.addEventListener(i,e)})},p.delegate=(n,t,e,i)=>{n.addEventListener(t,function(s){const r=s.target.closest(e);r&&(s.delegatedTarget=r,i.call(this,s,r))})},p.closest=(n,t)=>t?t.matches(n)?t:p.closest(n,t.parentNode):null,p.attr=(n,t,e)=>{if(!e&&typeof t=="string")return n.getAttribute(t);if(typeof t=="object"){for(let i in t)p.attr(n,i,t[i]);return}n.setAttribute(t,e)};class O{constructor(t,e,i){this.gantt=t,this.from_task=e,this.to_task=i,this.calculate_path(),this.draw()}calculate_path(){let t=this.from_task.$bar.getX()+this.from_task.$bar.getWidth()/2;const e=()=>this.to_task.$bar.getX()<t+this.gantt.options.padding&&t>this.from_task.$bar.getX()+this.gantt.options.padding;for(;e();)t-=10;t-=10;const i=this.from_task.task._index>this.to_task.task._index;let s=this.gantt.config.header_height+(i?0:this.gantt.options.bar_height)+(this.gantt.options.padding+this.gantt.options.bar_height)*this.from_task.task._index+this.gantt.options.padding/2,r=this.to_task.$bar.getX()-13,a=this.gantt.config.header_height+this.gantt.options.bar_height/2+(this.gantt.options.padding+this.gantt.options.bar_height)*this.to_task.task._index+this.gantt.options.padding/2,o=this.gantt.options.arrow_curve;const h=i?1:0;let d=i?-o:o;if(this.to_task.$bar.getX()<=this.from_task.$bar.getX()+this.gantt.options.padding){let _=this.gantt.options.padding/2-o;_<0&&(_=0,o=this.gantt.options.padding/2,d=i?-o:o);const g=this.to_task.$bar.getY()+this.to_task.$bar.getHeight()/2-d,c=this.to_task.$bar.getX()-this.gantt.options.padding;this.path=`
+                M ${t} ${s}
+                v ${i?-_:_}
+                a ${o} ${o} 0 0 ${i?0:1} ${-o} ${d}
+                H ${c}
+                a ${o} ${o} 0 0 ${h} ${-o} ${d}
+                V ${g}
+                a ${o} ${o} 0 0 ${h} ${o} ${d}
+                L ${r} ${a}
+                m -5 -5
+                l 5 5
+                l -5 5`}else{r<t+o&&(o=r-t),d=i?-o:o;let _=i?a+o:a-o;this.path=`
+              M ${t} ${s}
+              V ${_}
+              a ${o} ${o} 0 0 ${h} ${o} ${d}
+              L ${r} ${a}
+              m -5 -5
+              l 5 5
+              l -5 5`}}draw(){this.element=f("path",{d:this.path,"data-from":this.from_task.task.id,"data-to":this.to_task.task.id})}update(){this.calculate_path(),this.element.setAttribute("d",this.path)}}const B=4;class j{constructor(t,e){this.set_defaults(t,e),this.prepare_wrappers(),this.prepare_helpers(),this.refresh()}refresh(){this.bar_group.innerHTML="",this.handle_group.innerHTML="",this.group.setAttribute("class",this.get_wrapper_class()),this.prepare_values(),this.draw(),this.bind()}set_defaults(t,e){this.action_completed=!1,this.gantt=t,this.task=e,this.name=this.name||""}prepare_wrappers(){this.group=f("g",{class:this.get_wrapper_class(),"data-id":this.task.id}),this.bar_group=f("g",{class:"bar-group",append_to:this.group}),this.handle_group=f("g",{class:"handle-group",append_to:this.group})}get_wrapper_class(){return["bar-wrapper",this.task.custom_class].flat().filter(Boolean).join(" ")}prepare_values(){this.invalid=this.task.invalid,this.height=this.gantt.options.bar_height,this.image_size=this.height-5,this.task._start||(this.task._start=new Date(this.task.start)),this.task._end||(this.task._end=new Date(this.task.end)),this.compute_x(),this.compute_y(),this.compute_duration();const t=this.height/2;this.gantt.options.bar_corner_radius>t&&(this.gantt.has_warned_radius||(console.warn(`Frappe Gantt: the provided bar_corner_radius (${this.gantt.options.bar_corner_radius}) exceeds the maximum limit of half the bar height. Clamped to ${t} to prevent distortion.`),this.gantt.has_warned_radius=!0)),this.corner_radius=Math.min(this.gantt.options.bar_corner_radius,t),this.width=Math.max(this.gantt.config.column_width*this.duration,B),(!this.task.progress||this.task.progress<0)&&(this.task.progress=0),this.task.progress>100&&(this.task.progress=100)}prepare_helpers(){SVGElement.prototype.getX=function(){return+this.getAttribute("x")},SVGElement.prototype.getY=function(){return+this.getAttribute("y")},SVGElement.prototype.getWidth=function(){return+this.getAttribute("width")},SVGElement.prototype.getHeight=function(){return+this.getAttribute("height")},SVGElement.prototype.getEndX=function(){return this.getX()+this.getWidth()}}prepare_expected_progress_values(){this.compute_expected_progress(),this.expected_progress_width=this.gantt.config.column_width*this.duration*(this.expected_progress/100)||0}draw(){this.draw_bar(),this.draw_progress_bar(),this.gantt.options.show_expected_progress&&(this.prepare_expected_progress_values(),this.draw_expected_progress_bar()),this.draw_label(),this.draw_resize_handles(),this.task.thumbnail&&this.draw_thumbnail()}draw_bar(){this.$bar=f("rect",{x:this.x,y:this.y,width:this.width,height:this.height,rx:this.corner_radius,ry:this.corner_radius,class:"bar",append_to:this.bar_group}),this.task.color&&(this.$bar.style.fill=this.task.color),X(this.$bar,"width",0,this.width),this.invalid&&this.$bar.classList.add("bar-invalid")}draw_expected_progress_bar(){this.invalid||(this.$expected_bar_progress=f("rect",{x:this.x,y:this.y,width:this.expected_progress_width,height:this.height,rx:this.corner_radius,ry:this.corner_radius,class:"bar-expected-progress",append_to:this.bar_group}),X(this.$expected_bar_progress,"width",0,this.expected_progress_width))}draw_progress_bar(){if(this.invalid)return;this.progress_width=this.calculate_progress_width();let t=this.corner_radius;/^((?!chrome|android).)*safari/i.test(navigator.userAgent)||(t=this.corner_radius+2),this.$bar_progress=f("rect",{x:this.x,y:this.y,width:this.progress_width,height:this.height,rx:t,ry:t,class:"bar-progress",append_to:this.bar_group}),this.task.color_progress&&(this.$bar_progress.style.fill=this.task.color_progress);let e=this.gantt.create_el({classes:`date-range-highlight hide highlight-${this.task.id}`,width:this.width,left:this.x});this.$date_highlight=e,this.gantt.$lower_header.prepend(this.$date_highlight),X(this.$bar_progress,"width",0,this.progress_width)}calculate_progress_width(){const t=this.$bar.getWidth(),e=t-this.ignored_width(t);return this.progress_width=this.ignored_parts(t).reduce((i,[s,r])=>s<i?i+r-s:i,e*this.task.progress/100),this.progress_width}draw_label(){let t=this.x+this.$bar.getWidth()/2;this.task.thumbnail&&(t=this.x+this.image_size+5);const e=f("text",{x:t,y:this.y+this.height/2,class:"bar-label",append_to:this.bar_group});e.textContent=this.task.name,requestAnimationFrame(()=>this.update_label_position())}draw_thumbnail(){let t=10,e=2,i,s;i=f("defs",{append_to:this.bar_group}),f("rect",{id:"rect_"+this.task.id,x:this.x+t,y:this.y+e,width:this.image_size,height:this.image_size,rx:"15",class:"img_mask",append_to:i}),s=f("clipPath",{id:"clip_"+this.task.id,append_to:i}),f("use",{href:"#rect_"+this.task.id,append_to:s}),f("image",{x:this.x+t,y:this.y+e,width:this.image_size,height:this.image_size,class:"bar-img",href:this.task.thumbnail,clipPath:"clip_"+this.task.id,append_to:this.bar_group})}draw_resize_handles(){if(this.invalid||this.gantt.options.readonly)return;const t=this.$bar,e=3;if(this.handles=[],!this.gantt.options.readonly_dates&&!this.gantt.options.fixed_duration&&(this.handles.push(f("rect",{x:t.getEndX()-e/2,y:t.getY()+this.height/4,width:e,height:this.height/2,rx:2,ry:2,class:"handle right",append_to:this.handle_group})),this.handles.push(f("rect",{x:t.getX()-e/2,y:t.getY()+this.height/4,width:e,height:this.height/2,rx:2,ry:2,class:"handle left",append_to:this.handle_group}))),!this.gantt.options.readonly_progress){const i=this.$bar_progress;this.$handle_progress=f("circle",{cx:i.getEndX(),cy:i.getY()+i.getHeight()/2,r:4.5,class:"handle progress",append_to:this.handle_group}),this.handles.push(this.$handle_progress)}this.hide_covering_handles();for(let i of this.handles)p.on(i,"mouseenter",()=>i.classList.add("active")),p.on(i,"mouseleave",()=>i.classList.remove("active"))}hide_covering_handles(){const t=this.$bar.getWidth();for(const e of this.handles){const i=e===this.$handle_progress?15:6;e.style.display=t<i?"none":""}}bind(){this.invalid||this.setup_click_event()}setup_click_event(){let t=this.task.id;p.on(this.group,"mouseover",s=>{this.gantt.trigger_event("hover",[this.task,s.screenX,s.screenY,s])}),this.gantt.options.popup_on==="click"&&p.on(this.group,"mouseup",s=>{const r=s.offsetX||s.layerX;if(this.$handle_progress){const a=+this.$handle_progress.getAttribute("cx");if(a>r-1&&a<r+1||this.gantt.bar_being_dragged)return}this.gantt.show_popup({x:s.offsetX||s.layerX,y:s.offsetY||s.layerY,task:this.task,target:this.$bar})});let e;p.on(this.group,"mouseenter",s=>{e=setTimeout(()=>{this.gantt.options.popup_on==="hover"&&this.gantt.show_popup({x:s.offsetX||s.layerX,y:s.offsetY||s.layerY,task:this.task,target:this.$bar}),this.gantt.$container.querySelector(`.highlight-${t}`).classList.remove("hide")},200)}),p.on(this.group,"mouseleave",()=>{var s,r;clearTimeout(e),this.gantt.options.popup_on==="hover"&&((r=(s=this.gantt.popup)==null?void 0:s.hide)==null||r.call(s)),this.gantt.$container.querySelector(`.highlight-${t}`).classList.add("hide")}),p.on(this.group,"click",()=>{this.gantt.trigger_event("click",[this.task])}),p.on(this.group,"dblclick",s=>{this.action_completed||(this.group.classList.remove("active"),this.gantt.popup&&this.gantt.popup.parent.classList.remove("hide"),this.gantt.trigger_event("double_click",[this.task]))});let i=!1;p.on(this.group,"touchstart",s=>{if(!i)return i=!0,setTimeout(function(){i=!1},300),!1;s.preventDefault(),!this.action_completed&&(this.group.classList.remove("active"),this.gantt.popup&&this.gantt.popup.parent.classList.remove("hide"),this.gantt.trigger_event("double_click",[this.task]))})}update_bar_position({x:t=null,width:e=null}){const i=this.$bar;if(!(e!==null&&e<=0)){if(t){if(!this.task.dependencies.map(a=>{var o;return(o=this.gantt.get_bar(a))==null?void 0:o.$bar.getX()}).filter(a=>a!==void 0).reduce((a,o)=>a&&t>=o,!0))return;this.update_attr(i,"x",t),this.x=t,this.$date_highlight.style.left=t+"px"}e>0&&(this.update_attr(i,"width",e),this.$date_highlight.style.width=e+"px"),this.date_changed({moved:e===null,start_moved:t!==null}),this.compute_duration(),this.update_label_position(),this.update_handle_position(),this.gantt.options.show_expected_progress&&this.update_expected_progressbar_position(),this.update_progressbar_position(),this.update_arrow_position()}}update_label_position_on_horizontal_scroll({x:t,sx:e}){const i=this.gantt.$container,s=this.group.querySelector(".bar-label"),r=this.group.querySelector(".bar-img")||"",a=this.bar_group.querySelector(".img_mask")||"";let o=this.$bar.getX()+this.$bar.getWidth(),h=s.getX()+t,d=r&&r.getX()+t||0,_=r&&r.getBBox().width+7||7,g=h+s.getBBox().width+7,c=e+i.clientWidth/2;s.classList.contains("big")||(g<o&&t>0&&g<c||h-_>this.$bar.getX()&&t<0&&g>c)&&(s.setAttribute("x",h),r&&(r.setAttribute("x",d),a.setAttribute("x",d)))}date_changed(t){let e=!1;const{new_start_date:i,new_end_date:s}=this.compute_start_end_date(t);Number(this.task._start)!==Number(i)&&(e=!0,this.task._start=i),Number(this.task._end)!==Number(s)&&(e=!0,this.task._end=s),e&&this.gantt.trigger_event("date_change",[this.task,i,s.getSeconds()===59?s:l.add(s,-1,"second")])}progress_changed(){this.task.progress=this.compute_progress(),this.gantt.trigger_event("progress_change",[this.task,this.task.progress])}set_action_completed(){this.action_completed=!0,setTimeout(()=>this.action_completed=!1,1e3)}compute_start_end_date({moved:t,start_moved:e}){const i=this.$bar,s=(d,_,g)=>l.from_units(l.to_units(d,"second")+l.to_units(this.gantt.date_at(g),"second")-l.to_units(this.gantt.date_at(_),"second"),"second"),r=this.gantt.x_of(this.task._start),a=this.gantt.x_of(this.task._end),{_start:o,_end:h}=this.task;return t?{new_start_date:s(o,r,i.getX()),new_end_date:s(h,r,i.getX())}:{new_start_date:e?s(o,r,i.getX()):o,new_end_date:e?h:s(h,a,i.getEndX())}}compute_progress(){this.progress_width=this.$bar_progress.getWidth(),this.x=this.$bar_progress.getBBox().x;const t=this.$bar.getWidth(),e=t-this.ignored_width(t);if(e<=0)return 0;const i=this.progress_width-this.ignored_width(this.progress_width);return Math.min(100,parseInt(i/e*100,10))}ignored_width(t){return this.ignored_parts(t).reduce((e,[i,s])=>e+s-i,0)}ignored_parts(t){const{unit:e,step:i,column_width:s,ignored_positions:r}=this.gantt.config,a=l.convert_scales("1d",e)/i*s,o=this.$bar.getX();return r.map(h=>[Math.max(0,h-o),Math.min(t,h+a-o)]).filter(([h,d])=>h<d)}compute_expected_progress(){const{unit:t,step:e}=this.gantt.config,i=(l.to_units(l.today(),t)-l.to_units(this.task._start,t))/e;this.expected_progress=Math.min(Math.max(i,0),this.duration)*100/this.duration}compute_x(){this.x=this.gantt.x_of(this.task._start)}compute_y(){this.y=this.gantt.config.header_height+this.gantt.options.padding/2+this.task._index*(this.height+this.gantt.options.padding)}compute_duration(){let t=0,e=0;for(let r=new Date(this.task._start);r<this.task._end;r.setDate(r.getDate()+1))e++,!this.gantt.config.ignored_dates.find(a=>a.getTime()===r.getTime())&&(!this.gantt.config.ignored_function||!this.gantt.config.ignored_function(r))&&t++;this.task.actual_duration=t,this.task.ignored_duration=e-t;const{unit:i,step:s}=this.gantt.config;this.duration=Math.max(l.to_units(this.task._end,i)-l.to_units(this.task._start,i),0)/s}update_attr(t,e,i){return i=+i,isNaN(i)||t.setAttribute(e,i),t}update_expected_progressbar_position(){this.invalid||(this.$expected_bar_progress.setAttribute("x",this.$bar.getX()),this.compute_expected_progress(),this.$expected_bar_progress.setAttribute("width",this.gantt.config.column_width*this.duration*(this.expected_progress/100)||0))}update_progressbar_position(){this.invalid||this.gantt.options.readonly||(this.$bar_progress.setAttribute("x",this.$bar.getX()),this.$bar_progress.setAttribute("width",this.calculate_progress_width()))}update_label_position(){const t=this.bar_group.querySelector(".img_mask")||"",e=this.$bar,i=this.group.querySelector(".bar-label"),s=this.group.querySelector(".bar-img");let r=5,a=this.image_size+10;const o=i.getBBox().width,h=e.getWidth();o>h?(i.classList.add("big"),s?(s.setAttribute("x",e.getEndX()+r),t.setAttribute("x",e.getEndX()+r),i.setAttribute("x",e.getEndX()+a)):i.setAttribute("x",e.getEndX()+r)):(i.classList.remove("big"),s?(s.setAttribute("x",e.getX()+r),t.setAttribute("x",e.getX()+r),i.setAttribute("x",e.getX()+h/2+a)):i.setAttribute("x",e.getX()+h/2-o/2))}update_handle_position(){var i,s;if(this.invalid||this.gantt.options.readonly)return;const t=this.$bar;(i=this.handle_group.querySelector(".handle.left"))==null||i.setAttribute("x",t.getX()),(s=this.handle_group.querySelector(".handle.right"))==null||s.setAttribute("x",t.getEndX());const e=this.group.querySelector(".handle.progress");e&&e.setAttribute("cx",this.$bar_progress.getEndX()),this.handles&&this.hide_covering_handles()}update_arrow_position(){this.arrows=this.arrows||[];for(let t of this.arrows)t.update()}}class z{constructor(t,e,i){this.parent=t,this.popup_func=e,this.gantt=i,this.make()}make(){this.parent.innerHTML=`
+            <div class="title"></div>
+            <div class="subtitle"></div>
+            <div class="details"></div>
+            <div class="actions"></div>
+        `,this.hide(),this.title=this.parent.querySelector(".title"),this.subtitle=this.parent.querySelector(".subtitle"),this.details=this.parent.querySelector(".details"),this.actions=this.parent.querySelector(".actions")}show({x:t,y:e,task:i,target:s}){this.actions.innerHTML="";let r=this.popup_func({task:i,chart:this.gantt,get_title:()=>this.title,set_title:a=>this.title.innerHTML=a,get_subtitle:()=>this.subtitle,set_subtitle:a=>this.subtitle.innerHTML=a,get_details:()=>this.details,set_details:a=>this.details.innerHTML=a,add_action:(a,o)=>{let h=this.gantt.create_el({classes:"action-btn",type:"button",append_to:this.actions});typeof a=="function"&&(a=a(i)),h.innerHTML=a,h.onclick=d=>o(i,this.gantt,d)}});r!==!1&&(r&&(this.parent.innerHTML=r),this.actions.innerHTML===""?this.actions.remove():this.parent.appendChild(this.actions),this.parent.style.left=t+10+"px",this.parent.style.top=e-10+"px",this.parent.classList.remove("hide"))}hide(){this.parent.classList.add("hide")}}function H(n){const t=n.getFullYear();return t-t%10+""}function U(n,t,e){let i=l.add(n,6,"day"),s=i.getMonth()!==n.getMonth()?"D MMM":"D",r=!t||n.getMonth()!==t.getMonth()?"D MMM":"D";return`${l.format(n,r,e)} - ${l.format(i,s,e)}`}const w=[{name:"Hour",padding:"7d",step:"1h",date_format:"YYYY-MM-DD HH:",lower_text:"HH",upper_text:(n,t,e)=>!t||n.getDate()!==t.getDate()?l.format(n,"D MMMM",e):"",upper_text_frequency:24},{name:"Quarter Day",padding:"7d",step:"6h",date_format:"YYYY-MM-DD HH:",lower_text:"HH",upper_text:(n,t,e)=>!t||n.getDate()!==t.getDate()?l.format(n,"D MMM",e):"",upper_text_frequency:4},{name:"Half Day",padding:"14d",step:"12h",date_format:"YYYY-MM-DD HH:",lower_text:"HH",upper_text:(n,t,e)=>!t||n.getDate()!==t.getDate()?n.getMonth()!==n.getMonth()?l.format(n,"D MMM",e):l.format(n,"D",e):"",upper_text_frequency:2},{name:"Day",padding:"7d",date_format:"YYYY-MM-DD",step:"1d",lower_text:(n,t,e)=>!t||n.getDate()!==t.getDate()?l.format(n,"D",e):"",upper_text:(n,t,e)=>!t||n.getMonth()!==t.getMonth()?l.format(n,"MMMM",e):"",thick_line:n=>n.getDay()===1},{name:"Week",padding:"1m",step:"7d",date_format:"YYYY-MM-DD",column_width:140,lower_text:U,upper_text:(n,t,e)=>!t||n.getMonth()!==t.getMonth()?l.format(n,"MMMM",e):"",thick_line:n=>n.getDate()>=1&&n.getDate()<=7,upper_text_frequency:4},{name:"Month",padding:"2m",step:"1m",column_width:120,date_format:"YYYY-MM",lower_text:"MMMM",upper_text:(n,t,e)=>!t||n.getFullYear()!==t.getFullYear()?l.format(n,"YYYY",e):"",thick_line:n=>n.getMonth()%3===0,snap_at:"7d"},{name:"Year",padding:"2y",step:"1y",column_width:120,date_format:"YYYY",upper_text:(n,t,e)=>!t||H(n)!==H(t)?H(n):"",lower_text:"YYYY",snap_at:"30d"}],N={arrow_curve:5,auto_move_label:!1,bar_corner_radius:3,bar_height:30,container_height:"auto",column_width:null,date_format:"YYYY-MM-DD HH:mm",upper_header_height:45,lower_header_height:30,snap_at:null,infinite_padding:!0,holidays:{"var(--g-weekend-highlight-color)":"weekend"},ignore:[],language:"en",lines:"both",move_dependencies:!0,padding:18,popup:n=>{n.get_title().textContent=n.task.name,n.get_subtitle().textContent=n.task.description||"";const t=l.format(n.task._start,"MMM D",n.chart.options.language),e=l.format(l.add(n.task._end,-1,"second"),"MMM D",n.chart.options.language),i=n.task.actual_duration===1?"day":"days";n.set_details(`${t} - ${e} (${n.task.actual_duration} ${i}${n.task.ignored_duration?" + "+n.task.ignored_duration+" excluded":""})<br/>Progress: ${Math.floor(n.task.progress*100)/100}%`)},popup_on:"click",readonly_progress:!1,readonly_dates:!1,readonly:!1,hover_on_date:!1,fixed_duration:!1,scroll_to:"today",show_expected_progress:!1,today_button:!0,view_mode:"Day",view_mode_select:!1,view_modes:w,is_weekend:n=>n.getDay()===0||n.getDay()===6};class F{constructor(t,e,i){this.setup_wrapper(t),this.setup_options(i),this.setup_tasks(e),this.change_view_mode(),this.bind_events()}setup_wrapper(t){let e,i;if(typeof t=="string"){let s=document.querySelector(t);if(!s)throw new ReferenceError(`CSS selector "${t}" could not be found in DOM`);t=s}if(t instanceof HTMLElement)i=t,e=t.querySelector("svg");else if(t instanceof SVGElement)e=t;else throw new TypeError("Frappe Gantt only supports usage of a string CSS selector, HTML DOM element or SVG DOM element for the 'element' parameter");e?(this.$svg=e,this.$svg.classList.add("gantt")):this.$svg=f("svg",{append_to:i,class:"gantt"}),this.$container=this.create_el({classes:"gantt-container",append_to:this.$svg.parentElement}),this.$container.appendChild(this.$svg),this.$popup_wrapper=this.create_el({classes:"popup-wrapper",append_to:this.$container})}setup_options(t){var i;this.original_options=t,t!=null&&t.view_modes&&(t.view_modes=t.view_modes.map(s=>{if(typeof s=="string"){const r=w.find(a=>a.name===s);return r||console.error(`The view mode "${s}" is not predefined in Frappe Gantt. Please define the view mode object instead.`),r}return s}),t.view_modes=t.view_modes.filter(Boolean),t.view_mode=t.view_modes[0]),this.options={...N,...t},(i=this.options).view_mode||(i.view_mode=N.view_mode);const e={"grid-height":"container_height","bar-height":"bar_height","lower-header-height":"lower_header_height","upper-header-height":"upper_header_height"};for(let s in e){let r=this.options[e[s]];r!=="auto"&&this.$container.style.setProperty("--gv-"+s,isNaN(r)?r:r+"px")}if(this.config={...this.config,ignored_function:void 0,ignored_dates:[],ignored_positions:[],extend_by_units:10},typeof this.options.ignore!="function"){typeof this.options.ignore=="string"&&(this.options.ignore=[this.options.ignore]);for(let s of this.options.ignore){if(typeof s=="function"){this.config.ignored_function=s;continue}typeof s=="string"&&(s==="weekend"?this.config.ignored_function=r=>r.getDay()==6||r.getDay()==0:this.config.ignored_dates.push(new Date(s+" ")))}}else this.config.ignored_function=this.options.ignore}update_options(t){this.setup_options({...this.original_options,...t}),this.change_view_mode(void 0,!0)}setup_tasks(t){this.tasks=t.map(e=>{if(!e.start)return console.error(`task "${e.id}" doesn't have a start date`),!1;const i=(e.end===void 0||e.end===e._made_end)&&/\d(h|min|ms|s)/.test(e.duration);if(e.end===void 0&&e.duration!==void 0&&([e.end]=l.read_dates(e.start,e.start,i),e.duration.split(" ").forEach(h=>{let{duration:d,scale:_}=l.parse_duration(h);e.end=l.add(e.end,d,_)}),e._made_end=e.end),!e.end)return console.error(`task "${e.id}" doesn't have an end date`),!1;const[s,r,a]=l.read_dates(e.start,e.end,i);if(e._start=s,e._end=r,isNaN(e._start)||isNaN(e._end))return console.error(`task "${e.id}" has an invalid date`),!1;if(l.start_of(e._end,"day")<l.start_of(e._start,"day"))return console.error(`start of task can't be after end of task: in task "${e.id}"`),!1;if(l.diff(e._end,e._start,"year")>10)return console.error(`the duration of task "${e.id}" is too long (above ten years)`),!1;if(a&&(e._end=l.add(e._end,24,"hour")),typeof e.dependencies=="string"||!e.dependencies){let o=[];e.dependencies&&(o=e.dependencies.split(",").map(h=>h.trim().replaceAll(" ","_")).filter(h=>h)),e.dependencies=o}return e.id?typeof e.id=="string"?e.id=e.id.replaceAll(" ","_"):e.id=`${e.id}`:e.id=G(e),e}).filter(e=>e),this.tasks.forEach((e,i)=>e._index=i),this.setup_dependencies()}setup_dependencies(){this.dependency_map={};for(let t of this.tasks)for(let e of t.dependencies)this.dependency_map[e]=this.dependency_map[e]||[],this.dependency_map[e].push(t.id)}refresh(t){this.setup_tasks(t),this.change_view_mode()}update_task(t,e){let i=this.tasks.find(r=>r.id===t),s=this.bars[i._index];Object.assign(i,e),s.refresh()}change_view_mode(t=this.options.view_mode,e=!1){var d;const i=typeof t=="string"?t:t.name,s=this.options.view_modes.find(_=>_.name===i)||{};t={...w.find(_=>_.name===i)||{},...s};let a,o;const h=((d=this.config.view_mode)==null?void 0:d.name)===t.name;e&&(a=h?this.$container.scrollLeft:this.date_at(this.$container.scrollLeft),o=this.options.scroll_to,this.options.scroll_to=null),this.options.view_mode=t.name,this.config.view_mode=t,this.update_view_scale(t),this.setup_dates(e&&h),this.render(),e&&(this.$container.scrollLeft=h?a:this.x_of(a),this.options.scroll_to=o),this.trigger_event("view_change",[t])}update_view_scale(t){let{duration:e,scale:i}=l.parse_duration(t.step);this.config.step=e,this.config.unit=i,this.config.column_width=this.options.column_width||t.column_width||45,this.$container.style.setProperty("--gv-column-width",this.config.column_width+"px"),this.config.header_height=this.options.lower_header_height+this.options.upper_header_height+10}setup_dates(t=!1){this.setup_gantt_dates(t),this.setup_date_values()}setup_gantt_dates(t){let e,i;this.tasks.length||(e=new Date,i=new Date);for(let s of this.tasks)(!e||s._start<e)&&(e=s._start),(!i||s._end>i)&&(i=s._end);if(e=l.start_of(e,this.config.unit),i=l.start_of(i,this.config.unit),!t)if(this.options.infinite_padding)this.gantt_start=l.add(e,-this.config.extend_by_units*3,this.config.unit),this.gantt_end=l.add(i,this.config.extend_by_units*3,this.config.unit);else{typeof this.config.view_mode.padding=="string"&&(this.config.view_mode.padding=[this.config.view_mode.padding,this.config.view_mode.padding]);let[s,r]=this.config.view_mode.padding.map(l.parse_duration);this.gantt_start=l.add(e,-s.duration,s.scale),this.gantt_end=l.add(i,r.duration,r.scale)}if(this.config.date_format=this.config.view_mode.date_format||this.options.date_format,this.gantt_start.setHours(0,0,0,0),!t&&this.config.unit==="day"&&this.config.step===7){const s=(this.gantt_start.getDay()+6)%7;this.gantt_start=l.add(this.gantt_start,-s,"day")}}x_of(t){const{unit:e,step:i,column_width:s}=this.config;return(l.to_units(t,e)-l.to_units(this.gantt_start,e))/i*s}date_at(t){const{unit:e,step:i,column_width:s}=this.config;return l.from_units(l.to_units(this.gantt_start,e)+t/s*i,e)}setup_date_values(){let t=this.gantt_start;for(this.dates=[t];t<this.gantt_end;)t=l.add(t,this.config.step,this.config.unit),this.dates.push(t)}bind_events(){this.bind_grid_click(),this.bind_holiday_labels(),this.bind_bar_events()}render(){this.clear(),this.setup_layers(),this.make_grid(),this.make_dates(),this.make_grid_extras(),this.make_bars(),this.make_arrows(),this.map_arrows_on_bars(),this.set_dimensions(),this.set_scroll_position(this.options.scroll_to)}setup_layers(){this.layers={};const t=["grid","arrow","progress","bar"];for(let e of t)this.layers[e]=f("g",{class:e,append_to:this.$svg});this.$extras=this.create_el({classes:"extras",append_to:this.$container}),this.$adjust=this.create_el({classes:"adjust hide",append_to:this.$extras,type:"button"}),this.$adjust.innerHTML="&larr;"}make_grid(){this.make_grid_background(),this.make_grid_rows(),this.make_grid_header(),this.make_side_header()}make_grid_extras(){this.make_grid_highlights(),this.make_grid_ticks()}make_grid_background(){const t=this.dates.length*this.config.column_width,e=Math.max(this.config.header_height+this.options.padding+(this.options.bar_height+this.options.padding)*this.tasks.length-10,this.options.container_height!=="auto"&&(parseFloat(getComputedStyle(this.$container).height)||parseFloat(this.options.container_height))||0);f("rect",{x:0,y:0,width:t,height:e,class:"grid-background",append_to:this.$svg}),p.attr(this.$svg,{height:e,width:"100%"}),this.grid_height=e,this.options.container_height==="auto"&&(this.$container.style.height=e+"px")}make_grid_rows(){const t=f("g",{append_to:this.layers.grid}),e=this.dates.length*this.config.column_width,i=this.options.bar_height+this.options.padding;this.config.header_height;for(let s=this.config.header_height;s<this.grid_height;s+=i)f("rect",{x:0,y:s,width:e,height:i,class:"grid-row",append_to:t})}make_grid_header(){this.$header=this.create_el({width:this.dates.length*this.config.column_width,classes:"grid-header",append_to:this.$container}),this.$upper_header=this.create_el({classes:"upper-header",append_to:this.$header}),this.$lower_header=this.create_el({classes:"lower-header",append_to:this.$header})}make_side_header(){if(this.$side_header=this.create_el({classes:"side-header"}),this.$upper_header.prepend(this.$side_header),this.options.view_mode_select){const t=document.createElement("select");t.classList.add("viewmode-select");const e=document.createElement("option");e.selected=!0,e.disabled=!0,e.textContent="Mode",t.appendChild(e);for(const i of this.options.view_modes){const s=document.createElement("option");s.value=i.name,s.textContent=i.name,i.name===this.config.view_mode.name&&(s.selected=!0),t.appendChild(s)}t.addEventListener("change",(function(){this.change_view_mode(t.value,!0)}).bind(this)),this.$side_header.appendChild(t)}if(this.options.today_button){let t=document.createElement("button");t.classList.add("today-button");const e=new Intl.RelativeTimeFormat(this.options.language,{numeric:"auto"}).format(0,"day");t.textContent=e.charAt(0).toUpperCase()+e.slice(1),t.onclick=this.scroll_current.bind(this),this.$side_header.prepend(t),this.$today_button=t}}make_grid_ticks(){if(this.options.lines==="none")return;let t=0,e=this.config.header_height,i=this.grid_height-this.config.header_height,s=f("g",{class:"lines_layer",append_to:this.layers.grid}),r=this.config.header_height;const a=this.dates.length*this.config.column_width,o=this.options.bar_height+this.options.padding;if(this.options.lines!=="vertical")for(let h=this.config.header_height;h<this.grid_height;h+=o)f("line",{x1:0,y1:r+o,x2:a,y2:r+o,class:"row-line",append_to:s}),r+=o;if(this.options.lines!=="horizontal")for(let h of this.dates){let d="tick";this.config.view_mode.thick_line&&this.config.view_mode.thick_line(h)&&(d+=" thick"),f("path",{d:`M ${t} ${e} v ${i}`,class:d,append_to:this.layers.grid}),this.view_is("month")?t+=l.get_days_in_month(h)*this.config.column_width/30:this.view_is("year")?t+=l.get_days_in_year(h)*this.config.column_width/365:t+=this.config.column_width}}highlight_holidays(){let t={};if(this.options.holidays)for(let e in this.options.holidays){let i=this.options.holidays[e];i==="weekend"&&(i=this.options.is_weekend);let s;if(typeof i=="object"){let r=i.find(a=>typeof a=="function");if(r&&(s=r),this.options.holidays.name){let a=new Date(i.date+" ");i=o=>a.getTime()===o.getTime(),t[a]=i.name}else i=a=>this.options.holidays[e].filter(o=>typeof o!="function").map(o=>{if(o.name){let h=new Date(o.date+" ");return t[h]=o.name,h.getTime()}return new Date(o+" ").getTime()}).includes(a.getTime())}for(let r=new Date(this.gantt_start);r<=this.gantt_end;r.setDate(r.getDate()+1)){if(this.config.ignored_dates.find(g=>g.getTime()==r.getTime())||this.config.ignored_function&&this.config.ignored_function(r))continue;const a=i(r)||s&&s(r),o=this.x_of(r),h=this.grid_height-this.config.header_height,d=l.format(r,"YYYY-MM-DD",this.options.language).replace(" ","_"),_={x:Math.round(o),y:this.config.header_height,width:this.config.column_width/l.convert_scales(this.config.view_mode.step,"day"),height:h,append_to:this.layers.grid};if(a){if(t[r]){let g=this.create_el({classes:"holiday-label label_"+d,append_to:this.$extras});g.textContent=t[r]}f("rect",{..._,class:"holiday-highlight "+d+(this.options.hover_on_date?" grid-column":""),style:`fill: ${e};`,append_to:this.layers.grid})}else this.options.hover_on_date&&f("rect",{..._,class:"grid-column"})}}}highlight_current(){const t=this.get_closest_date();if(!t||!t[1])return;const[e,i]=t;i.classList.add("current-date-highlight");const s=this.x_of(new Date);this.$current_highlight=this.create_el({top:this.config.header_height,left:s,height:this.grid_height-this.config.header_height,classes:"current-highlight",append_to:this.$container}),this.$current_ball_highlight=this.create_el({top:this.config.header_height-6,left:s-2.5,width:6,height:6,classes:"current-ball-highlight",append_to:this.$header})}make_grid_highlights(){this.highlight_holidays(),this.config.ignored_positions=[];const t=(this.options.bar_height+this.options.padding)*this.tasks.length,e=f("pattern",{id:"diagonalHatch",patternUnits:"userSpaceOnUse",width:4,height:4,append_to:this.layers.grid});f("path",{d:"M-1,1 l2,-2 M0,4 l4,-4 M3,5 l2,-2",stroke:"grey","stroke-width":.3,append_to:e});for(let s=new Date(this.gantt_start);s<=this.gantt_end;s.setDate(s.getDate()+1)){if(!this.config.ignored_dates.find(a=>a.getTime()==s.getTime())&&(!this.config.ignored_function||!this.config.ignored_function(s)))continue;const r=this.x_of(s);this.config.ignored_positions.push(r),f("rect",{x:r,y:this.config.header_height,width:this.config.column_width,height:t,class:"ignored-bar",style:"fill: url(#diagonalHatch);",append_to:this.$svg})}this.highlight_current(this.config.view_mode)}create_el({left:t,top:e,width:i,height:s,id:r,classes:a,append_to:o,type:h}){let d=document.createElement(h||"div");for(let _ of a.split(" "))d.classList.add(_);return d.style.top=e+"px",d.style.left=t+"px",r&&(d.id=r),i&&(d.style.width=i+"px"),s&&(d.style.height=s+"px"),o&&o.appendChild(d),d}make_dates(){this.get_dates_to_draw().forEach((t,e)=>{if(t.lower_text){let i=this.create_el({left:t.x,top:t.lower_y,classes:"lower-text date_"+C(t.formatted_date),append_to:this.$lower_header});i.innerText=t.lower_text}if(t.upper_text){let i=this.create_el({left:t.x,top:t.upper_y,classes:"upper-text",append_to:this.$upper_header});i.innerText=t.upper_text}}),this.upperTexts=Array.from(this.$container.querySelectorAll(".upper-text")),this.lowerTexts=Array.from(this.$container.querySelectorAll(".lower-text"))}get_dates_to_draw(){let t=null;return this.dates.map((i,s)=>{const r=this.get_date_info(i,t,s);return t=r,r})}get_date_info(t,e){let i=e?e.date:null;this.config.column_width;const s=e?e.x+e.column_width:0;let r=this.config.view_mode.upper_text,a=this.config.view_mode.lower_text;return r?typeof r=="string"&&(this.config.view_mode.upper_text=o=>l.format(o,r,this.options.language)):this.config.view_mode.upper_text=()=>"",a?typeof a=="string"&&(this.config.view_mode.lower_text=o=>l.format(o,a,this.options.language)):this.config.view_mode.lower_text=()=>"",{date:t,formatted_date:C(l.format(t,this.config.date_format,this.options.language)),column_width:this.config.column_width,x:s,upper_text:this.config.view_mode.upper_text(t,i,this.options.language),lower_text:this.config.view_mode.lower_text(t,i,this.options.language),upper_y:17,lower_y:this.options.upper_header_height+5}}make_bars(){this.bars=this.tasks.map(t=>{const e=new j(this,t);return this.layers.bar.appendChild(e.group),e})}make_arrows(){this.arrows=[];for(let t of this.tasks){let e=[];e=t.dependencies.map(i=>{const s=this.get_task(i);if(!s)return;const r=new O(this,this.bars[s._index],this.bars[t._index]);return this.layers.arrow.appendChild(r.element),r}).filter(Boolean),this.arrows=this.arrows.concat(e)}}map_arrows_on_bars(){for(let t of this.bars)t.arrows=this.arrows.filter(e=>e.from_task.task.id===t.task.id||e.to_task.task.id===t.task.id)}set_dimensions(){const{width:t}=this.$svg.getBoundingClientRect(),e=this.$svg.querySelector(".grid .grid-row")?this.$svg.querySelector(".grid .grid-row").getAttribute("width"):0;t<e&&this.$svg.setAttribute("width",e)}set_scroll_position(t){if(this.options.infinite_padding&&(!t||t==="start")){let[e,...i]=this.get_start_end_positions();this.$container.scrollLeft=e;return}if(!t||t==="start")t=this.gantt_start;else if(t==="end")t=this.gantt_end;else{if(t==="today")return this.scroll_current();typeof t=="string"&&(t=l.parse(t))}this.$container.scrollTo({left:this.x_of(t)-this.config.column_width/6,behavior:"smooth"}),this.update_current_upper()}update_current_upper(){var s;const{scrollLeft:t}=this.$container;this.current_date=this.date_at(t);const e=r=>this.upperTexts.filter(a=>parseFloat(a.style.left)<=r).pop();let i=e(t);i&&(i=e(t+i.clientWidth)),i!==this.$current&&((s=this.$current)==null||s.classList.remove("current-upper"),i==null||i.classList.add("current-upper"),this.$current=i)}scroll_current(){let t=this.get_closest_date();t&&this.set_scroll_position(t[0])}get_closest_date(){const t=new Date;if(t<this.gantt_start||t>this.gantt_end)return null;const e=this.dates.filter(s=>s<=t).pop(),i=this.$container.querySelector(".date_"+C(l.format(e,this.config.date_format,this.options.language)));return[e,i]}bind_grid_click(){p.on(this.$container,"click",".grid-row, .grid-header, .ignored-bar, .holiday-highlight",()=>{this.unselect_all(),this.hide_popup()})}bind_holiday_labels(){const t=this.$container.querySelectorAll(".holiday-highlight");for(let e of t){const i=this.$container.querySelector(".label_"+e.classList[1]);if(!i)continue;let s;e.onmouseenter=r=>{s=setTimeout(()=>{i.classList.add("show"),i.style.left=(r.offsetX||r.layerX)+"px",i.style.top=(r.offsetY||r.layerY)+"px"},300)},e.onmouseleave=r=>{clearTimeout(s),i.classList.remove("show")}}}get_start_end_positions(){if(!this.bars.length)return[0,0,0];let{x:t,width:e}=this.bars[0].group.getBBox(),i=t,s=t,r=t+e;return Array.prototype.forEach.call(this.bars,function({group:a},o){let{x:h,width:d}=a.getBBox();h<i&&(i=h),h>s&&(s=h),h+d>r&&(r=h+d)}),[i,s,r]}bind_bar_events(){let t=!1,e=0,i=0,s=!1,r=!1,a=null,o=[];this.bar_being_dragged=null;const h=()=>t||s||r;this.$svg.onclick=_=>{_.target.classList.contains("grid-row")&&this.unselect_all()};let d=0;p.on(this.$svg,"mousemove",".bar-wrapper, .handle",_=>{this.bar_being_dragged===!1&&Math.abs((_.offsetX||_.layerX)-d)>10&&(this.bar_being_dragged=!0)}),p.on(this.$svg,"mousedown",".grid-row, .grid-column, .holiday-highlight, .ignored-bar",_=>{this.trigger_event("date_click",[this.getDateFromClick(_)])}),p.on(this.$svg,"mousedown",".bar-wrapper, .handle",(_,g)=>{const c=p.closest(".bar-wrapper",g);g.classList.contains("left")?(s=!0,g.classList.add("visible")):g.classList.contains("right")?(r=!0,g.classList.add("visible")):g.classList.contains("bar-wrapper")&&(t=!0),this.popup&&this.popup.hide(),e=_.offsetX||_.layerX,a=c.getAttribute("data-id");let u;this.options.move_dependencies?u=[a,...this.get_all_dependent_tasks(a)]:u=[a],o=u.map(y=>this.get_bar(y)),this.bar_being_dragged=!1,d=e,o.forEach(y=>{const $=y.$bar;$.ox=$.getX(),$.oy=$.getY(),$.owidth=$.getWidth(),$.finaldx=0})}),this.options.infinite_padding&&p.on(this.$container,"wheel",()=>{const{scrollLeft:_,scrollWidth:g,clientWidth:c}=this.$container,u=Math.max(this.config.extend_by_units,Math.ceil(c/this.config.column_width))*this.config.step;if(_<=c){const y=this.gantt_start;this.gantt_start=l.start_of(l.add(y,-u,this.config.unit),"day"),this.setup_date_values(),this.render(),this.$container.scrollLeft=_+this.x_of(y)}else g-_-c<=c&&(this.gantt_end=l.add(this.gantt_end,u,this.config.unit),this.setup_date_values(),this.render(),this.$container.scrollLeft=_)}),p.on(this.$container,"scroll",_=>{let g=[];const c=this.bars.map(({group:k})=>k.getAttribute("data-id"));let u;i&&(u=_.currentTarget.scrollLeft-i),this.update_current_upper(),i=_.currentTarget.scrollLeft;let[y,$,R]=this.get_start_end_positions();i>R+100?(this.$adjust.innerHTML="&larr;",this.$adjust.classList.remove("hide"),this.$adjust.onclick=()=>{this.$container.scrollTo({left:$,behavior:"smooth"})}):i+_.currentTarget.offsetWidth<y-100?(this.$adjust.innerHTML="&rarr;",this.$adjust.classList.remove("hide"),this.$adjust.onclick=()=>{this.$container.scrollTo({left:y,behavior:"smooth"})}):this.$adjust.classList.add("hide"),u&&(g=c.map(k=>this.get_bar(k)),this.options.auto_move_label&&g.forEach(k=>{k.update_label_position_on_horizontal_scroll({x:u,sx:_.currentTarget.scrollLeft})}))}),p.on(this.$svg,"mousemove",_=>{if(!h())return;const g=(_.offsetX||_.layerX)-e;if(s){const{ox:c,owidth:u}=o[0].$bar;if(this.get_snap_position(g,c)>=u)return}o.forEach(c=>{const u=c.$bar;u.finaldx=this.get_snap_position(g,u.ox),this.hide_popup(),s?a===c.task.id?c.update_bar_position({x:u.ox+u.finaldx,width:u.owidth-u.finaldx}):c.update_bar_position({x:u.ox+u.finaldx}):r?a===c.task.id&&c.update_bar_position({width:u.owidth+u.finaldx}):t&&!this.options.readonly&&!this.options.readonly_dates&&c.update_bar_position({x:u.ox+u.finaldx})})}),document.addEventListener("mouseup",()=>{var _,g,c;t=!1,s=!1,r=!1,(c=(g=(_=this.$container.querySelector(".visible"))==null?void 0:_.classList)==null?void 0:g.remove)==null||c.call(g,"visible")}),p.on(this.$svg,"mouseup",_=>{this.bar_being_dragged=null,o.forEach(g=>{g.$bar.finaldx&&(g.compute_progress(),g.set_action_completed())})}),this.bind_bar_progress()}bind_bar_progress(){let t=0,e=null,i=null,s=null,r=null;p.on(this.$svg,"mousedown",".handle.progress",(o,h)=>{e=!0,t=o.offsetX||o.layerX;const _=p.closest(".bar-wrapper",h).getAttribute("data-id");i=this.get_bar(_),s=i.$bar_progress,r=i.$bar,s.finaldx=0,s.owidth=s.getWidth(),s.min_dx=-s.owidth,s.max_dx=r.getWidth()-s.getWidth()});const a=this.config.ignored_positions.map(o=>[o,o+this.config.column_width]);p.on(this.$svg,"mousemove",o=>{if(!e)return;let h=o.offsetX||o.layerX;if(h>t){let g=a.find(([c,u])=>h>=c&&h<u);for(;g;)h=g[1],g=a.find(([c,u])=>h>=c&&h<u)}else{let g=a.find(([c,u])=>h>c&&h<=u);for(;g;)h=g[0],g=a.find(([c,u])=>h>c&&h<=u)}let _=h-t;_>s.max_dx&&(_=s.max_dx),_<s.min_dx&&(_=s.min_dx),s.setAttribute("width",s.owidth+_),p.attr(i.$handle_progress,"cx",s.getEndX()),s.finaldx=_}),p.on(this.$svg,"mouseup",()=>{e=!1,s&&s.finaldx&&(s.finaldx=0,i.progress_changed(),i.set_action_completed(),i=null,s=null,r=null)})}get_all_dependent_tasks(t){let e=[],i=[t];for(;i.length;){const s=i.reduce((r,a)=>(r=r.concat(this.dependency_map[a]),r),[]);e=e.concat(s),i=s.filter(r=>!i.includes(r)&&!e.includes(r))}return e.filter(Boolean)}get_snap_position(t,e){let i=1;const s=this.options.snap_at||this.config.view_mode.snap_at||"1d";if(s!=="unit"){const{duration:_,scale:g}=l.parse_duration(s);i=l.convert_scales(this.config.view_mode.step,g)/_}const r=t%(this.config.column_width/i);let a=t-r+(r<this.config.column_width/i*2?0:this.config.column_width/i),o=e+a;const h=a>0?1:-1;let d=this.get_ignored_region(o,h);for(;d.length;)o+=this.config.column_width*h,d=this.get_ignored_region(o,h),d.length||(o-=this.config.column_width*h);return o-e}get_ignored_region(t,e=1){return e===1?this.config.ignored_positions.filter(i=>t>i&&t<=i+this.config.column_width):this.config.ignored_positions.filter(i=>t>=i&&t<i+this.config.column_width)}unselect_all(){this.popup&&this.popup.parent.classList.add("hide"),this.$container.querySelectorAll(".date-range-highlight").forEach(t=>t.classList.add("hide"))}view_is(t){return typeof t=="string"?this.config.view_mode.name===t:Array.isArray(t)?t.some(view_is):this.config.view_mode.name===t.name}get_task(t){return this.tasks.find(e=>e.id===t)}get_bar(t){return this.bars.find(e=>e.task.id===t)}show_popup(t){this.options.popup!==!1&&(this.popup||(this.popup=new z(this.$popup_wrapper,this.options.popup,this)),this.popup.show(t))}hide_popup(){this.popup&&this.popup.hide()}trigger_event(t,e){this.options["on_"+t]&&this.options["on_"+t].apply(this,e)}view_is(t){return this.options.view_mode.name===t}getDateFromClick(t){const{left:e}=this.$svg.getBoundingClientRect();return l.to_string(this.date_at(t.clientX-e))}get_oldest_starting_date(){return this.tasks.length?this.tasks.map(t=>t._start).reduce((t,e)=>e<=t?e:t):new Date}clear(){var t,e,i,s,r,a,o,h,d,_;this.$svg.innerHTML="",(e=(t=this.$header)==null?void 0:t.remove)==null||e.call(t),(s=(i=this.$side_header)==null?void 0:i.remove)==null||s.call(i),(a=(r=this.$current_highlight)==null?void 0:r.remove)==null||a.call(r),(h=(o=this.$extras)==null?void 0:o.remove)==null||h.call(o),(_=(d=this.popup)==null?void 0:d.hide)==null||_.call(d)}}F.VIEW_MODE={HOUR:w[0],QUARTER_DAY:w[1],HALF_DAY:w[2],DAY:w[3],WEEK:w[4],MONTH:w[5],YEAR:w[6]};function G(n){return n.name+"_"+Math.random().toString(36).slice(2,12)}function C(n){return n.replaceAll(" ","_").replaceAll(":","_").replaceAll(".","_")}return F});
+
+</script>
 <script>
 const SEED = {"gates":["Gate 0-1","Gate 2","Gate 3","Gate 4","Gate 5","PPAP"],"gateCriteria":{"Gate 0-1":"项目批准；资源与外包/高风险供应商边界确认","Gate 2":"设计批准；A-1 否项有批准措施；S9-10 且 AP=H/M 升级管理层","Gate 3":"过程批准；PTC 与顾客达成一致；未闭环高 AP 项附措施计划","Gate 4":"PPAP 批准；MSA 先于 Ppk；Ppk 达 2.2.11.3 判据；顾客批准 CP","Gate 5":"项目关闭；变更日志齐全；重大变更按 CSR 通知/批准","PPAP":"按 5.2 获批准状态；临时批准限量限时并跟踪转正；记录存至在用期+1日历年"},"items":[["Gate 0-1","策划与团队","跨职能团队 RASIC、项目时序/时间计划、资源与产能评估","APQP 0.1/0.2/0.10、1.14","要求","PM"],["Gate 0-1","策划与团队","CSR 清单、顾客要求传递记录","APQP 1.1；CP 1.13","要求","PM"],["Gate 0-1","FMEA与特殊特性","初始特殊特性清单、经验教训清单","APQP 1.11、1.1.2","指南","PM"],["Gate 0-1","策划与团队","产品保证计划、风险缓解计划、质量目标","APQP 1.1、1.14","要求","PM"],["Gate 0-1","MSA与控制计划","CP 时间计划、MSA/量具批准相关 CSR 倒排节点","CP 1.13；MSA I-C","指南","PM"],["Gate 2","FMEA与特殊特性","DFMEA 及 A-1 逐问自评（否项须有批准措施计划）","APQP 2.4、A-1；FMEA 2.7.2","要求","工程"],["Gate 2","FMEA与特殊特性","特殊特性清单、顾客/组织分类符号对照矩阵","APQP 2.11","要求","PM"],["Gate 2","策划与团队","小组可行性承诺（顾客设计所有权不免除组织可行性评审）","APQP 2.13","要求","PM"],["Gate 2","控制计划","原型 CP","APQP 2.5；CP 1.11","要求","工程"],["Gate 2","MSA","量具/试验设备要求(2.11)、检具采购下达与长周期交期风险台账","APQP 2.11；MSA I-D","要求","采购"],["Gate 2","FMEA与特殊特性","设计评审记录；S9-10 且 AP=H/M 管理层评审与顾客沟通","FMEA 2.6.6、3.6.6","指南","PM"],["Gate 3","FMEA与特殊特性","PFMEA 及 A-7 自评（投产前完成）","APQP 3.5、A-7","要求","工程"],["Gate 3","控制计划","过程流程图评审记录","APQP 3.3","要求","工程"],["Gate 3","控制计划","试生产控制计划（含额外控制、安全投产策划）","APQP 3.6","要求","工程"],["Gate 3","控制计划","PTC 协议与顾客一致确认（试生产 CP 批准前/同时）","CP 1.3","要求","PM"],["Gate 3","控制计划","防错确认方法与频次表、红兔子检查表","CP 1.4、2.4；A-10 13/14","要求","质量"],["Gate 3","控制计划","反应计划三段式（遏制/阻止再发生/恢复受控后放行）、单一责任人","CP 1.8、2.3","要求","工程"],["Gate 3","控制计划","A-10 评审及否项关闭清单（单一责任人＋截止日期）","CP A-10/B-2","指南","PM"],["Gate 3","MSA与SPC","3.8 MSA 计划、3.9 初始过程能力研究计划（含 OCAP 衔接）","APQP 3.8、3.9、3.10","要求","质量"],["Gate 4","PPAP","有效生产运行记录（1-8h、≥300 连续件、正式工装/量具/节拍、CP 检查项至少执行一次）","PPAP 2.1","要求","制造"],["Gate 4","MSA与SPC","4.2 MSA 研究结果与报告、特殊特性覆盖率核对、整改闭环","APQP 4.2","要求","质量"],["Gate 4","策划与团队","4.8 质量策划签发","APQP 4.8","要求","PM"],["Gate 4","MSA与SPC","Ppk 报告＋控制图（MSA 合格后实施、随机样本 ≥125）","APQP 4.3；PPAP 2.2.11；SPC §9.3","要求","质量"],["Gate 4","FMEA与特殊特性","重评后的 DFMEA/PFMEA（措施完成与有效性验证）","A-1 第12问、A-7 第21问","要求","工程"],["Gate 4","控制计划","生产控制计划（含安全投产书面判据、决策过程、退出准则）","APQP 4.7；CP 3.2、3.3","要求","工程"],["Gate 4","控制计划","安全投产顾客批准与退出授权（达标或顾客授权方可退出）","CP 3.2、3.3；A-10 第20问","要求","PM"],["Gate 4","PPAP","PPAP 提交计划、CSR 清单、18 项分工进度表","PPAP 2.2.1-2.2.18、表4.2","要求","PM"],["Gate 4","PPAP","提交等级书面确认（默认 3，顾客指定写在 PSW 字段 19）","PPAP 表4.1、表4.2","要求","PM"],["Gate 4","PPAP","按 S/R/* 汇总完整证据包（含零件重量：随机 10 件均值、kg 四位）","PPAP 2.2.18.1、表4.2","要求","质量"],["Gate 4","PPAP","已签署 PSW（字段 19/23/24/27，与运行记录一致，不得估算）","PPAP 附录 A","要求","PM"],["Gate 4","PPAP","PPAP 状态台账、临时批准遏制与转正计划（如适用）","PPAP 5.2","要求","PM"],["Gate 4","PPAP","顾客批准状态处置（批准/临时批准/拒收）与放行确认","PPAP 5.2.1-5.2.3","要求","顾客代表"],["Gate 5","MSA与SPC","常态控制图＋OCAP、Cpk 定期报告","APQP 5.1；SPC §6.6、§10.2.3","要求","质量"],["Gate 5","MSA与SPC","变差削减与普通原因改进提案","APQP 5.1、5.4","指南","工程"],["Gate 5","控制计划","修订 CP、LPA 检查表、量具周期性复核计划与移交清单","CP 3.3；APQP 5.4","指南","质量"],["Gate 5","变更与经验教训","变更日志（原因/申请人/批准人/日期）、再批准记录","APQP 1.15","要求","PM"],["Gate 5","变更与经验教训","经验教训清单、家族/基础 FMEA 更新与横向展开记录","APQP 5.4、1.15","指南","PM"],["Gate 5","PPAP","PPAP 归档清单（在用期＋1 个日历年）、量产后变更通知/PPCN","PPAP 第3部分、第6部分","要求","PM"],["PPAP","PPAP","触发判定单：对照 1.1 四情形与表 3.1（通知）/表 3.2（必须提交），取顾客书面处置","PPAP 1.1、表3.1/3.2","要求","PM"],["PPAP","PPAP","时序核对：MSA（2.2.8）先于初始过程研究（2.2.11），禁止先取能力数据后补 MSA","PPAP 2.2.8、2.2.11","要求","质量"],["PPAP","PPAP","内部预审问题清单闭环（数据合格且无未闭环项方可放行）","PPAP 2.2","指南","PM"],["PPAP","PPAP","提交凭证与样品寄送记录（按顾客指定等级）","PPAP 表4.1、表4.2","要求","PM"],["PPAP","变更与经验教训","临时批准到期/超额停发控制与再提交转正跟踪","PPAP 5.2.2","要求","PM"]],"risks":[["FMEA","DFMEA 与 PFMEA 断链：PFMEA 脱离 DFMEA 与流程图单独编","Gate 3 以批准版 DFMEA 为硬输入","A-7 第1、2问"],["FMEA","变更未回流：只改 CP 或只改一份 FMEA，缺日志与措施验证后重评","Gate 2-5 逐次复核变更日志与再批准","APQP 1.15、A-8"],["FMEA","特殊特性主数据不一致：无符号对照矩阵、PTC 未与分供方对齐","建立单一特殊特性主清单并随门径签发","APQP 2.11、A-1 第5-7问"],["控制计划","PTC 顾客协议未在试生产 CP 评审/批准前或同时确认","把 PTC 书面确认列为 Gate 3 前置","CP 1.3"],["控制计划","变更级联缺失：ECN 后未同步 PFMEA→CP→作业指导书，量产后未按 CSR 通知","变更清单一次穿透全部下游文件","CP 0.5、3.3"],["控制计划","安全投产退出无书面判据、管理监督或顾客授权即退出","退出准则书面化并设管理监督签批","CP 3.2、3.3"],["MSA","时序倒挂：试生产/PPAP 已跑，4.2 后补，污染 4.3 能力数据","以 SOP 倒排到货→校准→GRR→放行，4.2 设为硬前置门","APQP 4.2、4.3"],["MSA","覆盖漏项：漏计数型通止规、目视/检查辅具、重复检具相关性、实验室范围","按特性矩阵逐项核对量具与检查辅具清单","APQP 3.8、MSA III-C/IV-A"],["MSA","CSR 口径滞后：G3 才锁定接受准则与批准方法，导致量具选型返工","G1 收集 CSR，G2 下单前锁定口径","MSA I-A"],["SPC","研究计划未对齐 CP 特性与样本量，有效运行后数据不足或补测失真","计划编制时与 CP 逐特性核对样本量","APQP 3.9→4.3"],["SPC","MSA 未合格即算 Ppk；或未证实稳定即报 Cpk 放行","执行 MSA→稳定性判定→指数选择→三档判定固定顺序","SPC §6.3、§9.3；PPAP 2.2.11"],["SPC","反应计划仅写通知相关人员，无责任人、隔离范围、全检触发与效果验证","按三段式审阅 OCAP 与反应计划","SPC §6.6、§10.2.3"],["PPAP","把表 3.1 通知当成表 3.2 提交，或反之漏报","建立变更判定清单，先取顾客书面处置","PPAP 表3.1、表3.2"],["PPAP","试制件/短跑凑 300 件与 1-8h，或 MSA 未完先出 Cpk/Ppk，PSW 声明失实","提交前核对运行记录与 PSW 字段 23/24","PPAP 2.1、2.2.11、附录 A"],["PPAP","临时批准当批准放行、漏 CSR 或等级未书面确认","建临时批准台账与 CSR 清单逐条关闭","PPAP 5.2.2、表4.1"]]};
 
@@ -360,23 +609,70 @@ const GATE_META = {
   "PPAP": {name:"PPAP批准专项", code:"PPAP", criterion:SEED.gateCriteria["PPAP"], inputs:["1.1触发情形判定","顾客书面处置与提交等级","有效生产运行记录"], outputs:["变更判定单","PPAP提交计划与CSR清单","按S/R/*汇总的18项证据包","内部预审问题清单","已签署PSW与提交凭证","PPAP状态台账与临时批准跟踪"]}
 };
 const GATES = SEED.gates;
+/* 按 APQP 第3版 / PPAP 第4版 / IATF 16949 流程标准制定的过门核对项 */
+const GATE_STD_CHECKS={
+ common:[
+  "本门输入产物齐备并已登记有效上传地址/路径，来源与版本可追溯",
+  "本门输出产物已按 APQP 要求形成并登记有效路径，版本受控",
+  "本门检查表「要求」项已判定为「是」或经批准的「不适用」；「否/待定」项已生成措施、责任人与截止日期",
+  "顾客特殊要求（CSR）与适用法规要求已识别并纳入本门交付物",
+  "已核对系统提示的阻塞项；如存在未闭环开口项，已按人工放行规则明确责任与处置"
+ ],
+ "Gate 0-1":[
+  "顾客要求、合同、CSR 与类似件经验教训/保修数据已完成评审",
+  "跨职能团队与 RASIC 职责已建立，项目时序计划、SOP 目标与资源可行性已获批准",
+  "产品保证计划、初始特殊特性清单与风险缓解计划已形成"
+ ],
+ "Gate 2":[
+  "DFMEA（含 A-1 自评）已完成，S9–10 且 AP=H/M 项已升级管理层并有关闭措施",
+  "特殊特性清单与顾客符号对照矩阵、小组可行性承诺已批准",
+  "设计验证（DVP&R）、原型控制计划及量具/试验设备要求已确认，设计评审记录已归档"
+ ],
+ "Gate 3":[
+  "PFMEA（含 A-7 自评）、过程流程图、试生产控制计划已批准，未闭环高 AP 项附措施计划",
+  "试生产协议（PTC）与顾客达成一致，防错确认与红兔子检查表已完成",
+  "反应计划三段式、A-10 关闭清单、MSA 计划（3.8）与过程能力研究计划（3.9）已落实"
+ ],
+ "Gate 4":[
+  "有效生产运行记录、MSA 研究报告先于 Ppk 完成，Ppk 满足 2.2.11 与顾客要求",
+  "重评后的 DFMEA/PFMEA、量产控制计划、作业指导书与安全投产退出准则已发布",
+  "按顾客提交等级完成 PPAP 18 项证据包，PSW 已签署且 PPAP 状态已登记"
+ ],
+ "Gate 5":[
+  "量产控制图、OCAP 与 Cpk 报告持续受控，LPA 与修订控制计划已实施",
+  "顾客反馈、保修数据与变更申请（ECN）已评审并纳入再批准/PPAP 通知判定",
+  "经验教训已固化到家族 FMEA/控制计划并横向展开，PPAP 归档清单完整"
+ ],
+ "PPAP":[
+  "1.1 触发情形与顾客书面提交等级已确认，按 S/R/* 汇总 18 项证据包完整",
+  "有效生产运行记录、尺寸/材料/性能试验及 MSA/SPC 证据齐全且相互一致",
+  "PSW 字段 19 提交等级、字段 23/24 有效运行数据、字段 27 授权签署完整，批准状态已登记"
+ ],
+ cond:[
+  "已明确有条件放行的范围、限量/限时条件、关闭计划与责任人",
+  "已获得顾客书面/正式认可（如顾客要求）并归档",
+  "已通知项目团队与顾客接口人带条件推进风险及后续转正/重新提交节点"
+ ],
+ reject:[
+  "已逐条列明退回原因与必须关闭的阻塞项",
+  "已明确整改责任人、重新提交日期与复审门径",
+  "已将退回结论与整改要求同步给项目团队与顾客接口人"
+ ]
+};
 const STORE_KEY = "apqp_ppap_pm_v3";
 const DEFAULT_COMM_TYPES=["邮件","会议","电话","重要通知","正式函件","现场审核","即时消息"];
 const DEFAULT_TIME_TAGS=["当日跟进","本周内","下周","SOP前","PPAP前","长期跟踪"];
 const DEFAULT_COMM_TAGS=["需正式回复","待闭环","已闭环","高优先级","顾客升级","CSR变更"];
 const BUILTIN_TOOLS=[
-  {id:"fmea",name:"FMEA 工具（Open FMEA）",cat:"FMEA",url:"https://fmea.open-eqms.com",embed:true,
-   src:"dromation/open-fmea · 52 stars · GPL-3.0",
-   desc:"单 HTML 浏览器版，支持 DFMEA / PFMEA / 系统 FMEA、结构分析、风险矩阵、措施与验证。以在线版嵌入，不复制其 GPL 代码。"},
-  {id:"timeline",name:"时间轴工具（内置甘特）",cat:"时间轴",url:"#builtin-timeline",embed:false,
-   src:"平台内置功能",
-   desc:"跳转当前项目的「时间轴/甘特」页签，含 SOP 倒排里程碑、计划/实际/逾期对比与 CSV 导出。"},
-  {id:"ganttlib",name:"高级甘特参考（frappe/gantt）",cat:"时间轴",url:"https://frappe.github.io/gantt/",embed:false,
-   src:"frappe/gantt · 6178 stars · MIT",
-   desc:"高赞开源 JavaScript 甘特库官方示例，适合需要任务依赖、复杂排程时参考。"},
-  {id:"8d",name:"8D 工具（开源方案入口）",cat:"8D",url:"https://github.com/esanmar/fmea",embed:false,
-   src:"esanmar/fmea · 20 stars · Python Streamlit",
-   desc:"含 8D / FMEA / SPC / Gage R&R / Pareto 的开源制造质量工具集。GitHub 暂无高赞可直接嵌入的 8D 网页版，此处提供现成开源入口，不重复开发；另可下载 8D 报告模板。"}
+  {id:"fmea",name:"FMEA 工具",cat:"FMEA",url:"#embedded-fmea",embed:true,
+   src:"heisenberg0066/mamba-fmea · MIT · src/core/fmea/ap.js 内嵌",
+   desc:"AIAG-VDA AP / 经典 RPN 实时判定，DFMEA / PFMEA / FMEA-MSR 工作表，按项目标签筛选与 CSV 导出。"},
+  {id:"timeline",name:"时间轴工具",cat:"时间轴",url:"#embedded-timeline",embed:true,
+   src:"frappe/gantt v1.4.2 · 6178 stars · MIT · 完整源码内嵌",
+   desc:"独立甘特排程，不跳转项目时间进度；任务可添加项目标签与自定义标签，按标签快速筛选。"},
+  {id:"8d",name:"8D 工具（项目管理版）",cat:"8D",url:"#embedded-8d",embed:true,
+   src:"平台自研 · 项目管理版 D0–D8（离线内嵌）",
+   desc:"面向汽车项目与质量问题闭环的 D0–D8 报告，含项目/顾客/质量门联动、围堵与永久措施、FMEA/CP 回流与水平展开，本地离线生成/打印。"}
 ];
 
 const TEMPLATES = [
@@ -483,8 +779,12 @@ const TEMPLATES = [
    cols:["序号","判定项","适用情形","通知/提交","顾客代表书面处置","证据编号","预审结论","责任人","日期"],
    preRows:[["1","1.1 新零件/产品","","","","","","",""],["2","1.1 对不符合的纠正","","","","","","",""],["3","1.1 工程变更引起的改变","","","","","","",""],["4","表3.1 计划内变更通知","","","","","","",""],["5","表3.2 必须提交 PPAP","","","","","","",""]],rows:2}
 ];
+function getTemplates(){
+  const ov=(DB&&DB.tplOverrides)||{};
+  return TEMPLATES.map(t=>ov[t.id]?Object.assign({},t,ov[t.id]):t);
+}
 function matchTemplate(name){
-  const hits=TEMPLATES.filter(t=>t.match.some(k=>name.includes(k)));
+  const hits=getTemplates().filter(t=>(t.match||[]).some(k=>name.includes(k)));
   return hits[0]||null;
 }
 
@@ -506,18 +806,44 @@ function makeArtifacts(gate){
     outputs:m.outputs.map(n=>({name:n,path:"",version:"",note:""}))
   };
 }
+const RES_CATS=["人力资源","设备/工装","物料/样件","外部资源","预算/场地"];
+const RES_STATUS=["可用","紧张","占用","待落实"];
+/* APQP / PMBOK 常规项目资源模板：新建项目时自动生成该项目资源池 */
+const RES_PRESET=[
+  {cat:"人力资源",name:"项目经理",spec:"APQP/PPAP 全流程统筹、顾客接口",qty:1,unit:"人",gate:"Gate 0-1",load:60,status:"可用",owner:"项目办",vendor:"内部",note:"负责门径评审与资源协调"},
+  {cat:"人力资源",name:"APQP/项目工程师",spec:"时序计划、交付物跟踪、变更管理",qty:1,unit:"人",gate:"Gate 0-1",load:70,status:"可用",owner:"工程部",vendor:"内部",note:""},
+  {cat:"人力资源",name:"设计工程师（DFMEA）",spec:"产品设计、DFMEA、特殊特性识别",qty:1,unit:"人",gate:"Gate 2",load:60,status:"待落实",owner:"研发部",vendor:"内部",note:"有设计责任时必配"},
+  {cat:"人力资源",name:"制造/工艺工程师（PFMEA）",spec:"过程流程图、PFMEA、试生产支持",qty:1,unit:"人",gate:"Gate 3",load:65,status:"可用",owner:"工艺部",vendor:"内部",note:""},
+  {cat:"人力资源",name:"质量工程师（PPAP/MSA/SPC）",spec:"MSA、Ppk/Cpk、PPAP 提交包与人机料法环",qty:1,unit:"人",gate:"Gate 4",load:75,status:"紧张",owner:"质量部",vendor:"内部",note:"多项目共享时易冲突"},
+  {cat:"人力资源",name:"供应商质量工程师（SQE）",spec:"分供方开发、外包过程与来料控制",qty:1,unit:"人",gate:"Gate 0-1",load:50,status:"可用",owner:"采购/质量",vendor:"内部",note:""},
+  {cat:"设备/工装",name:"样件/试制设备",spec:"原型与样件制造（含 3D 打印/CNC）",qty:1,unit:"台",gate:"Gate 2",load:40,status:"可用",owner:"试制车间",vendor:"内部",note:""},
+  {cat:"设备/工装",name:"检具/量具（MSA）",spec:"专用检具、CMM、量仪与校准证书",qty:1,unit:"套",gate:"Gate 2",load:70,status:"待落实",owner:"质量部",vendor:"内部/外购",note:"长周期量具须在 Gate 2 下单"},
+  {cat:"设备/工装",name:"生产工装/模具",spec:"正式工装、模具、夹具与防错装置",qty:1,unit:"套",gate:"Gate 3",load:80,status:"待落实",owner:"工装部",vendor:"内部/外协",note:""},
+  {cat:"设备/工装",name:"量产产线与节拍",spec:"正式生产环境、节拍与人员配置",qty:1,unit:"线",gate:"Gate 4",load:85,status:"占用",owner:"制造部",vendor:"内部",note:"有效生产运行 ≥300 连续件"},
+  {cat:"物料/样件",name:"样件与试生产物料",spec:"原型料、试生产料、PPAP 提交样件",qty:1,unit:"批",gate:"Gate 3",load:50,status:"可用",owner:"计划/采购",vendor:"内部/供应商",note:""},
+  {cat:"外部资源",name:"关键分供方/外包过程",spec:"二级供应商、热处理/表面处理等外包",qty:1,unit:"家",gate:"Gate 0-1",load:60,status:"待落实",owner:"采购部",vendor:"外部",note:"按高风险供应商边界确认"},
+  {cat:"外部资源",name:"第三方检测/校准机构",spec:"材料试验、尺寸/性能检测、量具校准",qty:1,unit:"家",gate:"Gate 4",load:35,status:"可用",owner:"质量部",vendor:"外部",note:"需具备认可资质"},
+  {cat:"预算/场地",name:"试制与验证预算",spec:"样件、工装、试验、检测与差旅费用",qty:1,unit:"项",gate:"Gate 0-1",load:0,status:"待落实",owner:"财务/项目办",vendor:"内部",note:"按钮或成本栏可登记金额"},
+  {cat:"预算/场地",name:"评审/会议与存储场地",spec:"门径评审室、样件与记录归档空间",qty:1,unit:"处",gate:"Gate 0-1",load:30,status:"可用",owner:"项目办",vendor:"内部",note:""}
+];
+function makeResourcePool(p){
+  const tag=(p&&p.code?p.code+" ":"")+(p&&p.name?p.name:"");
+  return RES_PRESET.map((r,i)=>Object.assign({id:"RP"+uid()+"_"+i,project:p?p.id:"",projectTag:tag.trim(),window:"",cost:"",use:""},r));
+}
 function makeProject(p){
   const gates={};
   GATES.forEach(g=>{
     gates[g]={status:"未开始",confirmBy:"",confirmDate:"",confirmResult:"",confirmNote:"",artifacts:makeArtifacts(g)};
   });
-  return Object.assign({
+  const o=Object.assign({
     id:uid(), code:"", name:"", customer:"", designResp:"有设计责任", csr:"", submitLevel:"3",
     sop:"", manager:"", status:"进行中", demo:false,
     checklist:makeChecklist(), actions:[], changeLog:[], lessons:[], ppap:{result:"未提交",limitQty:"",limitDate:"",resubmit:""},
     confirmations:[], gates, created:today(),
-    timeline:[], team:[], rasic:{rows:[],matrix:{},mode:"RASIC"}, risks:[], comms:[]
+    timeline:[], team:[], rasic:{rows:[],matrix:{},mode:"RASIC"}, risks:[], comms:[], resources:[], projectLog:[]
   }, p||{});
+  if(!o.resources||!o.resources.length) o.resources=makeResourcePool(o);
+  return o;
 }
 function normalizeProject(p){
   if(!p.timeline) p.timeline=[];
@@ -528,6 +854,8 @@ function normalizeProject(p){
   if(!p.rasic.mode) p.rasic.mode="RASIC";
   if(!p.risks) p.risks=[];
   if(!p.comms) p.comms=[];
+  if(!p.resources||!p.resources.length) p.resources=makeResourcePool(p);
+  if(!p.projectLog) p.projectLog=[];
   return p;
 }
 function dayOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -681,12 +1009,39 @@ function demoCommData(p){
   ];
   p.comms=base.map((c,i)=>Object.assign({id:"C"+(i+1)+"_"+p.code},c));
 }
+function defaultToolsData(d){
+  const ps=(d&&d.projects)||[];
+  const tagOf=i=>ps[i]?((ps[i].code||"")+" "+(ps[i].name||"")).trim():"";
+  return {
+    fmea:[
+      {id:"F1",projectTag:tagOf(0),item:"制动软管接头",func:"密封制动管路",failure:"接头密封圈压装偏位",effect:"渗漏导致制动失效",s:9,o:4,d:5,action:"增加压装防错与 100% 气密检测",owner:"工艺-李工",status:"进行中"},
+      {id:"F2",projectTag:tagOf(1)||tagOf(0),item:"转向节轴承孔",func:"保证轴承压装配合",failure:"孔径超差致压装力异常",effect:"异响/早期磨损",s:7,o:3,d:4,action:"检具 MSA 复核并更新加工参数",owner:"质量-王工",status:"未闭环"},
+      {id:"F3",projectTag:tagOf(2)||tagOf(0),item:"控制器线束端子",func:"稳定信号与供电连接",failure:"端子退针",effect:"信号中断/报警",s:8,o:2,d:6,action:"增加端子保持力抽检与压接参数监控",owner:"工程-赵工",status:"已闭环"}
+    ],
+    timeline:[
+      {id:"E1",name:"顾客规范评审与 CSR 收集",start:dayOffset(-40),end:dayOffset(-25),progress:100,tags:[tagOf(0)].filter(Boolean),owner:"项目经理",note:"启动输入"},
+      {id:"E2",name:"实验室能力扩充与 CMM 采购",start:dayOffset(-20),end:dayOffset(40),progress:35,tags:[tagOf(0),tagOf(1)].filter(Boolean).concat(["共享资源"]),owner:"质量部",note:"跨项目共享资源排程"},
+      {id:"E3",name:"模具开发与试模窗口预留",start:dayOffset(-10),end:dayOffset(60),progress:20,tags:[tagOf(1)||tagOf(0)].filter(Boolean).concat(["试制"]),owner:"工装部",note:""},
+      {id:"E4",name:"年度体系审核与内审员培训",start:dayOffset(20),end:dayOffset(50),progress:0,tags:["体系","IATF 16949"],owner:"质量体系",note:"与具体产品项目无关的独立排程"}
+    ],
+    fmeaType:"PFMEA", fmeaMode:"AP", fgView:"Week"
+  };
+}
 function initDBExtras(d){
   if(!d.commTypes) d.commTypes=DEFAULT_COMM_TYPES.slice();
   if(!d.timeTags) d.timeTags=DEFAULT_TIME_TAGS.slice();
   if(!d.commTags) d.commTags=DEFAULT_COMM_TAGS.slice();
   if(!d.customTools) d.customTools=[];
+  if(!d.tplOverrides) d.tplOverrides={};
+  if(!d.toolsData) d.toolsData=defaultToolsData(d);
+  if(!d.toolsData.fmea) d.toolsData.fmea=[];
+  if(!d.toolsData.timeline) d.toolsData.timeline=[];
+  if(!d.toolsData.fmeaType) d.toolsData.fmeaType="PFMEA";
+  if(!d.toolsData.fmeaMode) d.toolsData.fmeaMode="AP";
+  if(!d.toolsData.fgView) d.toolsData.fgView="Week";
   if(d.sideCollapsed===undefined) d.sideCollapsed=false;
+  if(!d.subCollapsed) d.subCollapsed={};
+  if(!d.projectLogSchema) d.projectLogSchema=true;
 }
 function load(){
   try{ const raw=localStorage.getItem(STORE_KEY); if(raw){const d=JSON.parse(raw); if(d&&Array.isArray(d.projects)){d.projects.forEach(normalizeProject); initDBExtras(d); return d;}} }catch(e){}
@@ -695,9 +1050,86 @@ function load(){
   return d;
 }
 let DB=load();
-function save(d){ if(d!==undefined) DB=d; try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ toast("本地存储不可用，本次修改仅保留在当前页面"); } }
-let curProj=null, curGate=null, curTab="gate";
-let curCommFilter={type:"",tag:"",q:"",important:false}, curToolId=null;
+let dirtySuspend=false, dirtyState=null, pendingNav=null;
+function save(d){
+  if(d!==undefined){ DB=d; dirtyState=null; renderDirtyBanner(); }
+  else if(!dirtySuspend && !window.__APQP_AUTOSAVE_TEST__){ try{ autoMarkDirty(); }catch(e){} }
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ toast("本地存储不可用，本次修改仅保留在当前页面"); }
+}
+let curProj=null, curGate=null, curTab="gate", curView="dash";
+let curCommFilter={type:"",tag:"",q:"",important:false}, curToolId=null, curResProj=null;
+let fgInstance=null;
+
+/* ===== 项目修改跟踪与项目日志 ===== */
+function nowStamp(){ const d=new Date(); return today()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0"); }
+function curModuleLabel(){
+  const map={gate:"门径详情",overview:"总体进度预览",actions:"措施计划台账",changelog:"变更日志",lessons:"经验教训",ppap:"PPAP 状态",timeline:"时间轴/甘特",team:"团队矩阵",rasic:"RASIC 矩阵",risks:"风险登记册",pack:"门径评审包",comm:"客户沟通摘要",projectlog:"项目日志"};
+  return curView==="res"?"项目资源池":(map[curTab]||"项目内容");
+}
+function markDirty(detail,pid){
+  if(window.__APQP_AUTOSAVE_TEST__||dirtySuspend) return;
+  pid=pid||curProj; if(!pid) return;
+  const p=DB.projects.find(x=>x.id===pid); if(!p) return;
+  const label=(p.code||"未编号")+" "+(p.name||"未命名");
+  if(!dirtyState||dirtyState.pid!==pid) dirtyState={pid,title:label,snapshot:JSON.stringify(p),items:[]};
+  const item={time:nowStamp(),module:curModuleLabel(),detail:detail||"项目内容被修改",ts:Date.now()};
+  const last=dirtyState.items[dirtyState.items.length-1];
+  if(!last||last.detail!==item.detail||item.ts-last.ts>4000) dirtyState.items.push(item);
+  else last.ts=item.ts;
+  renderDirtyBanner();
+}
+function autoMarkDirty(){
+  if(curView==="proj"&&curProj) markDirty("「"+curModuleLabel()+"」内容被修改",curProj);
+  else if(curView==="res"&&curResProj) markDirty("「项目资源池」内容被修改",curResProj);
+}
+function renderDirtyBanner(){
+  const el=document.getElementById("dirtyBanner"); if(!el) return;
+  if(!dirtyState){ el.style.display="none"; el.innerHTML=""; return; }
+  el.style.display="";
+  el.innerHTML='<span class="dirty-dot"></span><b>「'+esc(dirtyState.title)+'」内容被修改，是否保存？</b>'+
+    '<span class="sub">（'+dirtyState.items.length+' 项变更，保存后写入该项目日志）</span><span class="spacer"></span>'+
+    '<button class="sm primary" onclick="commitDirty()">保存并写入项目日志</button>'+
+    '<button class="sm" onclick="discardDirty()">放弃修改</button>';
+}
+function commitDirty(){
+  if(!dirtyState) return;
+  const p=DB.projects.find(x=>x.id===dirtyState.pid);
+  if(p){ p.projectLog=p.projectLog||[]; dirtyState.items.forEach(it=>p.projectLog.push({time:it.time,module:it.module,detail:it.detail,by:"当前用户"})); }
+  dirtyState=null; renderDirtyBanner();
+  dirtySuspend=true; save(); dirtySuspend=false;
+  if(curProj) renderProj();
+  toast("修改已保存并写入项目日志");
+}
+function discardDirty(){
+  if(!dirtyState) return;
+  const snap=JSON.parse(dirtyState.snapshot), i=DB.projects.findIndex(x=>x.id===dirtyState.pid);
+  if(i>=0) DB.projects[i]=snap;
+  dirtyState=null; renderDirtyBanner();
+  dirtySuspend=true; save(); dirtySuspend=false;
+  renderDash(); if(curProj) renderProj(); renderSidebar(); renderRes();
+  toast("已放弃本次修改");
+}
+function guardNav(action){
+  if(!dirtyState){ action(); return; }
+  if(window.__APQP_AUTOSAVE_TEST__){ commitDirty(); action(); return; }
+  pendingNav=action; showDirtyModal();
+}
+function showDirtyModal(){
+  const d=dirtyState;
+  openModal("修改未保存 · 确认处理",
+    '<div class="note warn">「<b>'+esc(d.title)+'</b>」内容被修改，是否保存？</div>'+
+    '<div class="dirty-list">'+d.items.slice().reverse().map(it=>'<div><span class="sub">'+esc(it.time)+' · '+esc(it.module)+'</span> — '+esc(it.detail)+'</div>').join("")+'</div>'+
+    '<div class="row" style="margin-top:14px"><button class="primary" onclick="resolveDirty(true)">保存并写入项目日志</button>'+
+    '<button class="danger" onclick="resolveDirty(false)">放弃修改</button>'+
+    '<button onclick="cancelDirtyNav()">取消跳转</button></div>');
+}
+function resolveDirty(doSave){
+  const nav=pendingNav; pendingNav=null;
+  if(doSave) commitDirty(); else discardDirty();
+  closeModal(); if(nav) nav();
+}
+function cancelDirtyNav(){ pendingNav=null; closeModal(); }
+window.addEventListener("beforeunload",e=>{ if(dirtyState&&!window.__APQP_AUTOSAVE_TEST__){ e.preventDefault(); e.returnValue=""; } });
 
 function gateStats(p,g){
   const list=p.checklist.filter(c=>c.gate===g);
@@ -873,7 +1305,7 @@ function applySopRange(){
   if(!a||!b){ toast("请选择完整的起止月份"); renderSopTimeline(); return; }
   if(ymDiff(a,b)<0){ toast("起始月不能晚于结束月"); renderSopTimeline(); return; }
   if(ymDiff(a,b)>59){ toast("时间范围最多 60 个月，请缩小范围"); renderSopTimeline(); return; }
-  DB.sopRange={from:a,to:b}; save(); renderSopTimeline(); toast("已应用 SOP 时间范围 "+a+" 至 "+b);
+  DB.sopRange={from:a,to:b}; dirtySuspend=true; save(); dirtySuspend=false; renderSopTimeline(); toast("已应用 SOP 时间范围 "+a+" 至 "+b);
 }
 function renderAnalysis(){
   const dimSel=document.getElementById("anDim").value;
@@ -915,6 +1347,7 @@ function renderAnalysis(){
 
 function openProject(id){
   const p=DB.projects.find(x=>x.id===id); if(!p){ toast("项目不存在"); return; }
+  if(dirtyState&&dirtyState.pid!==id){ guardNav(()=>openProject(id)); return; }
   curProj=id; curGate=GATES.find(g=>p.gates[g].status!=="已放行")||GATES[0]; curTab="gate";
   switchView("proj"); renderProj(); renderSidebar();
 }
@@ -927,18 +1360,49 @@ function sideProjRoot(){
   curGate=GATES.find(g=>p.gates[g].status!=="已放行")||GATES[0];
   curTab="overview"; switchView("proj"); renderProj(); renderSidebar();
 }
+function navTo(v){
+  const act=()=>{
+    if(v==="tools") curToolId=null;
+    switchView(v);
+    if(v==="dash")renderDash();
+    if(v==="proj")renderProj();
+    if(v==="cfg")renderCfg();
+    if(v==="tools")renderTools();
+    if(v==="res")renderRes();
+    renderSidebar();
+  };
+  if(dirtyState && v!==curView) guardNav(act); else act();
+}
 function switchView(v){
+  curView=v;
   document.querySelectorAll(".view").forEach(e=>e.classList.remove("on"));
   document.getElementById("view-"+v).classList.add("on");
   document.querySelectorAll(".side-item").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
   if(v==="tools") renderTools();
+  if(v==="res") renderRes();
   if(v==="cfg") renderCfg();
 }
-function setSideCollapsed(v){
+function setSideCollapsed(v,persist){
   DB.sideCollapsed=!!v;
   document.body.classList.toggle("side-collapsed", DB.sideCollapsed);
   document.getElementById("btnSideCollapse").textContent=DB.sideCollapsed?"»":"« 收起菜单";
   document.getElementById("btnToggleSide").title=DB.sideCollapsed?"展开侧边菜单":"折叠侧边菜单";
+  if(persist!==false){ dirtySuspend=true; save(); dirtySuspend=false; }
+}
+function toggleSub(k){
+  DB.subCollapsed=DB.subCollapsed||{};
+  DB.subCollapsed[k]=!DB.subCollapsed[k];
+  dirtySuspend=true; save(); dirtySuspend=false;
+  applySubCollapse();
+}
+function applySubCollapse(){
+  DB.subCollapsed=DB.subCollapsed||{};
+  document.querySelectorAll(".side-sub").forEach(el=>{
+    const k=el.dataset.sub, hidden=!!DB.subCollapsed[k];
+    el.classList.toggle("side-sub-hidden",hidden);
+    const t=document.querySelector('.side-title[data-sub="'+k+'"]');
+    if(t){ t.classList.toggle("collapsed",hidden); t.title=hidden?"点击展开子菜单":"点击收起子菜单"; }
+  });
 }
 function renderSidebar(){
   const lampName={r:"红灯",y:"黄灯",g:"绿灯"};
@@ -947,11 +1411,22 @@ function renderSidebar(){
     return '<button class="side-proj'+(curProj===p.id?" on":"")+'" onclick="openProject(\''+p.id+'\')" title="'+esc(p.code)+' · '+esc(p.name)+' · '+lampName[l]+' · '+esc(st.current)+'">'+
       '<i class="lamp '+l+'"></i><span class="sp">'+esc(p.code||"未编号")+' '+esc(p.name||"未命名")+'</span><span class="sq">'+esc(st.current)+'</span></button>';
   }).join("")||'<div class="side-title" style="padding-left:16px">暂无项目</div>';
+  document.getElementById("sideRes").innerHTML=DB.projects.map(p=>{
+    const rs=p.resources||[], wait=rs.filter(r=>r.status==="待落实").length, tense=rs.filter(r=>r.status==="紧张").length;
+    const mark=wait+tense?'<span class="sq" style="color:#d69e2e">'+wait+"/"+tense+'</span>':'<i class="lamp g"></i>';
+    return '<button class="side-proj'+(curResProj===p.id?" on":"")+'" onclick="openResProj(\''+p.id+'\')" title="'+esc(p.code)+' · '+esc(p.name)+' · 资源 '+rs.length+' 项（待落实 '+wait+' / 紧张 '+tense+'）">'+
+      '<span class="sp">'+esc(p.code||"未编号")+' '+esc(p.name||"未命名")+'</span>'+mark+'</button>';
+  }).join("")||'<div class="side-title" style="padding-left:16px">暂无项目资源池</div>';
   const allTools=BUILTIN_TOOLS.concat(DB.customTools||[]);
   document.getElementById("sideTools").innerHTML=allTools.map(t=>
     '<button class="side-proj'+(curToolId===t.id?" on":"")+'" onclick="openTool(\''+t.id+'\')" title="'+esc(t.name)+'">'+
     '<span class="sq">'+esc(t.cat||"自定义")+'</span><span class="sp">'+esc(t.name.split("（")[0])+'</span></button>').join("");
-  setSideCollapsed(DB.sideCollapsed);
+  const cProj=document.getElementById("subCntProj"), cRes=document.getElementById("subCntRes"), cTools=document.getElementById("subCntTools");
+  if(cProj)cProj.textContent=DB.projects.length;
+  if(cRes)cRes.textContent=DB.projects.length;
+  if(cTools)cTools.textContent=allTools.length;
+  applySubCollapse();
+  setSideCollapsed(DB.sideCollapsed,false);
 }
 
 function renderProj(){
@@ -961,7 +1436,7 @@ function renderProj(){
   let h='<div class="card"><h2>'+esc(p.code)+' · '+esc(p.name)+
     (p.demo?' <span class="badge warn">示例数据</span>':"")+statusBadge(p.status)+
     '<span class="spacer"></span><button class="sm" onclick="editProject(\''+p.id+'\')">编辑档案</button>'+
-    '<button class="sm" onclick="switchView(\'dash\')">总体进度</button></h2>'+
+    '<button class="sm" onclick="navTo(\'dash\')">总体进度</button></h2>'+
     '<div class="row sub" style="gap:18px"><span>顾客：'+esc(p.customer)+'</span><span>设计责任：'+esc(p.designResp)+'</span>'+
     '<span>提交等级：Level '+esc(p.submitLevel)+'</span><span>计划SOP：'+esc(p.sop)+'</span><span>PM：'+esc(p.manager)+'</span>'+
     '<span>CSR：'+esc(p.csr||"无")+'</span></div>'+
@@ -977,7 +1452,7 @@ function renderProj(){
   const actCount=p.checklist.filter(c=>c.action).length+p.risks.filter(r=>r.action&&r.status!=="已关闭").length;
   h+='<div class="card">'+
     '<div class="tabgroup"><span class="tlabel">项目预览</span><div class="tabs">'+
-    tab("overview","总体进度预览",curTab)+
+    tab("overview","总体进度预览",curTab)+tab("projectlog","项目日志 ("+(p.projectLog||[]).length+")",curTab)+
     '</div></div>'+
     '<div class="tabgroup"><span class="tlabel">质量门作业</span><div class="tabs">'+
     tab("gate","门径详情",curTab)+tab("actions","措施计划台账 ("+actCount+")",curTab)+
@@ -1002,6 +1477,7 @@ function pickTab(t){ curTab=t; renderProj(); }
 function renderTab(p){
   const el=document.getElementById("tabContent");
   if(curTab==="overview") el.innerHTML=renderProjOverview(p);
+  else if(curTab==="projectlog") el.innerHTML=renderProjectLog(p);
   else if(curTab==="gate") el.innerHTML=renderGate(p);
   else if(curTab==="comm") el.innerHTML=renderComm(p);
   else if(curTab==="actions") el.innerHTML=renderActions(p);
@@ -1013,6 +1489,25 @@ function renderTab(p){
   else if(curTab==="rasic") el.innerHTML=renderRasic(p);
   else if(curTab==="risks") el.innerHTML=renderRisks(p);
   else if(curTab==="pack") el.innerHTML=renderGatePack(p);
+}
+
+function renderProjectLog(p){
+  const logs=(p.projectLog||[]).slice().reverse();
+  return '<div class="row" style="margin-bottom:10px"><span class="sub">本项目独立的修改记录；内容变更在跳转确认保存后归档，不影响其他项目。</span><span class="spacer"></span>'+
+    '<button class="sm" onclick="exportProjectLog()">导出项目日志 CSV</button>'+
+    '<button class="sm danger" onclick="clearProjectLog()">清空日志</button></div>'+
+    (logs.length?'<div class="tw"><table><thead><tr><th style="width:155px">时间</th><th style="width:130px">模块</th><th>变更内容</th><th style="width:90px">操作人</th></tr></thead><tbody>'+
+      logs.map(x=>'<tr><td>'+esc(x.time)+'</td><td><span class="badge info">'+esc(x.module)+'</span></td><td>'+esc(x.detail)+'</td><td>'+esc(x.by||"当前用户")+'</td></tr>').join("")+
+      '</tbody></table></div>':'<div class="empty">暂无修改记录。修改项目内容后，在跳转提示中选择「保存并写入项目日志」即可归档。</div>');
+}
+function exportProjectLog(){
+  const p=DB.projects.find(x=>x.id===curProj); if(!p)return;
+  exportTableCSV("rows",["时间","模块","变更内容","操作人"],(p.projectLog||[]).map(x=>[x.time,x.module,x.detail,x.by||"当前用户"]),"项目日志_"+(p.code||"项目")+"_"+today()+".csv");
+}
+function clearProjectLog(){
+  const p=DB.projects.find(x=>x.id===curProj); if(!p)return;
+  if(!confirm("确认清空本项目的修改日志？"))return;
+  p.projectLog=[]; dirtySuspend=true; save(); dirtySuspend=false; renderProj(); toast("项目日志已清空");
 }
 
 function renderProjOverview(p){
@@ -1247,16 +1742,57 @@ function addArt(g,type){
   save(); renderProj(); toast("已添加产物：" + n);
 }
 function saveConfirm(){
-  const p=DB.projects.find(x=>x.id===curProj), g=curGate, st=p.gates[g];
   const result=document.getElementById("cfResult").value, by=document.getElementById("cfBy").value.trim(),
         date=document.getElementById("cfDate").value, note=document.getElementById("cfNote").value.trim();
   if(result==="未确认"){ toast("请选择确认结论"); return; }
   if(!by){ toast("请填写确认人"); return; }
   if((result==="有条件放行"||result==="退回")&&!note){ toast("有条件放行或退回必须填写理由"); return; }
-  st.status = result==="退回" ? "退回" : (result==="有条件放行" ? "有条件放行" : "已放行");
-  st.confirmResult=result; st.confirmBy=by; st.confirmDate=date; st.confirmNote=note;
-  p.confirmations.push({gate:g,result,by,date,note});
-  save(); toast("已保存人工确认记录：" + result); renderProj();
+  openGateChecklist(result,by,date,note);
+}
+function openGateChecklist(result,by,date,note){
+  const p=DB.projects.find(x=>x.id===curProj), g=curGate, gs=gateStats(p,g), st=p.gates[g];
+  const extra=result==="有条件放行"?GATE_STD_CHECKS.cond:result==="退回"?GATE_STD_CHECKS.reject:[];
+  const items=GATE_STD_CHECKS.common.concat(GATE_STD_CHECKS[g]||[],extra);
+  const blockers=[];
+  if(gs.unclosed>0) blockers.push(gs.unclosed+" 项检查表开口措施未关闭");
+  const mi=st.artifacts.inputs.filter(a=>!a.path.trim()).length, mo=st.artifacts.outputs.filter(a=>!a.path.trim()).length;
+  if(mi) blockers.push(mi+" 项输入产物未登记路径");
+  if(mo) blockers.push(mo+" 项输出产物未登记路径");
+  let h='<div class="note '+(blockers.length?"warn":"")+'"><b>'+esc(g)+' · '+esc(GATE_META[g].name)+'</b> · 结论：<b>'+esc(result)+'</b> · 确认人：'+esc(by)+
+    (blockers.length?'<br>阻塞项提示：'+esc(blockers.join("；"))+'。请逐项核对后确认。':'<br>当前无系统识别的阻塞项，仍须按流程标准逐项勾选确认。')+'</div>'+
+    '<div style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:6px 12px;margin-top:8px">';
+  items.forEach((t,i)=>{
+    h+='<label class="gate-chk-item"><input type="checkbox" class="gate-chk" onchange="updateGateCheck()"> <span>'+(i+1)+'. '+esc(t)+'</span></label>';
+  });
+  h+='</div><div class="row" style="margin-top:10px"><span class="sub" id="gateChkStat">已勾选 0 / '+items.length+'</span><span class="spacer"></span>'+
+     '<button class="primary" id="btnGateConfirmGo" disabled onclick="finalizeConfirm()">'+(result==="退回"?"确认退回":"确认过门")+'（0/'+items.length+'）</button>'+
+     '<button onclick="closeModal()">取消</button></div>';
+  window.__gateConfirmDraft={result,by,date,note,total:items.length};
+  openModal("门径确认核对清单（按流程标准）",h);
+}
+function updateGateCheck(){
+  const boxes=[...document.querySelectorAll(".gate-chk")], n=boxes.filter(b=>b.checked).length;
+  const d=window.__gateConfirmDraft, btn=document.getElementById("btnGateConfirmGo");
+  if(btn){ btn.disabled=n!==boxes.length; btn.textContent=(d&&d.result==="退回"?"确认退回":"确认过门")+"（"+n+"/"+boxes.length+"）"; }
+  const s=document.getElementById("gateChkStat"); if(s)s.textContent="已勾选 "+n+" / "+boxes.length;
+}
+function finalizeConfirm(){
+  const d=window.__gateConfirmDraft; if(!d)return;
+  const boxes=[...document.querySelectorAll(".gate-chk")];
+  if(boxes.some(b=>!b.checked)){ toast("请勾选全部核对项后再确认"); return; }
+  const p=DB.projects.find(x=>x.id===curProj), g=curGate, st=p.gates[g];
+  st.status = d.result==="退回" ? "退回" : (d.result==="有条件放行" ? "有条件放行" : "已放行");
+  st.confirmResult=d.result; st.confirmBy=d.by; st.confirmDate=d.date; st.confirmNote=d.note;
+  p.confirmations.push({gate:g,result:d.result,by:d.by,date:d.date,note:d.note,checked:boxes.length});
+  p.projectLog=p.projectLog||[];
+  if(dirtyState&&dirtyState.pid===p.id){
+    dirtyState.items.forEach(it=>p.projectLog.push({time:it.time,module:it.module,detail:it.detail,by:"当前用户"}));
+    dirtyState=null; renderDirtyBanner();
+  }
+  p.projectLog.push({time:nowStamp(),module:"门径确认",detail:g+" 人工确认结论："+d.result+(d.note?"（"+d.note+"）":""),by:d.by});
+  dirtySuspend=true; save(); dirtySuspend=false;
+  window.__gateConfirmDraft=null; closeModal();
+  toast("已保存人工确认记录：" + d.result); renderProj();
 }
 
 function exportTableCSV(kind,headers,rows,name){
@@ -1562,60 +2098,60 @@ function renderPPAP(p){
 }
 function setPPAP(k,v){ const p=DB.projects.find(x=>x.id===curProj); p.ppap[k]=v; save(); renderProj(); }
 
+/* ===== 常用工具：开源代码直接内嵌，离线可用 ===== */
 function allTools(){ return BUILTIN_TOOLS.concat(DB.customTools||[]); }
-function openToolExternal(url){ window.open(url,"_blank"); }
+function hideAllToolCards(){
+  ["fmeaCard","tlToolCard","d8Card","customToolCard"].forEach(id=>document.getElementById(id).style.display="none");
+  document.getElementById("customToolFrame").src="about:blank";
+}
 function renderTools(){
   const tools=allTools();
+  document.getElementById("toolHubCard").style.display=curToolId?"none":"";
   document.getElementById("toolGrid").innerHTML=tools.map(t=>{
     const isCustom=!BUILTIN_TOOLS.some(b=>b.id===t.id);
     return '<div class="tool-card">'+
       '<div class="row"><span class="badge info">'+esc(t.cat||"自定义")+'</span>'+
-      (isCustom?'<span class="badge warn">自定义</span>':'')+'<span class="spacer"></span>'+
+      (isCustom?'<span class="badge warn">自定义</span>':'<span class="badge">已内嵌源码</span>')+'<span class="spacer"></span>'+
       (isCustom?'<button class="danger sm" onclick="delTool(\''+t.id+'\')">删除</button>':'')+'</div>'+
       '<h3>'+esc(t.name)+'</h3>'+
       '<div class="sub">'+esc(t.desc||"")+'</div>'+
-      '<div class="sub">来源：'+esc(t.src||"用户添加")+'</div>'+
+      '<div class="sub">源码：'+esc(t.src||"用户添加")+'</div>'+
       '<div class="row" style="margin-top:6px">'+
-      (t.embed?'<button class="primary sm" onclick="openTool(\''+t.id+'\')">嵌入使用</button>':'<button class="sm" onclick="openTool(\''+t.id+'\')">打开工具</button>')+
-      '<button class="sm" onclick="openToolExternal(\''+esc(t.url)+'\')">新窗口打开</button>'+
-      (t.id==="8d"?'<button class="sm" onclick="download8DTpl()">下载 8D 模板</button>':'')+
+      '<button class="primary sm" onclick="openTool(\''+t.id+'\')">打开工具</button>'+
+      (isCustom?'<button class="sm" onclick="openToolExternal(\''+esc(t.url)+'\')">新窗口打开</button>':'')+
+      (t.id==="8d"?'<button class="sm" onclick="download8DTpl()">下载 8D CSV 模板</button>':'')+
       '</div></div>';
   }).join("");
+  hideAllToolCards();
   const cur=tools.find(t=>t.id===curToolId);
-  const card=document.getElementById("toolStageCard"), frame=document.getElementById("toolFrame");
-  if(!cur){ card.style.display="none"; frame.src="about:blank"; return; }
-  card.style.display="";
-  document.getElementById("toolStageTitle").textContent=cur.name;
-  document.getElementById("toolStageNote").innerHTML='来源：'+esc(cur.src||"用户添加")+' · '+esc(cur.desc||"");
-  document.getElementById("btnToolExternal").onclick=()=>openToolExternal(cur.url);
-  if(cur.embed&&/^https?:\/\//.test(cur.url)){
-    frame.style.display=""; frame.src=cur.url;
-  } else {
-    frame.style.display="none"; frame.src="about:blank";
-    if(cur.url==="#builtin-timeline") document.getElementById("toolStageNote").innerHTML+=' · <button class="sm" onclick="openBuiltinTimeline()">跳转到当前项目时间轴/甘特</button>';
+  if(!cur) return;
+  if(cur.id==="fmea"){ document.getElementById("fmeaCard").style.display=""; renderFmea(); }
+  else if(cur.id==="timeline"){ document.getElementById("tlToolCard").style.display=""; renderTlTool(); }
+  else if(cur.id==="8d"){ document.getElementById("d8Card").style.display=""; render8D(); }
+  else {
+    document.getElementById("customToolCard").style.display="";
+    document.getElementById("customToolTitle").textContent=cur.name;
+    document.getElementById("customToolNote").textContent="来源："+(cur.src||"用户添加")+(cur.desc?" · "+cur.desc:"");
+    if(/^https?:\/\//.test(cur.url)) document.getElementById("customToolFrame").src=cur.url;
+    else document.getElementById("customToolFrame").src="about:blank";
   }
 }
 function openTool(id){
   const t=allTools().find(x=>x.id===id); if(!t){ toast("工具不存在"); return; }
-  curToolId=id; switchView("tools"); renderTools(); renderSidebar();
-  if(t.url==="#builtin-timeline") openBuiltinTimeline();
+  guardNav(()=>{ curToolId=id; switchView("tools"); renderTools(); renderSidebar(); });
 }
-function openBuiltinTimeline(){
-  if(!curProj||!DB.projects.some(p=>p.id===curProj)){
-    if(!DB.projects.length){ toast("请先在左侧新建项目"); return; }
-    curProj=DB.projects[0].id;
-  }
-  curTab="timeline"; switchView("proj"); renderProj(); renderSidebar();
-}
+function openToolExternal(url){ window.open(url,"_blank"); }
 function closeToolStage(){ curToolId=null; renderTools(); renderSidebar(); }
+function projectTagOptions(){
+  return DB.projects.map(p=>((p.code||"")+" "+(p.name||"")).trim()).filter(Boolean);
+}
 function addTool(){
   openModal("添加自定义工具",
     '<div class="formgrid">'+
-    fld("工具名称","<input id='tlName' placeholder='如：8D 在线报告'>")+
+    fld("工具名称","<input id='tlName' placeholder='如：SPC 计算表'>")+
     fld("分类","<select id='tlCat'><option>FMEA</option><option>时间轴</option><option>8D</option><option>其他</option></select>")+
     '</div><div style="margin-top:10px">'+fld("工具地址（http/https）","<input id='tlUrl' placeholder='https://...'>")+'</div>'+
     '<div style="margin-top:10px">'+fld("说明","<textarea id='tlDesc'></textarea>")+'</div>'+
-    '<div class="row" style="margin-top:10px"><label class="sub" style="white-space:nowrap"><input type="checkbox" id=\'tlEmbed\' style="width:auto"> 允许在本页嵌入（iframe）</label></div>'+
     '<div class="row" style="margin-top:14px"><button class="primary" onclick="saveTool()">保存</button><button onclick="closeModal()">取消</button></div>');
 }
 function saveTool(){
@@ -1623,44 +2159,575 @@ function saveTool(){
   const name=get("tlName"), url=get("tlUrl");
   if(!name||!/^https?:\/\//.test(url)){ toast("请填写工具名称与 http/https 地址"); return; }
   DB.customTools=DB.customTools||[];
-  DB.customTools.push({id:"CT"+uid(),name,cat:get("tlCat"),url,desc:get("tlDesc"),embed:document.getElementById("tlEmbed").checked,src:"用户添加"});
-  save(); closeModal(); renderTools(); renderSidebar(); toast("工具已添加");
+  DB.customTools.push({id:"CT"+uid(),name,cat:get("tlCat"),url,desc:get("tlDesc"),embed:true,src:"用户添加（外部链接）"});
+  dirtySuspend=true; save(); dirtySuspend=false; closeModal(); renderTools(); renderSidebar(); toast("工具已添加");
 }
 function delTool(id){
   if(!confirm("确认删除该自定义工具？"))return;
   DB.customTools=(DB.customTools||[]).filter(t=>t.id!==id);
   if(curToolId===id)curToolId=null;
-  save(); renderTools(); renderSidebar(); toast("已删除");
+  dirtySuspend=true; save(); dirtySuspend=false; renderTools(); renderSidebar(); toast("已删除");
+}
+
+/* ----- FMEA 工具（内嵌 mamba-fmea MIT AP/RPN 判定核心） ----- */
+function fmeaEval(r){
+  const d=DB.toolsData, type=d.fmeaType, mode=d.fmeaMode;
+  try{
+    return OSS_FMEA.evaluate({type:mode==="AP"&&type==="FMEA-MSR"?"MSR":type, mode,
+      S:Number(r.s),O:Number(r.o),D:Number(r.d),F:Number(r.o),M:Number(r.d)});
+  }catch(e){ return {ap:"",rpn:0,level:""}; }
+}
+function renderFmea(){
+  const d=DB.toolsData, rows=d.fmea;
+  document.getElementById("fmeaType").value=d.fmeaType;
+  document.getElementById("fmeaMode").value=d.fmeaMode;
+  const selProj=document.getElementById("fmeaProj");
+  const tags=projectTagOptions().concat(rows.map(r=>r.projectTag).filter(Boolean));
+  const uniq=[...new Set(tags)];
+  selProj.innerHTML='<option value="">全部项目</option>'+uniq.map(t=>'<option'+(curFmeaProj===t?" selected":"")+'>'+esc(t)+'</option>').join("");
+  const q=(document.getElementById("fmeaQ").value||"").trim().toLowerCase(), apF=document.getElementById("fmeaAp").value;
+  const vis=rows.filter(r=>{
+    if(curFmeaProj&&r.projectTag!==curFmeaProj)return false;
+    if(apF&&r.level!==apF)return false;
+    if(q&&![r.item,r.func,r.failure,r.effect,r.action,r.owner,r.projectTag].join(" ").toLowerCase().includes(q))return false;
+    return true;
+  }).map(r=>Object.assign({},r,fmeaEval(r)));
+  const lvName={H:"高",M:"中",L:"低"};
+  const cnt={H:0,M:0,L:0}; vis.forEach(r=>{ if(cnt[r.level]!==undefined)cnt[r.level]++; });
+  document.getElementById("fmeaStat").innerHTML='显示 '+vis.length+' / '+rows.length+' 行 · <span class="ap-badge H">H '+cnt.H+'</span> <span class="ap-badge M">M '+cnt.M+'</span> <span class="ap-badge L">L '+cnt.L+'</span>';
+  const isMsr=d.fmeaType==="FMEA-MSR", mode=d.fmeaMode;
+  let h='<table class="fmea-tbl"><thead><tr>'+
+    '<th style="min-width:115px">项目标签</th><th style="min-width:110px">结构/工序</th><th style="min-width:130px">功能/要求</th>'+
+    '<th style="min-width:130px">失效模式</th><th style="min-width:130px">失效后果</th>'+
+    '<th style="width:46px">S</th><th style="width:46px">'+(isMsr?"F":"O")+'</th><th style="width:46px">'+(isMsr?"M":"D")+'</th>'+
+    '<th style="width:62px">AP</th><th style="width:56px">RPN</th>'+
+    '<th style="min-width:150px">优化措施</th><th style="min-width:90px">责任人</th><th style="width:90px">状态</th><th style="width:46px">操作</th>'+
+    '</tr></thead><tbody>';
+  if(!vis.length) h+='<tr><td colspan="14" class="empty">当前筛选无记录，可点击「+ 新增失效行」</td></tr>';
+  vis.forEach(r=>{
+    const level=r.level||"";
+    const inp=(k,v,num)=>'<input type="'+(num?"number":"text")+'"'+(num?' min="1" max="10"':'')+' value="'+esc(v==null?"":v)+'" onchange="setFmea(\''+r.id+'\',\''+k+'\',this.value)">';
+    h+='<tr>'+
+      '<td><select onchange="setFmea(\''+r.id+'\',\'projectTag\',this.value)"><option value="">未关联</option>'+uniq.map(t=>'<option'+(r.projectTag===t?" selected":"")+'>'+esc(t)+'</option>').join("")+'</select></td>'+
+      '<td>'+inp("item",r.item)+'</td><td>'+inp("func",r.func)+'</td><td>'+inp("failure",r.failure)+'</td><td>'+inp("effect",r.effect)+'</td>'+
+      '<td>'+inp("s",r.s,1)+'</td><td>'+inp("o",r.o,1)+'</td><td>'+inp("d",r.d,1)+'</td>'+
+      '<td class="c"><span class="ap-badge '+(level||"L")+'">'+(mode==="AP"?(level||"—"):(r.ap||"—"))+'</span></td>'+
+      '<td class="c"><b>'+(r.rpn||"—")+'</b></td>'+
+      '<td>'+inp("action",r.action)+'</td><td>'+inp("owner",r.owner)+'</td>'+
+      '<td><select onchange="setFmea(\''+r.id+'\',\'status\',this.value)">'+["未闭环","进行中","已闭环"].map(v=>'<option'+(r.status===v?" selected":"")+'>'+v+'</option>').join("")+'</select></td>'+
+      '<td class="c"><button class="danger sm" onclick="delFmeaRow(\''+r.id+'\')">删</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  document.getElementById("fmeaTable").innerHTML=h;
+}
+function setFmea(id,k,v){
+  const r=DB.toolsData.fmea.find(x=>x.id===id); if(!r)return;
+  r[k]=["s","o","d"].includes(k)?Number(v)||"":v;
+  save(); setTimeout(renderFmea,0);
+}
+function addFmeaRow(){
+  DB.toolsData.fmea.unshift({id:"F"+uid(),projectTag:curFmeaProj||"",item:"",func:"",failure:"",effect:"",s:"",o:"",d:"",action:"",owner:"",status:"未闭环"});
+  save(); renderFmea(); toast("已新增 FMEA 失效行");
+}
+function delFmeaRow(id){
+  if(!confirm("确认删除该 FMEA 行？"))return;
+  DB.toolsData.fmea=DB.toolsData.fmea.filter(x=>x.id!==id); save(); renderFmea();
+}
+function exportFmeaCsv(){
+  const cols=["项目标签","类型","结构/工序","功能/要求","失效模式","失效后果","S","O/F","D/M","AP","RPN","优化措施","责任人","状态"];
+  const rows=DB.toolsData.fmea.map(r=>{const e=fmeaEval(r);return [r.projectTag,DB.toolsData.fmeaType,r.item,r.func,r.failure,r.effect,r.s,r.o,r.d,e.ap,e.rpn,r.action,r.owner,r.status];});
+  downloadCSV("FMEA工作表_"+today()+".csv",cols,rows);
+}
+
+/* ----- 独立时间轴工具（内嵌 frappe/gantt MIT 完整源码 + 项目标签） ----- */
+let curFgTags=[], curFmeaProj="";
+function tagAttr(s){ return esc(s).replace(/'/g,""); }
+function fgTagList(t){ return Array.isArray(t.tags)?t.tags:(t.tags?String(t.tags).split(/[,，]/).map(x=>x.trim()).filter(Boolean):[]); }
+function fgFilterRows(){
+  const q=(document.getElementById("fgQ").value||"").trim().toLowerCase(), proj=document.getElementById("fgProj").value;
+  return DB.toolsData.timeline.filter(t=>{
+    const tags=fgTagList(t);
+    if(proj&&!tags.includes(proj))return false;
+    if(curFgTags.length&&!curFgTags.every(x=>tags.includes(x)))return false;
+    if(q&&![t.name,t.owner,t.note,tags.join(" ")].join(" ").toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+function renderTlTool(){
+  const d=DB.toolsData;
+  document.getElementById("fgView").value=d.fgView;
+  const allTags=[...new Set(projectTagOptions().concat(d.timeline.flatMap(fgTagList)))];
+  const sel=document.getElementById("fgProj");
+  sel.innerHTML='<option value="">全部标签</option>'+allTags.map(t=>'<option'+(sel.value===t?" selected":"")+'>'+esc(t)+'</option>').join("");
+  document.getElementById("fgTags").innerHTML=allTags.map(t=>{
+    const c=d.timeline.filter(x=>fgTagList(x).includes(t)).length;
+    return '<button class="tag-chip'+(curFgTags.includes(t)?" on":"")+'" onclick="toggleFgTag(\''+tagAttr(t)+'\')">'+esc(t)+'<span class="cnt">'+c+'</span></button>';
+  }).join("");
+  const rows=fgFilterRows();
+  document.getElementById("fgStat").textContent='显示 '+rows.length+' / '+d.timeline.length+' 条排程';
+  const chart=document.getElementById("fgChart"); chart.innerHTML="";
+  if(typeof Gantt==="function"&&rows.length){
+    try{
+      fgInstance=new Gantt("#fgChart",rows.map(t=>{
+        const tags=fgTagList(t);
+        return {id:t.id,name:t.name+(tags.length?" ["+tags.join("/")+"]":""),start:t.start,end:t.end,
+          progress:Number(t.progress)||0,custom_class:"",dependencies:""};
+      }),{view_mode:d.fgView,bar_height:30,bar_corner_radius:4,arrow_curve:5,padding:18,
+        view_modes:["Day","Week","Month","Year"],date_format:"YYYY-MM-DD",
+        popup:({target})=>{
+          const t=rows.find(x=>x.id===target.dataset?.id);
+          return t?'<div class="details">'+esc(t.owner||"")+' · '+esc(fgTagList(t).join(" / "))+'<br>'+esc(t.note||"")+'</div>':"";
+        }});
+    }catch(e){ chart.innerHTML='<div class="empty">甘特渲染失败：'+esc(e.message)+'</div>'; }
+  } else chart.innerHTML='<div class="empty">当前筛选无排程条目，可点击「+ 新增条目」</div>';
+  let h='<table class="tl-edit-tbl"><thead><tr><th style="min-width:170px">任务名称</th><th style="width:130px">开始</th><th style="width:130px">结束</th>'+
+    '<th style="width:70px">进度%</th><th style="min-width:190px">项目标签（逗号分隔）</th><th style="min-width:110px">其他标签</th>'+
+    '<th style="min-width:90px">责任人</th><th style="min-width:120px">备注</th><th style="width:46px">操作</th></tr></thead><tbody>';
+  if(!rows.length) h+='<tr><td colspan="9" class="empty">无数据</td></tr>';
+  rows.forEach(t=>{
+    const tags=fgTagList(t);
+    const other=tags.filter(x=>!projectTagOptions().includes(x));
+    const projTags=tags.filter(x=>projectTagOptions().includes(x));
+    const inp=(k,v)=>'<input value="'+esc(v==null?"":v)+'" onchange="setFg(\''+t.id+'\',\''+k+'\',this.value)">';
+    h+='<tr><td>'+inp("name",t.name)+'</td><td><input type="date" value="'+esc(t.start)+'" onchange="setFg(\''+t.id+'\',\'start\',this.value)"></td>'+
+      '<td><input type="date" value="'+esc(t.end)+'" onchange="setFg(\''+t.id+'\',\'end\',this.value)"></td>'+
+      '<td><input type="number" min="0" max="100" value="'+esc(t.progress)+'" onchange="setFg(\''+t.id+'\',\'progress\',this.value)"></td>'+
+      '<td>'+inp("tags",projTags.join(", "))+'</td><td>'+inp("otherTags",other.join(", "))+'</td>'+
+      '<td>'+inp("owner",t.owner)+'</td><td>'+inp("note",t.note)+'</td>'+
+      '<td class="c"><button class="danger sm" onclick="delFgRow(\''+t.id+'\')">删</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  document.getElementById("fgTable").innerHTML=h;
+}
+function toggleFgTag(t){ curFgTags=curFgTags.includes(t)?curFgTags.filter(x=>x!==t):curFgTags.concat(t); renderTlTool(); }
+function setFg(id,k,v){
+  const t=DB.toolsData.timeline.find(x=>x.id===id); if(!t)return;
+  if(k==="tags"||k==="otherTags"){
+    const old=fgTagList(t).filter(x=>k==="tags"?projectTagOptions().includes(x):!projectTagOptions().includes(x));
+    const add=String(v).split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+    t.tags=k==="tags"?add.concat(old):old.concat(add);
+  } else if(k==="progress") t.progress=Math.max(0,Math.min(100,Number(v)||0));
+  else t[k]=v;
+  save(); setTimeout(renderTlTool,0);
+}
+function addFgRow(){
+  const d=new Date(), end=new Date(d.getTime()+14*864e5);
+  const fmt=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+  DB.toolsData.timeline.unshift({id:"E"+uid(),name:"新排程条目",start:fmt(d),end:fmt(end),progress:0,
+    tags:(curFgTags.length?curFgTags.slice():(document.getElementById("fgProj").value?[document.getElementById("fgProj").value]:[])),owner:"",note:""});
+  save(); renderTlTool(); toast("已新增时间轴条目");
+}
+function delFgRow(id){
+  if(!confirm("确认删除该排程条目？"))return;
+  DB.toolsData.timeline=DB.toolsData.timeline.filter(x=>x.id!==id); save(); renderTlTool();
+}
+function exportFgCsv(){
+  const cols=["任务名称","开始","结束","进度%","项目标签","责任人","备注"];
+  const rows=fgFilterRows().map(t=>[t.name,t.start,t.end,t.progress,fgTagList(t).join(" / "),t.owner,t.note]);
+  downloadCSV("独立时间轴_"+today()+".csv",cols,rows);
+}
+
+/* ----- 8D 报告工具（项目管理版 · D0–D8，全本地离线内嵌） ----- */
+let cached8DSrc=null;
+function pm8DDoc(projectsJson){
+  return [
+'<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+'<title>8D 报告（项目管理版）</title>',
+'<style>',
+'*{box-sizing:border-box}body{margin:0;padding:14px 18px;font-family:"Microsoft YaHei",sans-serif;color:#22303f;background:#fff;font-size:13px}',
+'h1{font-size:17px;color:#1a365d;margin:0 0 8px}h2{font-size:14px;color:#2c5282;border-bottom:2px solid #d9e2ec;padding-bottom:5px;margin:18px 0 10px}',
+'.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f4f7fb;border:1px solid #d9e2ec;border-radius:8px;padding:9px 12px;margin-bottom:12px}',
+'.bar button{border:1px solid #b9c8db;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px;color:#22303f}',
+'.bar button.p{background:#2c5282;border-color:#2c5282;color:#fff}.bar button.d{color:#c53030}',
+'.bar select,.bar input{border:1px solid #cbd5e1;border-radius:6px;padding:5px 8px;font-size:12px}',
+'.fr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}',
+'.f{display:flex;flex-direction:column;gap:3px}.f.s2{grid-column:span 2}',
+'.f label{font-size:11.5px;color:#4a5568;font-weight:600}',
+'.f input,.f select,.f textarea{border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:12.5px;font-family:inherit;width:100%}',
+'.f textarea{min-height:54px;resize:vertical}',
+'.tw{overflow:auto;margin:6px 0 8px}table{border-collapse:collapse;width:100%;font-size:12px}',
+'th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:left;vertical-align:top}th{background:#edf2f8;color:#2c5282;font-weight:600}',
+'td.c{text-align:center;width:36px}td input{border:1px solid transparent;width:100%;padding:3px;font-size:12px;font-family:inherit;background:transparent}',
+'td input:focus{border-color:#2c5282;background:#fff}.addbtn{border:1px dashed #90a4bd;background:#f8fafc;color:#2c5282;border-radius:5px;padding:4px 10px;cursor:pointer;font-size:12px}',
+'.mini{border:1px solid #cbd5e1;background:#fff;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:11px;color:#c53030}',
+'.hint{font-size:11.5px;color:#718096;margin:4px 0}',
+'@media print{.bar,.addbtn,.mini{display:none}body{padding:0}h2{page-break-after:avoid}}',
+'</style></head><body>',
+'<h1>8D 问题解决报告（项目管理版 · D0–D8）</h1>',
+'<div class="bar">',
+'<button class="p" data-act="save">保存当前报告</button>',
+'<button data-act="new">+ 新建报告</button>',
+'<label>已存报告：<select id="recSel"></select></label>',
+'<button class="d" data-act="del">删除</button>',
+'<span style="flex:1"></span><span class="hint" id="saveTip">本地离线保存 · 适用于 APQP/PPAP 项目问题闭环</span>',
+'</div>',
+'<div id="form"></div>',
+'<script>',
+'var PROJECTS='+projectsJson+';',
+'var KEY="apqp_8d_pm_records";',
+'var SECTIONS=[',
+'{t:"D0 准备与立项",rows:[',
+'["rid","8D 编号","text",1],["proj","关联项目","select",1],',
+'["title","问题标题","text",2],',
+'["customer","顾客","text",1],["part","顾客零件号 / 零件名称","text",1],',
+'["gate","适用门径 / 阶段","select",1,["Gate 0-1","Gate 2","Gate 3","Gate 4","Gate 5","PPAP","量产 / 售后"]],',
+'["source","问题来源","select",1,["顾客投诉","顾客退货 / 保修索赔","试生产异常","过程审核 / 分层审核","门径评审","供应商问题","体系审核","其他"]],',
+'["severity","严重度 / 优先级","select",1,["S10 重大安全/法规","S9 安全/法规","S8 严重功能失效","S5-7 一般功能/外观","S1-4 轻微偏差"]],',
+'["open_date","立项日期","date",1],["due_date","目标关闭日期","date",1],',
+'["trigger","触发情形与立项理由","textarea",2],',
+'["scope","影响范围与边界（车型/批次/产线/顾客）","textarea",2]',
+']},',
+'{t:"D1 组建跨职能团队",rows:[',
+'["leader","组长（项目经理）","text",1],["leader_dept","组长部门 / 职能","text",1],',
+'["members","跨职能成员与职责（RASIC：质量/工程/制造/采购/物流/供应商/顾客代表）","textarea",2],',
+'["customer_notice","顾客通知状态","select",1,["未要求","已通知","待顾客书面处置","顾客已批准临时措施"]],',
+'["customer_notice_note","通知编号 / 日期与顾客要求","text",1]',
+']},',
+'{t:"D2 问题描述（5W2H 与量化）",rows:[',
+'["what","What：什么失效 / 偏差","textarea",2],',
+'["where","Where：发生地点 / 工序 / 工位","text",1],["when","When：发生日期 / 班次 / 批次","text",1],',
+'["who","Who：发现人 / 责任团队","text",1],["how","How：如何发现 / 检测方法","text",1],',
+'["why","Why：为何构成问题（顾客/法规/过程影响）","textarea",2],',
+'["how_many","How many：数量 / 不良率 / 频次","text",1],["impact","对顾客 / 交付 / SOP / 成本的影响","text",1],',
+'["evidence","证据（照片 / 检测报告 / 追溯编号 / 留样编号）","textarea",2]',
+']},',
+'{t:"D3 临时遏制措施（ICA）",rows:[',
+'["ica_scope","围堵覆盖（库存 / 在制 / 在途 / 顾客处 / 分供方）","textarea",2],',
+'["__tbl","ica"],',
+'["ica_effect","遏制有效性验证（100% 全检 / 加严控制 / 记录编号）","textarea",2],',
+'["ica_cust","顾客临时批准 / 特殊标识与包装要求","text",2]',
+']},',
+'{t:"D4 根本原因与逸出点分析",rows:[',
+'["rc_type","根因类型","select",1,["设计","过程 / 工艺","材料 / 供应商","设备 / 工装","量具 / MSA","人员 / 培训","物流 / 包装","体系 / 流程"]],',
+'["verify_data","验证数据 / 试验与追溯结论","text",1],',
+'["five_whys","5-Why 分析（发生原因）","textarea",2],',
+'["fishbone","鱼骨图 / 变更（4M/5M）追溯要点","textarea",2],',
+'["escape","逸出原因（为何未被检出 / 控制失效点）","textarea",2],',
+'["root_cause","经数据验证的根本原因","textarea",2]',
+']},',
+'{t:"D5 永久纠正措施（PCA）",rows:[',
+'["__tbl","pca"],',
+'["pca_eval","措施选型与成本 / 进度影响评估","textarea",2],',
+'["pca_fmea","DFMEA / PFMEA / 控制计划 / 作业指导书更新需求","textarea",2],',
+'["pca_ppap","顾客批准与 PPAP / PPCN 要求","select",1,["不需要","需内部评审","需通知顾客（PPCN）","需重新提交 PPAP","需顾客工程批准"]],',
+'["pca_ppap_note","提交等级 / 顾客书面处置编号","text",1]',
+']},',
+'{t:"D6 实施与效果验证",rows:[',
+'["impl_record","实施记录与验证批次范围","textarea",2],',
+'["kpi","验证指标（不良率 / 尺寸 / Ppk·Cpk）","text",1],["before_val","改善前数值","text",1],',
+'["after_val","改善后数值","text",1],["lift_ica","是否解除遏制","select",1,["未解除","部分解除","已解除"]],',
+'["short_verify","短期验证（连续批次 / 样本量 / 检测结果）","textarea",2],',
+'["long_verify","长期验证（SOP 后跟踪周期与结论）","textarea",2],',
+'["lift_basis","解除依据与批准人","text",2]',
+']},',
+'{t:"D7 预防再发与水平展开",rows:[',
+'["std_items","体系文件更新清单（DFMEA / PFMEA / CP / WI / 检验规范 / 培训）","textarea",2],',
+'["__tbl","hori"],',
+'["lessons","经验教训与案例库入库","textarea",2],',
+'["ecn","项目变更日志 / ECN 编号与批准人","text",2]',
+']},',
+'{t:"D8 关闭与认可",rows:[',
+'["close_date","关闭日期","date",1],["close_status","关闭状态","select",1,["进行中","待顾客批准","已关闭"]],',
+'["cust_sign","顾客签核 / 批准状态","text",1],["ppap_status","PPAP 状态更新","select",1,["不适用","已批准","临时批准","拒收","待重新提交"]],',
+'["archive","归档路径 / 证据包编号","text",2],',
+'["team_ack","团队认可与复盘结论","textarea",2]',
+']}',
+'];',
+'var TABLES={',
+'ica:{title:"临时遏制措施台账",cols:["遏制措施","围堵范围","责任人","完成日期","验证结果"],rows:2},',
+'pca:{title:"永久纠正措施台账",cols:["永久措施","针对(发生/逸出)","责任人","计划完成","验证方法/准则"],rows:2},',
+'hori:{title:"水平展开台账",cols:["展开对象(零件/产线/工厂)","展开内容","责任人","完成日期","状态"],rows:1}',
+'};',
+'function esc(s){return String(s==null?"":s).replace(/[&<>"\']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","\'":"&#39;"}[c];});}',
+'function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}',
+'function loadRecords(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}',
+'function storeRecords(){try{localStorage.setItem(KEY,JSON.stringify(RECORDS));}catch(e){}}',
+'var RECORDS=loadRecords(),CUR=null;',
+'function emptyRec(rid){var d={rid:rid,open_date:today(),proj:"",data:{}};Object.keys(TABLES).forEach(function(k){d.data[k]=[];for(var i=0;i<TABLES[k].rows;i++)d.data[k].push(TABLES[k].cols.map(function(){return "";}));});return d;}',
+'function nextRid(){var n=1,pfx="8D-"+today().replace(/-/g,"")+"-";RECORDS.forEach(function(r){if(r.rid&&r.rid.indexOf(pfx)===0)n++;});return pfx+String(n).padStart(2,"0");}',
+'function syncSel(){var s=document.getElementById("recSel");s.innerHTML=RECORDS.map(function(r){return "<option value=\\""+esc(r.rid)+"\\""+(CUR&&CUR.rid===r.rid?" selected":"")+">"+esc(r.rid)+(r.data&&r.data.title?" · "+esc(r.data.title):"")+"</option>";}).join("");}',
+'function fieldHtml(f,data){',
+'  var k=f[0],lab=f[1],tp=f[2],sp=f[3]||1,opts=f[4]||[],v=data[k]||"";',
+'  if(k==="proj") opts=PROJECTS.map(function(p){return p.id+" | "+p.code+" "+p.name;});',
+'  var ctl;',
+'  if(tp==="select") ctl="<select data-f=\\""+k+"\\"><option value=\\"\\">请选择</option>"+opts.map(function(o){return "<option"+(v===o?" selected":"")+">"+esc(o)+"</option>";}).join("")+"</select>";',
+'  else if(tp==="textarea") ctl="<textarea data-f=\\""+k+"\\" placeholder=\\"填写\\">"+esc(v)+"</textarea>";',
+'  else ctl="<input data-f=\\""+k+"\\" type=\\""+(tp==="date"?"date":"text")+"\\" value=\\""+esc(v)+"\\">";',
+'  return "<div class=\\"f"+(sp===2?" s2":"")+"\\"><label>"+esc(lab)+"</label>"+ctl+"</div>";',
+'}',
+'function tableHtml(key,data){',
+'  var def=TABLES[key],arr=Array.isArray(data[key])?data[key]:[];',
+'  var h="<div class=\\"hint\\">"+esc(def.title)+"</div><div class=\\"tw\\"><table><thead><tr><th>#</th>"+def.cols.map(function(c){return "<th>"+esc(c)+"</th>";}).join("")+"<th>操作</th></tr></thead><tbody>";',
+'  arr.forEach(function(r,ri){h+="<tr><td class=\\"c\\">"+(ri+1)+"</td>"+def.cols.map(function(c,ci){return "<td><input data-t=\\""+key+"\\" data-r=\\""+ri+"\\" data-c=\\""+ci+"\\" value=\\""+esc(r[ci]||"")+"\\"></td>";}).join("")+"<td class=\\"c\\"><button type=\\"button\\" class=\\"mini\\" data-act=\\"delrow\\" data-key=\\""+key+"\\" data-ri=\\""+ri+"\\">删</button></td></tr>";});',
+'  return h+"</tbody></table></div><button type=\\"button\\" class=\\"addbtn\\" data-act=\\"addrow\\" data-key=\\""+key+"\\">+ 添加行</button>";',
+'}',
+'function renderAll(){',
+'  if(!CUR){CUR=emptyRec(nextRid());RECORDS.unshift(CUR);storeRecords();}',
+'  var h="",d=CUR.data;',
+'  SECTIONS.forEach(function(s){',
+'    h+="<h2>"+esc(s.t)+"</h2>";var open=false;',
+'    s.rows.forEach(function(f){',
+'      if(f[0]==="__tbl"){if(open){h+="</div>";open=false;}h+=tableHtml(f[1],d);return;}',
+'      if(!open){h+="<div class=\\"fr\\">";open=true;}',
+'      h+=fieldHtml(f,d);',
+'    });',
+'    if(open)h+="</div>";',
+'  });',
+'  document.getElementById("form").innerHTML=h;syncSel();',
+'}',
+'function collect(){',
+'  if(!CUR)return;',
+'  document.querySelectorAll("[data-f]").forEach(function(el){CUR.data[el.getAttribute("data-f")]=el.value;});',
+'  Object.keys(TABLES).forEach(function(k){CUR.data[k]=[];});',
+'  document.querySelectorAll("[data-t]").forEach(function(el){',
+'    var k=el.getAttribute("data-t"),ri=Number(el.getAttribute("data-r")),ci=Number(el.getAttribute("data-c"));',
+'    if(!CUR.data[k][ri])CUR.data[k][ri]=[];CUR.data[k][ri][ci]=el.value;',
+'  });',
+'}',
+'function addRow(key){collect();var def=TABLES[key];CUR.data[key]=CUR.data[key]||[];CUR.data[key].push(def.cols.map(function(){return "";}));renderAll();}',
+'function delRow(key,ri){collect();CUR.data[key].splice(ri,1);renderAll();}',
+'function saveCurrent(){collect();var i=RECORDS.findIndex(function(r){return r.rid===CUR.rid;});if(i<0)RECORDS.unshift(CUR);else RECORDS[i]=CUR;storeRecords();syncSel();document.getElementById("saveTip").textContent="已保存 "+CUR.rid+" · "+new Date().toLocaleTimeString();}',
+'function newReport(){saveCurrent();CUR=emptyRec(nextRid());RECORDS.unshift(CUR);storeRecords();renderAll();document.getElementById("saveTip").textContent="已新建 "+CUR.rid;}',
+'function loadSelected(){saveCurrent();var rid=document.getElementById("recSel").value;var r=RECORDS.find(function(x){return x.rid===rid;});if(r){CUR=r;renderAll();}}',
+'function delCurrent(){if(!confirm("删除报告 "+CUR.rid+"？"))return;RECORDS=RECORDS.filter(function(r){return r.rid!==CUR.rid;});CUR=RECORDS[0]||emptyRec(nextRid());if(!RECORDS.length)RECORDS=[CUR];storeRecords();renderAll();}',
+'function onProjChange(v){var p=PROJECTS.find(function(x){return (x.id+" | "+x.code+" "+x.name)===v;});if(!p)return;var d=CUR.data;d.customer=p.customer||"";d.part=p.code||"";d.leader=p.manager||"";d.gate=(Number(p.submitLevel)?("PPAP Level "+p.submitLevel):d.gate);renderAll();}',
+'function reportHtml(d){',
+'  var e=esc;',
+'  var tb=function(arr,cols){return "<table><thead><tr>"+cols.map(function(c){return "<th>"+e(c)+"</th>";}).join("")+"</tr></thead><tbody>"+(arr.length?arr.map(function(r){return "<tr>"+cols.map(function(c,i){return "<td>"+e(r[i]||"")+"</td>";}).join("")+"</tr>";}).join(""):"<tr><td colspan=\\""+cols.length+"\\">—</td></tr>")+"</tbody></table>";};',
+'  var f=function(k){return e(d[k]||"");};',
+'  var h="<!DOCTYPE html><html lang=\\"zh-CN\\"><head><meta charset=\\"utf-8\\"><title>8D 报告 "+f("rid")+"</title><style>body{font-family:\\"Microsoft YaHei\\",sans-serif;max-width:980px;margin:24px auto;color:#22303f;font-size:13px}h1{font-size:20px;color:#1a365d}h2{font-size:14px;color:#2c5282;border-bottom:1px solid #d9e2ec;padding-bottom:4px;margin-top:18px}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #d9e2ec;padding:6px 8px;text-align:left;vertical-align:top}th{background:#edf2f8}.kv th{width:130px}p{margin:6px 0}</style></head><body>";',
+'  h+="<h1>8D 问题解决报告（项目管理版） · "+f("rid")+"</h1>";',
+'  h+="<h2>D0 准备与立项</h2><table class=\\"kv\\"><tr><th>问题标题</th><td>"+f("title")+"</td><th>立项日期</th><td>"+f("open_date")+"</td></tr><tr><th>关联项目</th><td>"+f("proj")+"</td><th>顾客</th><td>"+f("customer")+"</td></tr><tr><th>顾客零件号</th><td>"+f("part")+"</td><th>适用门径</th><td>"+f("gate")+"</td></tr><tr><th>问题来源</th><td>"+f("source")+"</td><th>严重度</th><td>"+f("severity")+"</td></tr><tr><th>目标关闭日期</th><td>"+f("due_date")+"</td><th>触发情形</th><td>"+f("trigger")+"</td></tr><tr><th>影响范围</th><td colspan=\\"3\\">"+f("scope")+"</td></tr></table>";',
+'  h+="<h2>D1 组建跨职能团队</h2><p>组长："+f("leader")+"（"+f("leader_dept")+"）　顾客通知："+f("customer_notice")+" "+f("customer_notice_note")+"</p><p>成员与职责："+f("members")+"</p>";',
+'  h+="<h2>D2 问题描述（5W2H）</h2><p>What："+f("what")+"</p><p>Where："+f("where")+"　When："+f("when")+"　Who："+f("who")+"</p><p>How："+f("how")+"　Why："+f("why")+"　How many："+f("how_many")+"</p><p>影响："+f("impact")+"</p><p>证据："+f("evidence")+"</p>";',
+'  h+="<h2>D3 临时遏制措施（ICA）</h2><p>围堵覆盖："+f("ica_scope")+"</p>"+tb(d.ica||[],TABLES.ica.cols)+"<p>有效性验证："+f("ica_effect")+"</p><p>顾客临时批准："+f("ica_cust")+"</p>";',
+'  h+="<h2>D4 根本原因与逸出点分析</h2><p>根因类型："+f("rc_type")+"　验证数据："+f("verify_data")+"</p><p>5-Why（发生）："+f("five_whys")+"</p><p>鱼骨图 / 变更追溯："+f("fishbone")+"</p><p>逸出原因："+f("escape")+"</p><p>根本原因："+f("root_cause")+"</p>";',
+'  h+="<h2>D5 永久纠正措施（PCA）</h2>"+tb(d.pca||[],TABLES.pca.cols)+"<p>选型评估："+f("pca_eval")+"</p><p>FMEA/CP/WI 更新："+f("pca_fmea")+"</p><p>顾客批准与 PPAP/PPCN："+f("pca_ppap")+" "+f("pca_ppap_note")+"</p>";',
+'  h+="<h2>D6 实施与效果验证</h2><p>实施记录："+f("impl_record")+"</p><p>指标："+f("kpi")+"　改善前："+f("before_val")+"　改善后："+f("after_val")+"</p><p>短期验证："+f("short_verify")+"</p><p>长期验证："+f("long_verify")+"</p><p>解除遏制："+f("lift_ica")+"　依据："+f("lift_basis")+"</p>";',
+'  h+="<h2>D7 预防再发与水平展开</h2><p>体系文件更新："+f("std_items")+"</p>"+tb(d.hori||[],TABLES.hori.cols)+"<p>经验教训："+f("lessons")+"</p><p>变更日志/ECN："+f("ecn")+"</p>";',
+'  h+="<h2>D8 关闭与认可</h2><p>关闭日期："+f("close_date")+"　状态："+f("close_status")+"　顾客签核："+f("cust_sign")+"</p><p>PPAP 状态："+f("ppap_status")+"　归档路径："+f("archive")+"</p><p>团队认可与复盘："+f("team_ack")+"</p><p>生成日期："+today()+"</p></body></html>";',
+'  return h;',
+'}',
+'function generatePM8DReport(){collect();saveCurrent();var h=reportHtml(CUR.data);var fn="8D_"+(CUR.rid||"report").replace(/[^a-zA-Z0-9_\\u4e00-\\u9fa5-]/g,"_")+".html";var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h],{type:"text/html;charset=utf-8"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();return true;}',
+'function printPM8D(){collect();window.print();}',
+'function bindEvents(){var el=document.querySelector(\'[data-f="proj"]\');if(el)el.onchange=function(){onProjChange(el.value);};var s=document.getElementById("recSel");if(s)s.onchange=loadSelected;}',
+'document.addEventListener("click",function(ev){var b=ev.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act");if(a==="save")saveCurrent();else if(a==="new")newReport();else if(a==="del")delCurrent();else if(a==="addrow")addRow(b.getAttribute("data-key"));else if(a==="delrow")delRow(b.getAttribute("data-key"),Number(b.getAttribute("data-ri")));});',
+'var _renderAll=renderAll;renderAll=function(){_renderAll();bindEvents();};',
+'renderAll();bindEvents();',
+'<\/script></body></html>'
+].join("\n");
+}
+function build8DSrc(){
+  const projs=DB.projects.map(p=>({id:p.id,code:p.code||"",name:p.name||"",customer:p.customer||"",manager:p.manager||"",submitLevel:p.submitLevel||""}));
+  const json=JSON.stringify(projs).replace(/</g,"\\u003c");
+  cached8DSrc=pm8DDoc(json);
+  return cached8DSrc;
+}
+function render8D(){
+  const f=document.getElementById("d8Frame");
+  cached8DSrc=null;
+  f.srcdoc=build8DSrc();
+  f.setAttribute("data-loaded","1");
+}
+function print8D(){
+  const f=document.getElementById("d8Frame");
+  try{ f.contentWindow.focus(); if(f.contentWindow.printPM8D)f.contentWindow.printPM8D(); else f.contentWindow.print(); }
+  catch(e){ toast("请在 8D 窗口中使用打印功能"); }
+}
+function save8DReport(){
+  const f=document.getElementById("d8Frame");
+  try{ if(f.contentWindow.generatePM8DReport()) toast("已生成 8D 项目管理版离线报告"); }
+  catch(e){ toast("生成报告失败，请检查 8D 表单内容"); }
+}
+
+/* ===== 资源池（随项目自动创建，不属于质量门） ===== */
+let curResFilter={cat:"",status:"",q:""};
+function openResProj(id){
+  guardNav(()=>{ curResProj=id; curResFilter={cat:"",status:"",q:""};
+  switchView("res"); renderRes(); renderSidebar(); });
+}
+function allResources(){
+  return DB.projects.flatMap(p=>(p.resources||[]).map(r=>Object.assign({_pid:p.id,_pcode:p.code,_pname:p.name},r)));
+}
+function resTensionScore(r,shared){
+  const st={"待落实":45,"紧张":35,"占用":12,"可用":0}[r.status]||0;
+  return Math.min(100,Math.round(st+Math.min(100,Number(r.load)||0)*0.4+(shared?18:0)));
+}
+function resBarColor(s){ return s>=85?"var(--danger)":s>=70?"#e08e0b":s>=50?"var(--warn)":"var(--ok)"; }
+function renderResCharts(list){
+  const el=document.getElementById("resCharts"); if(!el)return;
+  if(!list.length){ el.innerHTML='<div class="res-chart"><div class="empty">当前范围暂无资源数据</div></div>'; return; }
+  const byName={}; list.forEach(r=>{const k=(r.name||"").trim(); if(k)(byName[k]=byName[k]||[]).push(r);});
+  const scored=list.map(r=>{const shared=(byName[(r.name||"").trim()]||[]).length>1; return {r,shared,score:resTensionScore(r,shared)};})
+    .sort((a,b)=>b.score-a.score);
+  const tense=scored.filter(x=>x.score>=50), maxScore=Math.max(1,scored[0].score);
+  let h='<div class="res-chart"><h3>紧张资源 TOP 8 <span class="spacer"></span><span class="sub">高危 '+tense.length+' 项 · 点击定位</span></h3>';
+  scored.slice(0,8).forEach(x=>{
+    const r=x.r, p=DB.projects.find(q=>q.id===r._pid);
+    const label=(p&&p.code?p.code+" ":"")+(r.name||"未命名");
+    h+='<div class="rbar-row'+(x.score>=50?" tense":"")+'" title="'+esc((p?p.code+" "+p.name+" · ":"")+r.name+" · "+r.status+" · 负荷 "+(Number(r.load)||0)+"% · 紧张度 "+x.score+(x.shared?" · 多项目共享":""))+'" onclick="focusResRow(\''+r.id+'\')">'+
+      '<span class="lbl">'+esc(label)+'</span><span class="trk"><i style="width:'+Math.max(4,x.score/maxScore*100)+'%;background:'+resBarColor(x.score)+'"></i></span>'+
+      '<span class="val">'+esc(r.status)+' '+(Number(r.load)||0)+'%</span></div>';
+  });
+  h+='</div>';
+  const bands=[{k:"0–39%",f:v=>v<40,c:"var(--ok)"},{k:"40–69%",f:v=>v>=40&&v<70,c:"#5b9bd5"},{k:"70–89%",f:v=>v>=70&&v<90,c:"var(--warn)"},{k:"≥90%",f:v=>v>=90,c:"var(--danger)"}];
+  const maxB=Math.max(1,...bands.map(b=>list.filter(r=>b.f(Number(r.load)||0)).length));
+  h+='<div class="res-chart"><h3>负荷分布 <span class="spacer"></span><span class="sub">≥70% 需重点关注</span></h3>';
+  bands.forEach(b=>{
+    const n=list.filter(r=>b.f(Number(r.load)||0)).length;
+    h+='<div class="rbar-row"><span class="lbl">'+b.k+'</span><span class="trk"><i style="width:'+(n/maxB*100)+'%;background:'+b.c+'"></i></span><span class="val">'+n+' 项</span></div>';
+  });
+  h+='</div>';
+  const sc={可用:0,紧张:0,占用:0,待落实:0}; list.forEach(r=>{if(sc[r.status]!==undefined)sc[r.status]++;});
+  const cols={"可用":"var(--ok)","紧张":"#e08e0b","占用":"#5b9bd5","待落实":"var(--danger)"};
+  h+='<div class="res-chart"><h3>状态结构 <span class="spacer"></span><span class="sub">待落实 / 紧张 = '+(sc["待落实"]+sc["紧张"])+' 项</span></h3><div class="rseg">';
+  Object.keys(sc).forEach(k=>{ if(sc[k]) h+='<span style="width:'+(sc[k]/list.length*100)+'%;background:'+cols[k]+'">'+sc[k]+'</span>'; });
+  h+='</div><div class="rleg">'+Object.keys(sc).map(k=>'<span><i style="background:'+cols[k]+'"></i>'+k+' '+sc[k]+'</span>').join("")+'</div></div>';
+  const cats=RES_CATS.map(c=>{
+    const a=list.filter(r=>r.cat===c), risk=a.filter(r=>r.status==="待落实"||r.status==="紧张").length;
+    return {c,risk,total:a.length};
+  }).sort((a,b)=>b.risk-a.risk);
+  const maxC=Math.max(1,...cats.map(x=>x.risk));
+  h+='<div class="res-chart"><h3>类别风险分布 <span class="spacer"></span><span class="sub">待落实 + 紧张</span></h3>';
+  cats.forEach(x=>{
+    h+='<div class="rbar-row'+(x.risk>=2?" tense":"")+'"><span class="lbl">'+esc(x.c)+'</span><span class="trk"><i style="width:'+(x.risk/maxC*100)+'%;background:'+(x.risk>=2?"var(--danger)":x.risk===1?"var(--warn)":"var(--ok)")+'"></i></span><span class="val">'+x.risk+'/'+x.total+'</span></div>';
+  });
+  h+='</div>';
+  el.innerHTML=h;
+}
+function focusResRow(id){
+  const row=document.querySelector('#resTable tr[data-rid="'+id+'"]');
+  if(!row){ toast("该资源不在当前筛选结果中，请重置筛选"); return; }
+  row.scrollIntoView({behavior:"smooth",block:"center"});
+  row.style.background="#fff6d6"; setTimeout(()=>{row.style.background="";},1800);
+  const inp=row.querySelector('input[onchange*="setRes"]'); if(inp)inp.focus();
+}
+function renderRes(){
+  const sel=document.getElementById("resProj");
+  sel.innerHTML='<option value="">全部项目（汇总）</option>'+DB.projects.map(p=>'<option value="'+p.id+'"'+(curResProj===p.id?" selected":"")+'>'+esc((p.code||"未编号")+" "+esc(p.name||"未命名"))+'</option>').join("");
+  const catSel=document.getElementById("resCat");
+  catSel.innerHTML='<option value="">全部类别</option>'+RES_CATS.map(c=>'<option'+(curResFilter.cat===c?" selected":"")+'>'+c+'</option>').join("");
+  document.getElementById("resStatus").value=curResFilter.status;
+  document.getElementById("resQ").value=curResFilter.q;
+  let list=allResources();
+  if(curResProj) list=list.filter(r=>r._pid===curResProj);
+  const cnt={可用:0,紧张:0,占用:0,待落实:0}; list.forEach(r=>{ if(cnt[r.status]!==undefined)cnt[r.status]++; });
+  document.getElementById("resStat").innerHTML='<span>资源总数 <b>'+list.length+'</b></span>'+
+    '<span>可用 <b>'+cnt["可用"]+'</b></span><span>紧张 <b>'+cnt["紧张"]+'</b></span>'+
+    '<span>占用 <b>'+cnt["占用"]+'</b></span><span>待落实 <b>'+cnt["待落实"]+'</b></span>'+
+    '<span>预估负荷 ≥80% <b>'+list.filter(r=>Number(r.load)>=80).length+'</b></span>';
+  document.getElementById("btnResTense").textContent=curResFilter.tenseOnly?"显示全部资源":"仅看紧张资源";
+  renderResCharts(list);
+  const filtered=list.filter(r=>{
+    if(curResFilter.cat&&r.cat!==curResFilter.cat)return false;
+    if(curResFilter.status&&r.status!==curResFilter.status)return false;
+    if(curResFilter.tenseOnly&&!["紧张","待落实"].includes(r.status)&&Number(r.load)<70)return false;
+    if(curResFilter.q&&![r.name,r.spec,r.owner,r.vendor,r.projectTag,r.note].join(" ").toLowerCase().includes(curResFilter.q.toLowerCase()))return false;
+    return true;
+  });
+  document.getElementById("resSum").innerHTML=RES_CATS.map(c=>{
+    const a=list.filter(r=>r.cat===c);
+    return '<div class="rs"><b>'+esc(c)+' · '+a.length+' 项</b>待落实 '+a.filter(r=>r.status==="待落实").length+
+      ' · 紧张 '+a.filter(r=>r.status==="紧张").length+' · 占用 '+a.filter(r=>r.status==="占用").length+'</div>';
+  }).join("");
+  const byName={}; list.forEach(r=>{ const k=(r.name||"").trim(); if(k)(byName[k]=byName[k]||[]).push(r); });
+  const dups=Object.keys(byName).filter(k=>byName[k].length>1).map(k=>k+"（"+byName[k].length+" 项目）");
+  document.getElementById("resConflict").innerHTML=dups.length?'<div class="res-conflict">⚠ 共享资源提示：'+esc(dups.join("、"))+' 被多个项目同时登记，请核对时间窗与负荷冲突。</div>':"";
+  let h='<table class="res-tbl"><thead><tr><th style="min-width:135px">项目标签</th><th style="width:95px">类别</th>'+
+    '<th style="min-width:150px">资源名称</th><th style="min-width:170px">规格/能力</th><th style="width:60px">数量</th><th style="width:50px">单位</th>'+
+    '<th style="width:95px">责任人/部门</th><th style="width:100px">归属/供应商</th><th style="min-width:115px">可用时间窗</th>'+
+    '<th style="width:75px">负荷%</th><th style="width:95px">成本/预算</th><th style="width:84px">状态</th><th style="width:95px">关联门径</th>'+
+    '<th style="min-width:140px">备注</th><th style="width:46px">操作</th></tr></thead><tbody>';
+  if(!filtered.length) h+='<tr><td colspan="15" class="empty">当前筛选无资源条目</td></tr>';
+  filtered.forEach(r=>{
+    const p=curResProj?DB.projects.find(x=>x.id===curResProj):DB.projects.find(x=>x.id===r._pid);
+    const tag=(p&&p.code?p.code+" ":"")+(p&&p.name?p.name:"");
+    const ipt=(k,v)=>'<input value="'+esc(v==null?"":v)+'" onchange="setRes(\''+r.id+'\',\''+k+'\',this.value)">';
+    const sopt=arr=>'<select onchange="setRes(\''+r.id+'\',\''+(arr===RES_CATS?"cat":"status")+'\',this.value)">'+arr.map(v=>'<option'+(r[arr===RES_CATS?"cat":"status"]===v?" selected":"")+'>'+v+'</option>').join("")+'</select>';
+    h+='<tr data-rid="'+r.id+'"><td class="sub">'+esc(tag.trim()||r.projectTag||"—")+'</td><td>'+sopt(RES_CATS)+'</td>'+
+      '<td>'+ipt("name",r.name)+'</td><td>'+ipt("spec",r.spec)+'</td>'+
+      '<td><input type="number" min="0" value="'+esc(r.qty)+'" onchange="setRes(\''+r.id+'\',\'qty\',this.value)"></td>'+
+      '<td>'+ipt("unit",r.unit)+'</td><td>'+ipt("owner",r.owner)+'</td><td>'+ipt("vendor",r.vendor)+'</td>'+
+      '<td>'+ipt("window",r.window)+'</td><td><input type="number" min="0" max="100" value="'+esc(r.load)+'" onchange="setRes(\''+r.id+'\',\'load\',this.value)"></td>'+
+      '<td>'+ipt("cost",r.cost)+'</td><td>'+sopt(RES_STATUS)+'</td><td>'+ipt("gate",r.gate)+'</td>'+
+      '<td>'+ipt("note",r.note)+'</td><td class="c"><button class="danger sm" onclick="delResRow(\''+r.id+'\')">删</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  document.getElementById("resTable").innerHTML=h;
+}
+function setRes(id,k,v){
+  for(const p of DB.projects){
+    const r=(p.resources||[]).find(x=>x.id===id);
+    if(r){ r[k]=["qty","load"].includes(k)?Number(v)||0:v; save(); setTimeout(renderRes,0); return; }
+  }
+}
+function addResRow(){
+  const p=DB.projects.find(x=>x.id===curResProj)||DB.projects[0];
+  if(!p){ toast("请先新建项目"); return; }
+  p.resources=p.resources||[];
+  p.resources.unshift({id:"RP"+uid(),name:"新资源",cat:curResFilter.cat||RES_CATS[0],spec:"",qty:1,unit:"项",
+    owner:"",vendor:"",window:"",load:0,cost:"",status:"待落实",gate:"",note:"",projectTag:(p.code||"")+" "+(p.name||"")});
+  save(); renderRes(); renderSidebar(); toast("已添加资源条目");
+}
+function presetResRows(){
+  const p=DB.projects.find(x=>x.id===curResProj);
+  if(!p){ toast("请先选择一个项目资源池"); return; }
+  const have=new Set((p.resources||[]).map(r=>r.name));
+  const add=RES_PRESET.filter(r=>!have.has(r.name)).map(r=>Object.assign({id:"RP"+uid(),project:p.id,projectTag:(p.code||"")+" "+(p.name||""),window:"",cost:"",use:""},r));
+  if(!add.length){ toast("模板资源已全部存在"); return; }
+  p.resources=p.resources.concat(add); save(); renderRes(); renderSidebar(); toast("已补充 "+add.length+" 项模板资源");
+}
+function delResRow(id){
+  if(!confirm("确认删除该资源条目？"))return;
+  DB.projects.forEach(p=>{ if(p.resources) p.resources=p.resources.filter(r=>r.id!==id); });
+  save(); renderRes(); renderSidebar();
+}
+function exportResCsv(){
+  const cols=["项目","类别","资源名称","规格/能力","数量","单位","责任人/部门","归属/供应商","可用时间窗","负荷%","成本/预算","状态","关联门径","备注"];
+  const rows=(curResProj?allResources().filter(r=>r._pid===curResProj):allResources()).map(r=>
+    [(r._pcode||"")+" "+(r._pname||""),r.cat,r.name,r.spec,r.qty,r.unit,r.owner,r.vendor,r.window,r.load,r.cost,r.status,r.gate,r.note]);
+  downloadCSV("项目资源池_"+today()+".csv",cols,rows);
 }
 function download8DTpl(){
-  const cols=["阶段","项目","内容","责任人","截止日","状态","证据/备注"];
-  const rows=[["D0","准备与策划","问题概述、顾客与范围、8D 编号","","","",""],
-    ["D1","组建团队","跨职能成员与职责（RASIC）","","","",""],
-    ["D2","描述问题","5W2H、不良率、批次与发生地点","","","",""],
-    ["D3","临时遏制","库存/在制/在途围堵与全检方案","","","",""],
-    ["D4","根因与逸出点","5Why、鱼骨图、验证数据与逸出原因","","","",""],
-    ["D5","永久纠正措施","措施选型与验证（含 PFMEA/CP 更新）","","","",""],
-    ["D6","实施与效果确认","实施记录、连续批次验证数据","","","",""],
-    ["D7","预防再发","水平展开、经验教训与体系文件更新","","","",""],
-    ["D8","关闭与认可","顾客签核、归档与团队认可","","","",""]];
-  downloadCSV("8D问题解决报告模板_"+today()+".csv",cols,rows);
+  const cols=["阶段","项目管理版要点","填写内容","责任人","截止日","状态","证据/备注"];
+  const rows=[["D0","准备与立项","8D 编号、关联项目/顾客/顾客零件号、适用门径、问题来源、严重度、范围","","","",""],
+    ["D1","组建跨职能团队","组长（项目经理）、质量/工程/制造/采购/物流/供应商/顾客代表职责（RASIC）、顾客通知","","","",""],
+    ["D2","描述问题","5W2H、量化不良率/批次、发现工位、对 SOP/交付/顾客的影响、证据编号","","","",""],
+    ["D3","临时遏制（ICA）","库存/在制/在途/顾客处围堵、100%全检与加严、有效性验证、顾客临时批准","","","",""],
+    ["D4","根本原因与逸出点","5-Why、鱼骨图/4M变更追溯、发生原因、逸出原因、验证数据","","","",""],
+    ["D5","永久纠正措施（PCA）","措施台账、防错、PFMEA/CP/WI 更新需求、成本进度影响、PPAP/PPCN 顾客批准","","","",""],
+    ["D6","实施与效果验证","实施批次、不良率/Ppk 前后对比、短期与 SOP 后长期验证、解除遏制依据","","","",""],
+    ["D7","预防再发与水平展开","体系文件更新、类似零件/产线/工厂水平展开、经验教训入库、ECN 变更日志","","","",""],
+    ["D8","关闭与认可","关闭日期、顾客签核、PPAP 状态更新、归档路径、团队认可与复盘","","","",""]];
+  downloadCSV("8D问题解决报告模板_项目管理版_"+today()+".csv",cols,rows);
 }
 function renderCfg(){
+  const tpls=getTemplates(), replaced=tpls.filter(t=>t.custom).length;
   document.getElementById("cfgGates").innerHTML='<div class="tw"><table><thead><tr><th>门径</th><th>名称</th><th class="c">检查项数</th><th>放行判据</th></tr></thead><tbody>'+
     GATES.map(g=>'<tr><td><b>'+esc(g)+'</b></td><td>'+esc(GATE_META[g].name)+'</td><td class="c">'+SEED.items.filter(x=>x[0]===g).length+'</td><td class="sub">'+esc(SEED.gateCriteria[g])+'</td></tr>').join("")+
     '<tr><td><b>合计</b></td><td>6 个质量门节点</td><td class="c"><b>'+SEED.items.length+'</b></td><td></td></tr></tbody></table></div>';
-  document.getElementById("tplLibrary").innerHTML='<div class="tw"><table><thead><tr><th style="width:50px">编号</th><th style="width:90px">门径</th><th style="width:230px">模板名称</th><th style="width:160px">依据</th><th>用途说明</th><th style="width:95px">操作</th></tr></thead><tbody>'+
-    TEMPLATES.map(t=>'<tr><td class="c">'+t.id+'</td><td>'+esc(t.gate)+'</td><td><b>'+esc(t.name)+'</b></td><td class="sub">'+esc(t.ref)+'</td><td class="sub">'+esc(t.desc)+'</td>'+
-      '<td class="c"><button class="sm" onclick="openTemplate(\''+t.id+'\')">查看/下载</button></td></tr>').join("")+
+  document.getElementById("tplCount").textContent=tpls.length;
+  const rb=document.getElementById("tplReplaced");
+  rb.style.display=replaced?"inline-block":"none";
+  if(replaced) rb.textContent="已替换 "+replaced+" 套";
+  document.getElementById("tplLibrary").innerHTML='<div class="tw"><table><thead><tr><th style="width:50px">编号</th><th style="width:90px">门径</th><th style="width:230px">模板名称</th><th style="width:160px">依据</th><th>用途说明</th><th style="width:205px">操作</th></tr></thead><tbody>'+
+    tpls.map(t=>'<tr'+(t.custom?' style="background:#f3f9ff"':'')+'><td class="c">'+t.id+'</td><td>'+esc(t.gate)+'</td><td><b>'+esc(t.name)+'</b>'+
+      (t.custom?' <span class="badge info" title="已替换文件：'+esc(t.fileName||"")+' · 上传时间：'+esc(t.uploadedAt||"")+'">已替换</span>':"")+
+      '</td><td class="sub">'+esc(t.ref)+'</td><td class="sub">'+esc(t.desc)+'</td>'+
+      '<td class="c"><button class="sm" onclick="openTemplate(\''+t.id+'\')">查看/下载</button> <button class="sm" onclick="uploadTemplate(\''+t.id+'\')">上传替换</button>'+
+      (t.custom?' <button class="sm danger" onclick="restoreTemplate(\''+t.id+'\')">恢复</button>':"")+'</td></tr>').join("")+
     '</tbody></table></div>';
 }
 
 function openModal(title,html){ document.getElementById("modalTitle").textContent=title; document.getElementById("modalBody").innerHTML=html; document.getElementById("modal").classList.add("on"); }
 function closeModal(){ document.getElementById("modal").classList.remove("on"); }
 function openTemplate(id){
-  const t=TEMPLATES.find(x=>x.id===id); if(!t)return;
+  const t=getTemplates().find(x=>x.id===id); if(!t)return;
+  if(t.dataUrl){ downloadUploadedTemplate(id); return; }
   const pre=t.preRows||[], blanks=t.rows||0;
-  let h='<div class="note">'+esc(t.desc)+'</div>'+
+  let h=(t.custom?'<div class="note">已上传替换：'+esc(t.fileName||"")+' · '+esc(t.uploadedAt||"")+
+      ' <button class="sm" onclick="restoreTemplate(\''+t.id+'\');closeModal()">恢复默认</button></div>':"")+
+    '<div class="note">'+esc(t.desc)+'</div>'+
     '<div class="sub" style="margin-bottom:8px">适用门径：'+esc(t.gate)+' · 依据：'+esc(t.ref)+' · 可在线填写后下载 CSV（Excel 直接打开）或打印</div>'+
     '<div class="tw"><table id="tplTable"><thead><tr>'+t.cols.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>';
   const row=(vals)=>'<tr>'+t.cols.map((c,i)=>'<td>'+(vals&&vals[i]!==undefined&&vals[i]!==""?
@@ -1676,7 +2743,8 @@ function openTemplate(id){
 }
 function csvCell(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
 function downloadTemplateCsv(id){
-  const t=TEMPLATES.find(x=>x.id===id); if(!t)return;
+  const t=getTemplates().find(x=>x.id===id); if(!t)return;
+  if(t.dataUrl){ downloadUploadedTemplate(id); return; }
   const rows=[[t.name+"（依据："+t.ref+"）"],[t.desc],t.cols];
   document.querySelectorAll("#tplTable tbody tr").forEach(tr=>rows.push([...tr.querySelectorAll("input")].map(i=>i.value)));
   const csv="\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
@@ -1684,6 +2752,137 @@ function downloadTemplateCsv(id){
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
   a.download=t.id+"_"+t.name.replace(/[\\/:*?"<>|]/g,"_")+".csv"; a.click(); URL.revokeObjectURL(a.href);
   toast("已下载模板：" + t.name);
+}
+
+/* ===== 实物模板上传与替换 ===== */
+function readTemplateText(f){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onerror=()=>rej(new Error("无法读取文件"));
+    r.onload=()=>{
+      const text=String(r.result||"");
+      if((text.match(/\ufffd/g)||[]).length>2 && typeof TextDecoder!=="undefined"){
+        const r2=new FileReader();
+        r2.onerror=()=>res(text);
+        r2.onload=()=>{ try{ res(new TextDecoder("gb18030").decode(r2.result)); }catch(e){ res(text); } };
+        r2.readAsArrayBuffer(f);
+      }else res(text);
+    };
+    r.readAsText(f,"utf-8");
+  });
+}
+function readTemplateDataUrl(f){
+  return new Promise((res,rej)=>{
+    const r=new FileReader(); r.onerror=()=>rej(new Error("无法读取文件")); r.onload=()=>res(r.result); r.readAsDataURL(f);
+  });
+}
+function parseTplCsv(text){
+  const rows=[]; let row=[],cell="",q=false;
+  text=String(text||"").replace(/^\ufeff/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; }
+      else cell+=c;
+    }else if(c==='"') q=true;
+    else if(c===','){ row.push(cell); cell=""; }
+    else if(c==='\r'){ }
+    else if(c==='\n'){ row.push(cell); rows.push(row); row=[]; cell=""; }
+    else cell+=c;
+  }
+  if(cell!==""||row.length){ row.push(cell); rows.push(row); }
+  return rows.map(r=>r.map(s=>String(s).trim())).filter(r=>r.some(s=>s!==""));
+}
+function downloadUploadedTemplate(id){
+  const t=getTemplates().find(x=>x.id===id);
+  if(!t||!t.dataUrl){ toast("未找到已上传的模板文件"); return; }
+  const a=document.createElement("a"); a.href=t.dataUrl; a.download=t.fileName||(t.id+"_"+t.name);
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("已下载上传模板："+(t.fileName||t.name));
+}
+function uploadTemplate(id){
+  const tpls=getTemplates(), target=tpls.find(x=>x.id===id)||tpls[0];
+  const opts=tpls.map(t=>'<option value="'+t.id+'"'+(t.id===target.id?" selected":"")+'>'+t.id+' · '+esc(t.name)+(t.custom?"（已替换）":"")+'</option>').join("");
+  openModal("上传新模板（替换原模板）",
+    '<div class="note">选择要替换的目标模板并上传文件。CSV 将解析为可在线填写/下载的表格；Excel、Word、PDF、图片、压缩包等按原文件保存，点击「查看/下载」即下载该文件。单文件不超过 1.5 MB（受浏览器本地存储容量限制）；替换记录随全库备份一同导出。</div>'+
+    '<div class="formgrid" style="grid-template-columns:repeat(2,1fr)">'+
+    fld("替换目标模板 *","<select id='tplTarget' onchange='onTplTargetChange()'>"+opts+"</select>")+
+    fld("选择文件 *","<input id='tplFile' type='file' accept='.csv,.xlsx,.xls,.docx,.doc,.pdf,.png,.jpg,.jpeg,.txt,.md,.zip,.rar'>")+
+    fld("模板名称","<input id='tplName' value='"+esc(target.name)+"'>")+
+    fld("门径","<input id='tplGate' value='"+esc(target.gate)+"'>")+
+    fld("依据","<input id='tplRef' value='"+esc(target.ref)+"'>")+
+    fld("用途说明","<input id='tplDesc' value='"+esc(target.desc)+"'>")+
+    '</div>'+
+    '<div class="sub" id="tplFileInfo" style="margin-top:8px">尚未选择文件</div>'+
+    '<div class="row" style="margin-top:14px"><button class="primary" onclick="applyTemplateUpload()">确认上传并替换</button>'+
+    (target.custom?'<button class="danger" onclick="restoreTemplate(\''+target.id+'\');closeModal()">恢复默认</button>':"")+
+    '<button onclick="closeModal()">取消</button></div>');
+  document.getElementById("tplFile").onchange=()=>{
+    const f=document.getElementById("tplFile").files[0];
+    document.getElementById("tplFileInfo").textContent=f?("已选："+f.name+"（"+(f.size/1024).toFixed(1)+" KB）"):"尚未选择文件";
+    if(f&&/\.csv$/i.test(f.name)){
+      const ni=document.getElementById("tplName");
+      if(!ni.dataset.edited) ni.value=f.name.replace(/\.csv$/i,"");
+    }
+  };
+  ["tplName","tplGate","tplRef","tplDesc"].forEach(k=>document.getElementById(k).oninput=e=>{e.target.dataset.edited="1";});
+}
+function onTplTargetChange(){
+  const t=getTemplates().find(x=>x.id===document.getElementById("tplTarget").value); if(!t)return;
+  ["tplName","tplGate","tplRef","tplDesc"].forEach((k,i)=>{
+    const el=document.getElementById(k); el.value=[t.name,t.gate,t.ref,t.desc][i]; delete el.dataset.edited;
+  });
+}
+async function applyTemplateUpload(){
+  const id=document.getElementById("tplTarget").value;
+  const f=document.getElementById("tplFile").files[0];
+  if(!f){ toast("请先选择要上传的模板文件"); document.getElementById("tplFile").focus(); return; }
+  if(f.size>1.5*1024*1024){ toast("文件超过 1.5 MB，请压缩后再上传（受浏览器本地存储限制）"); return; }
+  const meta={
+    name:document.getElementById("tplName").value.trim()||f.name,
+    gate:document.getElementById("tplGate").value.trim()||"Gate 0-1",
+    ref:document.getElementById("tplRef").value.trim()||"企业自定义",
+    desc:document.getElementById("tplDesc").value.trim()||"",
+    custom:true, fileName:f.name, fileSize:f.size, uploadedAt:nowStamp()
+  };
+  const ext=(f.name.split(".").pop()||"").toLowerCase();
+  let ov;
+  try{
+    if(ext==="csv"){
+      const rows=parseTplCsv(await readTemplateText(f));
+      let start=0;
+      if(rows.length>2 && rows[0].filter(Boolean).length===1 && rows[1].filter(Boolean).length===1) start=2;
+      if(rows.length<=start){ toast("CSV 文件内容为空或缺少表头"); return; }
+      const cols=rows[start].map((c,i)=>c||("列"+(i+1)));
+      const preRows=rows.slice(start+1).map(r=>cols.map((_,i)=>r[i]||""));
+      ov=Object.assign(meta,{cols,preRows,rows:0,fileType:"csv"});
+    }else{
+      ov=Object.assign(meta,{dataUrl:await readTemplateDataUrl(f),fileType:ext});
+    }
+  }catch(err){ toast("读取文件失败："+(err.message||"格式错误")); return; }
+  const next=Object.assign({},DB,{tplOverrides:Object.assign({},DB.tplOverrides||{},{[id]:ov})});
+  if(JSON.stringify(next).length>4.5*1024*1024){ toast("替换后数据超出浏览器本地存储上限（约 4.5 MB），请上传更小的文件"); return; }
+  dirtySuspend=true;
+  try{ save(next); }finally{ dirtySuspend=false; }
+  closeModal(); renderCfg();
+  toast("已用「"+f.name+"」替换模板 "+id);
+}
+function restoreTemplate(id){
+  if(!DB.tplOverrides||!DB.tplOverrides[id]){ toast("该模板已是默认版本"); return; }
+  dirtySuspend=true;
+  try{
+    const ov=Object.assign({},DB.tplOverrides); delete ov[id];
+    save(Object.assign({},DB,{tplOverrides:ov}));
+  }finally{ dirtySuspend=false; }
+  renderCfg(); toast("已恢复模板 "+id+" 为内置默认版本");
+}
+function restoreAllTemplates(){
+  const n=Object.keys(DB.tplOverrides||{}).length;
+  if(!n){ toast("当前没有已替换的模板"); return; }
+  if(!confirm("将恢复全部 "+n+" 套已替换模板为内置默认版本，确认继续？"))return;
+  dirtySuspend=true;
+  try{ save(Object.assign({},DB,{tplOverrides:{}})); }finally{ dirtySuspend=false; }
+  renderCfg(); toast("已恢复全部内置模板");
 }
 function printTemplate(){
   const w=window.open("","_blank"); if(!w){ toast("请允许弹出窗口后重试"); return; }
@@ -1707,20 +2906,25 @@ function editProject(id){
     '<div class="row" style="margin-top:14px"><button class="primary" onclick="saveProject(\''+(id||"")+'\')">保存</button><button onclick="closeModal()">取消</button></div>');
 }
 function saveProject(id){
+  if(dirtyState) commitDirty();
   const get=x=>document.getElementById(x).value.trim();
   if(!get("pCode")||!get("pName")){ toast("顾客零件号与项目名称必填"); return; }
   if(id){
     const p=DB.projects.find(x=>x.id===id);
     Object.assign(p,{code:get("pCode"),name:get("pName"),customer:get("pCust"),designResp:get("pDes"),submitLevel:get("pLvl"),sop:get("pSop"),manager:get("pMgr"),status:get("pSt"),csr:get("pCsr")});
+    p.projectLog=p.projectLog||[]; p.projectLog.push({time:nowStamp(),module:"项目档案",detail:"项目档案信息被修改",by:"当前用户"});
   }else{
     const p=makeProject({code:get("pCode"),name:get("pName"),customer:get("pCust"),designResp:get("pDes"),submitLevel:get("pLvl"),sop:get("pSop"),manager:get("pMgr"),status:get("pSt"),csr:get("pCsr")});
+    p.projectLog.push({time:nowStamp(),module:"项目档案",detail:"新建项目并自动创建资源池",by:"当前用户"});
     DB.projects.push(p); curProj=p.id; curGate=GATES[0];
   }
-  save(); closeModal(); renderDash(); toast("项目已保存");
+  dirtySuspend=true; save(); dirtySuspend=false;
+  closeModal(); renderDash(); renderSidebar(); renderRes(); toast("项目已保存（资源池已自动创建）");
 }
 function delProject(id){
   if(!confirm("确认删除该项目及其全部检查记录？此操作不可撤销。")) return;
-  DB.projects=DB.projects.filter(x=>x.id!==id); if(curProj===id)curProj=null; save(); renderDash(); toast("已删除");
+  DB.projects=DB.projects.filter(x=>x.id!==id); if(curProj===id)curProj=null; if(curResProj===id)curResProj=null;
+  save(); renderDash(); renderSidebar(); renderRes(); toast("已删除");
 }
 function exportData(){
   const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
@@ -1734,30 +2938,65 @@ document.getElementById("btnImport2").onclick=()=>document.getElementById("fileI
 document.getElementById("fileImport").onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
   const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.projects||!Array.isArray(d.projects))throw 0;
-    if(!confirm("导入将覆盖当前全部数据，确认继续？"))return; save(d); curProj=null; renderDash(); toast("导入成功");
+    if(!confirm("导入将覆盖当前全部数据，确认继续？"))return; save(d); d.projects.forEach(normalizeProject); initDBExtras(d); curProj=null; curResProj=null; renderDash(); renderSidebar(); renderRes(); toast("导入成功");
   }catch(err){ toast("备份文件格式无效"); } }; r.readAsText(f); e.target.value="";
 };
 document.getElementById("btnClearDemo").onclick=()=>{
-  DB.projects=DB.projects.filter(p=>!p.demo); if(DB.projects.some(p=>p.id===curProj)===false)curProj=null; save(); renderDash(); toast("已清除示例项目");
+  DB.projects=DB.projects.filter(p=>!p.demo); if(DB.projects.some(p=>p.id===curProj)===false)curProj=null;
+  if(curResProj&&!DB.projects.some(p=>p.id===curResProj))curResProj=null;
+  save(); renderDash(); renderSidebar(); renderRes(); toast("已清除示例项目");
 };
 document.getElementById("btnResetAll").onclick=()=>{
   if(!confirm("将清空全部项目数据，确认继续？建议先导出备份。"))return;
-  save({projects:[]}); curProj=null; renderDash(); toast("已清空");
+  save({projects:[]}); curProj=null; curResProj=null; renderDash(); renderSidebar(); renderRes(); toast("已清空");
 };
 document.querySelectorAll(".side-item").forEach(b=>b.onclick=()=>{
-  if(b.id==="sideProjRoot"){ sideProjRoot(); return; }
   const v=b.dataset.view;
-  switchView(v);
-  if(v==="dash")renderDash();
-  if(v==="proj")renderProj();
-  if(v==="cfg")renderCfg();
-  if(v==="tools")renderTools();
+  const act=()=>{
+    if(b.id==="sideProjRoot"){ sideProjRoot(); return; }
+    if(b.id==="sideResRoot"){ curResProj=null; curResFilter={cat:"",status:"",q:""}; renderSidebar(); }
+    if(v==="tools"&&curToolId) curToolId=null;
+    switchView(v);
+    if(v==="dash")renderDash();
+    if(v==="proj")renderProj();
+    if(v==="cfg")renderCfg();
+    if(v==="tools")renderTools();
+    if(v==="res")renderRes();
+  };
+  if(dirtyState && (v!==curView || (v==="tools"&&curToolId))) guardNav(act); else act();
 });
-document.getElementById("btnToggleSide").onclick=()=>{ setSideCollapsed(!DB.sideCollapsed); save(); };
-document.getElementById("btnSideCollapse").onclick=()=>{ setSideCollapsed(!DB.sideCollapsed); save(); };
+document.getElementById("btnToggleSide").onclick=()=>setSideCollapsed(!DB.sideCollapsed);
+document.getElementById("btnSideCollapse").onclick=()=>setSideCollapsed(!DB.sideCollapsed);
 document.getElementById("btnSideNewProj").onclick=()=>editProject(null);
-document.getElementById("btnAddTool").onclick=addTool;
-document.getElementById("btnToolClose").onclick=closeToolStage;
+/* embedded tools bindings */
+document.getElementById("btnFmeaAdd").onclick=addFmeaRow;
+document.getElementById("btnFmeaCsv").onclick=exportFmeaCsv;
+document.getElementById("btnFmeaClose").onclick=closeToolStage;
+document.getElementById("fmeaType").onchange=e=>{ DB.toolsData.fmeaType=e.target.value; save(); renderFmea(); };
+document.getElementById("fmeaMode").onchange=e=>{ DB.toolsData.fmeaMode=e.target.value; save(); renderFmea(); };
+document.getElementById("fmeaProj").onchange=e=>{ curFmeaProj=e.target.value; renderFmea(); };
+document.getElementById("fmeaAp").onchange=renderFmea;
+document.getElementById("fmeaQ").oninput=renderFmea;
+document.getElementById("btnTlAdd").onclick=addFgRow;
+document.getElementById("btnTlCsv").onclick=exportFgCsv;
+document.getElementById("btnTlClose").onclick=closeToolStage;
+document.getElementById("fgView").onchange=e=>{ DB.toolsData.fgView=e.target.value; save(); renderTlTool(); };
+document.getElementById("fgProj").onchange=renderTlTool;
+document.getElementById("fgQ").oninput=renderTlTool;
+document.getElementById("btn8dPrint").onclick=print8D;
+document.getElementById("btn8dSave").onclick=save8DReport;
+document.getElementById("btn8dTpl").onclick=download8DTpl;
+document.getElementById("btn8dClose").onclick=closeToolStage;
+/* resource pool bindings */
+document.getElementById("btnResAdd").onclick=addResRow;
+document.getElementById("btnResPreset").onclick=presetResRows;
+document.getElementById("btnResCsv").onclick=exportResCsv;
+document.getElementById("resProj").onchange=e=>{ curResProj=e.target.value||null; renderRes(); renderSidebar(); };
+document.getElementById("resCat").onchange=e=>{ curResFilter.cat=e.target.value; renderRes(); };
+document.getElementById("resStatus").onchange=e=>{ curResFilter.status=e.target.value; renderRes(); };
+document.getElementById("resQ").oninput=e=>{ curResFilter.q=e.target.value; renderRes(); };
+document.getElementById("btnResReset").onclick=()=>{ curResFilter={cat:"",status:"",q:"",tenseOnly:false}; renderRes(); };
+document.getElementById("btnResTense").onclick=()=>{ curResFilter.tenseOnly=!curResFilter.tenseOnly; if(curResFilter.tenseOnly)curResFilter.status=""; renderRes(); };
 document.getElementById("fltCustomer").onchange=renderDash;
 document.getElementById("fltStatus").onchange=renderDash;
 document.getElementById("anDim").onchange=renderAnalysis;
@@ -1768,6 +3007,8 @@ document.getElementById("sopFrom").onchange=applySopRange;
 document.getElementById("sopTo").onchange=applySopRange;
 document.getElementById("btnSopAuto").onclick=()=>{ DB.sopRange=null; save(); renderSopTimeline(); toast("已恢复自动适配范围"); };
 document.getElementById("btnNewProj").onclick=()=>editProject(null);
+document.getElementById("btnTplUpload").onclick=()=>uploadTemplate(null);
+document.getElementById("btnTplRestoreAll").onclick=restoreAllTemplates;
 document.getElementById("modal").onclick=e=>{ if(e.target.id==="modal")closeModal(); };
 
 renderDash(); renderCfg(); renderTools(); renderSidebar();
