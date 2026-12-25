@@ -311,6 +311,10 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
   <div class="dirty-banner" id="dirtyBanner" style="display:none"></div>
   <!-- 总体进度 -->
   <section class="view on" id="view-dash">
+    <div class="row" id="dashReportBar" style="margin-bottom:12px">
+      <button class="primary" id="btnDashPptx">一键生成总体进度报告（PPTX）</button>
+      <span class="sub">汇总项目红黄绿灯、6 门状态、43 项检查表、未闭环措施、PPAP、风险与资源紧张项 · 离线生成，PowerPoint / WPS 可直接打开</span>
+    </div>
     <div class="kpis" id="kpis"></div>
     <div class="card">
       <h2>SOP 时间轴（按月范围 · 红绿黄灯）<span class="spacer"></span>
@@ -1435,7 +1439,8 @@ function renderProj(){
   const s=projStats(p);
   let h='<div class="card"><h2>'+esc(p.code)+' · '+esc(p.name)+
     (p.demo?' <span class="badge warn">示例数据</span>':"")+statusBadge(p.status)+
-    '<span class="spacer"></span><button class="sm" onclick="editProject(\''+p.id+'\')">编辑档案</button>'+
+    '<span class="spacer"></span><button class="sm primary" onclick="exportProjectPptx(\''+p.id+'\')">一键生成项目报告（PPTX）</button>'+
+    '<button class="sm" onclick="editProject(\''+p.id+'\')">编辑档案</button>'+
     '<button class="sm" onclick="navTo(\'dash\')">总体进度</button></h2>'+
     '<div class="row sub" style="gap:18px"><span>顾客：'+esc(p.customer)+'</span><span>设计责任：'+esc(p.designResp)+'</span>'+
     '<span>提交等级：Level '+esc(p.submitLevel)+'</span><span>计划SOP：'+esc(p.sop)+'</span><span>PM：'+esc(p.manager)+'</span>'+
@@ -3009,7 +3014,497 @@ document.getElementById("btnSopAuto").onclick=()=>{ DB.sopRange=null; save(); re
 document.getElementById("btnNewProj").onclick=()=>editProject(null);
 document.getElementById("btnTplUpload").onclick=()=>uploadTemplate(null);
 document.getElementById("btnTplRestoreAll").onclick=restoreAllTemplates;
+document.getElementById("btnDashPptx").onclick=exportDashPptx;
 document.getElementById("modal").onclick=e=>{ if(e.target.id==="modal")closeModal(); };
+
+/* ===== 一键生成 PPTX 项目进度报告（纯 JS OOXML + ZIP store，零外部依赖） ===== */
+const PX_EMU=914400, PX_W=12192000, PX_H=6858000;
+const PX_C={navy:"1A365D",blue:"2B6CB0",ink:"22303F",soft:"5A6B7D",line:"D9E2EC",
+  bg:"F2F5F9",white:"FFFFFF",head:"EDF2F8",ok:"2F855A",okBg:"E7F6EF",
+  warn:"B7791F",warnBg:"FFF6E0",danger:"C53030",dangerBg:"FFF0F0"};
+function pxE(v){ return Math.round(Number(v)*PX_EMU); }
+function pxEsc(s){
+  return String(s==null?"":s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"")
+    .replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+}
+function pxClip(s,n){ s=String(s==null?"":s).replace(/\s+/g," ").trim(); return s.length>n?s.slice(0,Math.max(0,n-1))+"…":s; }
+function pxWrap(s,units,maxLines){
+  s=String(s==null?"":s).replace(/\s+/g," ").trim();
+  if(!s)return [""];
+  const out=[]; let cur="",w=0;
+  for(const ch of s){
+    const cw=/[\u2e80-\uffff]/.test(ch)?2:1;
+    if(w+cw>units){ out.push(cur); if(maxLines&&out.length>=maxLines){ out[out.length-1]=pxClip(out[out.length-1]+ch,units-1); return out; } cur=ch; w=cw; }
+    else { cur+=ch; w+=cw; }
+  }
+  if(cur)out.push(cur);
+  if(maxLines&&out.length>maxLines){ out.length=maxLines; out[maxLines-1]=pxClip(out[maxLines-1],Math.max(2,units-1)); }
+  return out;
+}
+function pxFill(color){ return '<a:solidFill><a:srgbClr val="'+color+'"/></a:solidFill>'; }
+function pxRun(text,sz,color,bold){
+  return '<a:r><a:rPr lang="zh-CN" sz="'+sz+'" b="'+(bold?1:0)+'">'+pxFill(color||PX_C.ink)+
+    '<a:latin typeface="Microsoft YaHei"/><a:ea typeface="Microsoft YaHei"/><a:cs typeface="Microsoft YaHei"/></a:rPr><a:t>'+pxEsc(text)+'</a:t></a:r>';
+}
+function pxPara(runs,align,spacing){
+  return '<a:p><a:pPr algn="'+(align||"l")+'"><a:lnSpc><a:spcPct val="'+(spacing||118000)+'"/></a:lnSpc></a:pPr>'+runs+'</a:p>';
+}
+function pxBodyPr(anchor,ins){
+  return '<a:bodyPr wrap="square" lIns="'+(ins||pxE(0.08))+'" tIns="'+(ins||pxE(0.04))+'" rIns="'+(ins||pxE(0.08))+'" bIns="'+(ins||pxE(0.04))+'" anchor="'+(anchor||"ctr")+'"><a:noAutofit/></a:bodyPr><a:lstStyle/>';
+}
+function pxGrpBase(){
+  return '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+}
+function pxBox(id,x,y,w,h,opt){
+  opt=opt||{};
+  const fill=opt.bg?'<a:solidFill><a:srgbClr val="'+opt.bg+'"/></a:solidFill>':'';
+  const ln=opt.border?'<a:ln w="'+pxE(0.01)+'">'+pxFill(opt.border)+'</a:ln>':'<a:ln><a:noFill/></a:ln>';
+  const lines=Array.isArray(opt.text)?opt.text:[opt.text];
+  const sz=opt.size||1200, color=opt.color||PX_C.ink, bold=!!opt.bold;
+  const paras=lines.map(t=>pxPara(pxRun(t,sz,color,bold),opt.align||"l",opt.spacing)).join("");
+  return '<p:sp><p:nvSpPr><p:cNvPr id="'+id+'" name="Shape '+id+'"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>'+
+    '<p:spPr><a:xfrm><a:off x="'+pxE(x)+'" y="'+pxE(y)+'"/><a:ext cx="'+pxE(w)+'" cy="'+pxE(h)+'"/></a:xfrm>'+
+    '<a:prstGeom prst="'+(opt.round?"roundRect":"rect")+'"><a:avLst/></a:prstGeom>'+fill+ln+'</p:spPr>'+
+    '<p:txBody>'+pxBodyPr(opt.valign||"ctr")+paras+'</p:txBody></p:sp>';
+}
+function pxTable(id,x,y,w,h,headers,rows,opt){
+  opt=opt||{};
+  const n=headers.length, cw=opt.colW||Array(n).fill(w/n);
+  const fs=opt.size||900, hfs=opt.headSize||(fs+50);
+  const headerH=opt.headerH||0.36, bodyH=opt.rowH||0.36;
+  let grid='<a:tblGrid>'+cw.map(c=>'<a:gridCol w="'+pxE(c)+'"/>').join("")+'</a:tblGrid>';
+  const cell=(txt,bg,color,bold,sz,al,ci)=>'<a:tc><a:txBody>'+pxBodyPr("ctr",pxE(0.04))+
+    pxPara(pxRun(pxClip(txt,Math.max(4,Math.floor((cw[ci]||w/n)*(sz<=900?8.2:6.8)))),sz,color,bold),al||"l",105000)+
+    '</a:txBody><a:tcPr marL="'+pxE(0.05)+'" marR="'+pxE(0.05)+'" marT="'+pxE(0.02)+'" marB="'+pxE(0.02)+'" anchor="ctr">'+
+    '<a:lnL w="6350">'+pxFill(PX_C.line)+'</a:lnL><a:lnR w="6350">'+pxFill(PX_C.line)+'</a:lnR>'+
+    '<a:lnT w="6350">'+pxFill(PX_C.line)+'</a:lnT><a:lnB w="6350">'+pxFill(PX_C.line)+'</a:lnB>'+pxFill(bg)+'</a:tcPr></a:tc>';
+  let trs='<a:tr h="'+pxE(headerH)+'">'+headers.map((c,i)=>cell(c,PX_C.head,PX_C.navy,true,hfs,"l",i)).join("")+'</a:tr>';
+  rows.forEach((r,ri)=>{
+    const bg=opt.rowBg&&opt.rowBg(ri,r)||(ri%2?PX_C.white:"F8FAFC");
+    trs+='<a:tr h="'+pxE(bodyH)+'">'+headers.map((_,ci)=>cell(r[ci]==null?"":r[ci],bg,PX_C.ink,false,fs,"l",ci)).join("")+'</a:tr>';
+  });
+  return '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="'+id+'" name="Table '+id+'"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>'+
+    '<p:xfrm><a:off x="'+pxE(x)+'" y="'+pxE(y)+'"/><a:ext cx="'+pxE(w)+'" cy="'+pxE(headerH+rows.length*bodyH)+'"/></p:xfrm>'+
+    '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">'+
+    '<a:tbl><a:tblPr firstRow="1" bandRow="1"/>'+grid+trs+'</a:tbl></a:graphicData></a:graphic></p:graphicFrame>';
+}
+function pxSlideXml(shapes,bgColor){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'+
+    '<p:cSld><p:bg><p:bgPr>'+pxFill(bgColor||PX_C.white)+'<a:effectLst/></p:bgPr></p:bg><p:spTree>'+pxGrpBase()+shapes.join("")+'</p:spTree></p:cSld>'+
+    '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+}
+let _pxCrc=null;
+function pxCrc32(bytes){
+  if(!_pxCrc){ _pxCrc=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); _pxCrc[n]=c>>>0; } }
+  let c=0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++) c=_pxCrc[(c^bytes[i])&255]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function pxZipStore(files){
+  const enc=new TextEncoder(), locals=[], centrals=[]; let off=0;
+  files.forEach(f=>{
+    const nb=enc.encode(f.name), data=f.data, crc=pxCrc32(data);
+    const lh=new Uint8Array(30+nb.length), lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true);
+    lv.setUint16(8,0,true); lv.setUint16(10,0,true); lv.setUint16(12,0,true);
+    lv.setUint32(14,crc,true); lv.setUint32(18,data.length,true); lv.setUint32(22,data.length,true);
+    lv.setUint16(26,nb.length,true); lv.setUint16(28,0,true); lh.set(nb,30);
+    locals.push(lh,data);
+    const ch=new Uint8Array(46+nb.length), cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+    cv.setUint16(28,nb.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true); cv.setUint32(42,off,true);
+    ch.set(nb,46); centrals.push(ch);
+    off+=lh.length+data.length;
+  });
+  const cd=centrals.reduce((a,b)=>a+b.length,0), eo=new Uint8Array(22), ev=new DataView(eo.buffer);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true);
+  ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+  ev.setUint32(12,cd,true); ev.setUint32(16,off,true); ev.setUint16(20,0,true);
+  return new Blob([...locals,...centrals,eo],{type:"application/vnd.openxmlformats-officedocument.presentationml.presentation"});
+}
+function pxPackPptx(slideXmls,title){
+  const enc=new TextEncoder(), X=s=>enc.encode(s);
+  const R='xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const A='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"';
+  const P='xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  const head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const group=(x,y)=>'<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+  const files=[];
+  const add=(n,s)=>files.push({name:n,data:typeof s==="string"?X(s):s});
+  let ct='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>'+
+    '<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>'+
+    '<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>'+
+    '<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'+
+    '<Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/>'+
+    '<Override PartName="/ppt/viewProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"/>'+
+    '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'+
+    '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>';
+  let prels='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>'+
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'+
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>';
+  let presRels='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>'+
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps" Target="presProps.xml"/>'+
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/viewProps" Target="viewProps.xml"/>';
+  let sldIds='';
+  slideXmls.forEach((xml,i)=>{
+    const n=i+1, rid=String(i+4);
+    ct+='<Override PartName="/ppt/slides/slide'+n+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
+    presRels+='<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide'+n+'.xml"/>';
+    sldIds+='<p:sldId id="'+(256+i)+'" r:id="'+rid+'"/>';
+    add("ppt/slides/slide"+n+".xml",xml);
+    add("ppt/slides/_rels/slide"+n+".xml.rels",head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>');
+  });
+  ct+='</Types>';
+  presRels+='</Relationships>';
+  add("[Content_Types].xml",ct); add("_rels/.rels",prels);
+  add("ppt/_rels/presentation.xml.rels",presRels);
+  add("ppt/presentation.xml",head+'<p:presentation '+A+' '+R+' '+P+' saveSubsetFonts="1">'+
+    '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>'+
+    '<p:sldIdLst>'+sldIds+'</p:sldIdLst><p:sldSz cx="'+PX_W+'" cy="'+PX_H+'" type="screen16x9"/>'+
+    '<p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle>'+
+    '<a:defPPr><a:defRPr lang="zh-CN"/></a:defPPr></p:defaultTextStyle></p:presentation>');
+  add("ppt/slideMasters/slideMaster1.xml",head+'<p:sldMaster '+A+' '+R+' '+P+'>'+
+    '<p:cSld><p:bg><p:bgPr>'+pxFill(PX_C.white)+'<a:effectLst/></p:bgPr></p:bg><p:spTree>'+group()+
+    '</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>'+
+    '<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>');
+  add("ppt/slideMasters/_rels/slideMaster1.xml.rels",head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'+
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>');
+  add("ppt/slideLayouts/slideLayout1.xml",head+'<p:sldLayout '+A+' '+R+' '+P+' type="blank" preserve="1">'+
+    '<p:cSld name="Blank"><p:spTree>'+group()+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>');
+  add("ppt/slideLayouts/_rels/slideLayout1.xml.rels",head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>');
+  const fills='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
+  const solid3=[1,2,3].map(()=>'<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>').join("");
+  const ln3=[1,2,3].map(()=>'<a:ln w="9525">'+fills+'</a:ln>').join("");
+  const eff3=[1,2,3].map(()=>'<a:effectLst/>').join("");
+  add("ppt/theme/theme1.xml",head+'<a:theme '+A+' name="APQP Theme"><a:themeElements>'+
+    '<a:clrScheme name="APQP"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>'+
+    '<a:dk2><a:srgbClr val="1A365D"/></a:dk2><a:lt2><a:srgbClr val="F2F5F9"/></a:lt2>'+
+    '<a:accent1><a:srgbClr val="2B6CB0"/></a:accent1><a:accent2><a:srgbClr val="2F855A"/></a:accent2><a:accent3><a:srgbClr val="B7791F"/></a:accent3>'+
+    '<a:accent4><a:srgbClr val="C53030"/></a:accent4><a:accent5><a:srgbClr val="5A6B7D"/></a:accent5><a:accent6><a:srgbClr val="718096"/></a:accent6>'+
+    '<a:hlink><a:srgbClr val="2B6CB0"/></a:hlink><a:folHlink><a:srgbClr val="805AD5"/></a:folHlink></a:clrScheme>'+
+    '<a:fontScheme name="APQP"><a:majorFont><a:latin typeface="Microsoft YaHei"/><a:ea typeface="Microsoft YaHei"/><a:cs typeface=""/></a:majorFont>'+
+    '<a:minorFont><a:latin typeface="Microsoft YaHei"/><a:ea typeface="Microsoft YaHei"/><a:cs typeface=""/></a:minorFont></a:fontScheme>'+
+    '<a:fmtScheme name="APQP"><a:fillStyleLst>'+solid3+'</a:fillStyleLst><a:lnStyleLst>'+ln3+'</a:lnStyleLst>'+
+    '<a:effectStyleLst>'+eff3+'</a:effectStyleLst><a:bgFillStyleLst>'+solid3+'</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>');
+  add("ppt/presProps.xml",head+'<p:presentationPr '+A+' '+R+' '+P+'><p:showPr loop="0"/></p:presentationPr>');
+  add("ppt/viewProps.xml",head+'<p:viewPr '+A+' '+R+' '+P+'><p:normalViewPr/><p:slideViewPr/><p:outlineViewPr/><p:notesTextViewPr/><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>');
+  const stamp=new Date().toISOString();
+  add("docProps/core.xml",head+'<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'+
+    '<dc:title>'+pxEsc(title)+'</dc:title><dc:creator>APQP/PPAP 项目管理平台</dc:creator><cp:lastModifiedBy>APQP/PPAP 项目管理平台</cp:lastModifiedBy>'+
+    '<dcterms:created xsi:type="dcterms:W3CDTF">'+stamp+'</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">'+stamp+'</dcterms:modified></cp:coreProperties>');
+  add("docProps/app.xml",head+'<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">'+
+    '<Application>APQP/PPAP PM Platform</Application><Slides>'+slideXmls.length+'</Slides><PresentationFormat>On-screen Show (16:9)</PresentationFormat></Properties>');
+  return pxZipStore(files);
+}
+function pxDownload(blob,filename){
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function pxHeader(title,sub,page,total){
+  const s=[];
+  s.push(pxBox(2,0,0,13.333,0.12,{bg:PX_C.navy}));
+  s.push(pxBox(3,0.45,0.28,10.8,0.45,{text:title,size:2000,bold:true,color:PX_C.navy}));
+  s.push(pxBox(4,0.47,0.76,10.8,0.28,{text:sub,size:950,color:PX_C.soft}));
+  s.push(pxBox(5,11.6,0.32,1.3,0.36,{text:page+" / "+total,size:1000,color:PX_C.soft,align:"r"}));
+  return s;
+}
+function pxFooter(note,page,total){
+  return [pxBox(90,0.45,7.12,11.8,0.24,{text:note,size:800,color:PX_C.soft}),
+    pxBox(91,12.35,7.12,0.55,0.24,{text:page+"/"+total,size:800,color:PX_C.soft,align:"r"})];
+}
+function pxKpis(items,x,y,w){
+  const cols=4, gap=0.16, cw=(w-gap*(cols-1))/cols, ch=1.02, s=[];
+  items.forEach((it,i)=>{
+    const r=Math.floor(i/cols), c=i%cols, cx=x+c*(cw+gap), cy=y+r*(ch+gap);
+    const col=it.tone==="danger"?PX_C.danger:(it.tone==="warn"?PX_C.warn:(it.tone==="ok"?PX_C.ok:PX_C.blue));
+    const bg=it.tone==="danger"?PX_C.dangerBg:(it.tone==="warn"?PX_C.warnBg:(it.tone==="ok"?PX_C.okBg:PX_C.head));
+    s.push(pxBox(100+i*3,cx,cy,cw,ch,{bg:bg,border:PX_C.line,round:true}));
+    s.push(pxBox(101+i*3,cx+0.12,cy+0.08,cw-0.24,0.5,{text:String(it.val),size:2200,bold:true,color:col}));
+    s.push(pxBox(102+i*3,cx+0.12,cy+0.6,cw-0.24,0.34,{text:it.label,size:950,color:PX_C.soft}));
+  });
+  return s;
+}
+function pxSectionTitle(id,x,y,w,txt){
+  return pxBox(id,x,y,w,0.32,{text:txt,size:1250,bold:true,color:PX_C.navy});
+}
+function pxTableOrEmpty(id,x,y,w,headers,rows,opt){
+  if(!rows||!rows.length) return [pxBox(id,x,y,w,0.5,{text:"（当前无记录）",size:1000,color:PX_C.soft,bg:"F8FAFC",border:PX_C.line})];
+  const cap=opt&&opt.maxRows||12;
+  const show=rows.slice(0,cap), more=rows.length-show.length;
+  const h=0.36+show.length*(opt&&opt.rowH||0.36)+(more?0.28:0);
+  const arr=[pxTable(id,x,y,w,h,headers,show,opt)];
+  if(more) arr.push(pxBox(id+500,x,y+h-0.26,w,0.26,{text:"其余 "+more+" 项详见平台台账",size:850,color:PX_C.soft,align:"r"}));
+  return arr;
+}
+
+/* ===== 报告内容编排：总体进度与单项目 ===== */
+function pxLampText(l){ return l==="r"?"红灯·阻塞":(l==="y"?"黄灯·跟踪":"绿灯·正常"); }
+function pxActList(p){
+  const chk=(p.checklist||[]).filter(c=>c.action).map(c=>({src:"检查表",id:c.id,gate:c.gate,subject:c.item,action:c.action,owner:c.actionOwner,due:c.due,status:c.actionStatus,evidence:c.closeEvidence}));
+  const rsk=(p.risks||[]).filter(r=>r.action).map(r=>({src:"风险",id:r.id,gate:r.gate,subject:r.desc,action:r.action,owner:r.owner,due:r.due,status:r.status,evidence:""}));
+  return chk.concat(rsk);
+}
+function pxBuildSlide(label,sub,body,page,total,note){
+  const s=pxHeader(label,sub,page,total).concat(body,pxFooter(note||"数据来源：APQP/PPAP 项目管理平台本机登记数据 · PPAP 提交等级以顾客书面指定为准",page,total));
+  return pxSlideXml(s);
+}
+function pxCover(title,subtitle,metaLines){
+  const s=[pxBox(2,0,0,13.333,7.5,{bg:PX_C.navy}),
+    pxBox(3,0,0,0.22,7.5,{bg:PX_C.blue}),
+    pxBox(4,0.85,1.55,11.6,0.4,{text:"APQP / PPAP PROJECT MANAGEMENT",size:1300,bold:true,color:"90CDF4"}),
+    pxBox(5,0.85,2.1,11.6,1.15,{text:pxWrap(title,46,2),size:3400,bold:true,color:PX_C.white,spacing:125000}),
+    pxBox(6,0.85,3.35,11.6,0.5,{text:subtitle,size:1500,color:"CBD5E0"}),
+    pxBox(7,0.85,4.25,11.6,0.03,{bg:PX_C.blue}),
+    pxBox(8,0.85,4.55,11.6,1.8,{text:metaLines.flatMap(t=>pxWrap(t,76,2)),size:1150,color:"E2E8F0",spacing:140000,valign:"t"}),
+    pxBox(9,0.85,6.6,11.6,0.35,{text:"生成时间："+nowStamp()+"  ·  本机离线生成",size:1000,color:"A0AEC0"})];
+  return pxSlideXml(s,PX_C.navy);
+}
+function pxDashSlides(){
+  const ps=DB.projects, total=ps.length, N=8;
+  const approved=ps.filter(p=>p.gates["Gate 5"].status==="已放行").length;
+  const allStats=ps.map(projStats);
+  const waiting=allStats.reduce((a,s)=>a+s.waiting,0), unclosed=allStats.reduce((a,s)=>a+s.unclosed,0);
+  const overdue=allStats.reduce((a,s)=>a+s.overdue,0);
+  const totalM=ps.reduce((a,p)=>a+(p.timeline||[]).length,0);
+  const doneM=ps.reduce((a,p)=>a+(p.timeline||[]).filter(t=>t.status==="已完成").length,0);
+  const lateM=ps.reduce((a,p)=>a+(p.timeline||[]).filter(t=>t.status==="逾期").length,0);
+  const msPct=totalM?Math.round(doneM/totalM*100):0;
+  const highRisk=ps.reduce((a,p)=>a+(p.risks||[]).filter(r=>riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭").length,0);
+  const ppapOk=ps.filter(p=>p.ppap&&p.ppap.result==="已批准").length;
+  const lamps={r:0,y:0,g:0}; ps.forEach(p=>lamps[sopLamp(p)]++);
+  const slides=[];
+  slides.push(pxCover("APQP / PPAP 项目总体进度报告",
+    "多项目质量门 · 检查表 · 措施 · PPAP · 风险与资源全景",
+    ["统计范围：全部登记项目（"+total+" 项）","统计口径：门径人工确认状态、43 项检查表、措施台账、风险登记册、资源池","适用标准：AIAG APQP 第 3 版 / PPAP 第 4 版 / AIAG-VDA FMEA / IATF 16949",
+     "红黄绿灯：红＝硬阻塞 · 黄＝带条件/需跟踪 · 绿＝正常"]));
+  let s1=pxKpis([
+    {val:total,label:"项目总数"},{val:total-approved,label:"在研项目"},
+    {val:waiting,label:"待人工确认门径",tone:waiting?"warn":""},{val:unclosed,label:"未闭环措施",tone:unclosed?"warn":""},
+    {val:overdue,label:"逾期预警",tone:overdue?"danger":""},{val:msPct+"%",label:"里程碑达成率"},
+    {val:lateM,label:"逾期里程碑",tone:lateM?"danger":""},{val:highRisk,label:"未关闭高风险",tone:highRisk?"danger":""}
+  ],0.45,1.18,12.43);
+  s1.push(pxSectionTitle(30,0.45,3.58,12.43,"总体判断"));
+  const reds=ps.filter(p=>sopLamp(p)==="r").map(p=>p.code+" "+p.name);
+  const summary=[
+    "项目红黄绿分布：红灯 "+lamps.r+" 项、黄灯 "+lamps.y+" 项、绿灯 "+lamps.g+" 项；PPAP 已批准 "+ppapOk+" 项，Gate 5 已放行 "+approved+" 项。",
+    "质量门待确认 "+waiting+" 项、未闭环措施 "+unclosed+" 项（其中逾期 "+overdue+" 项），高风险未关闭 "+highRisk+" 项。",
+    reds.length?("硬阻塞项目："+reds.join("；")+"。建议优先召开跨职能评审并明确解除条件。"):"当前无红灯硬阻塞项目，按计划推进门径确认与 PPAP 提交。",
+    "报告仅反映平台登记数据；PPAP 提交等级与顾客批准状态须以授权顾客代表书面文件为准。"
+  ].map((t,i)=>pxBox(40+i,0.45,3.98+i*0.68,12.43,0.6,{text:pxWrap(t,90,2),size:1050,color:PX_C.ink,bg:i%2?"F8FAFC":PX_C.white,border:PX_C.line}));
+  slides.push(pxBuildSlide("管理层摘要","Management Summary · "+today(),s1.concat(summary),2,N));
+
+  const s2=[pxSectionTitle(30,0.45,1.12,12.43,"项目总览与红黄绿灯（全部 "+total+" 项）")].concat(
+    pxTableOrEmpty(31,0.45,1.52,12.43,["编号","项目名称","顾客","当前门","完成率","PPAP 状态","计划 SOP","整体灯色"],
+      ps.map(p=>{ const st=projStats(p),l=sopLamp(p);
+        return [p.code,pxClip(p.name,16),pxClip(p.customer,12),st.current,st.pct+"%",p.ppap.result||"未提交",p.sop||"—",pxLampText(l)];
+      }),{maxRows:13,size:880,rowH:0.37,colW:[1.05,2.7,1.65,1.1,0.9,1.35,1.25,1.43],
+        rowBg:(i,r)=>String(r[7]).indexOf("红")===0?PX_C.dangerBg:(String(r[7]).indexOf("黄")===0?PX_C.warnBg:(i%2?"FFFFFF":"F8FAFC"))}));
+  slides.push(pxBuildSlide("项目清单","Project Portfolio · 门径与状态",s2,3,N));
+
+  const gateRows=GATES.map(g=>({g,ok:0,cond:0,wait:0,ret:0,no:0}));
+  ps.forEach(p=>GATES.forEach((g,i)=>{ const st=p.gates[g].status;
+    if(st==="已放行")gateRows[i].ok++; else if(st==="有条件放行")gateRows[i].cond++;
+    else if(st==="待人工确认")gateRows[i].wait++; else if(st==="退回")gateRows[i].ret++; else gateRows[i].no++;
+  }));
+  const verdict={}; ps.forEach(p=>p.checklist.forEach(c=>{verdict[c.verdict]=(verdict[c.verdict]||0)+1;}));
+  const s3=[pxSectionTitle(30,0.45,1.12,12.43,"六个质量门状态分布（项目数）")].concat(
+    pxTableOrEmpty(31,0.45,1.5,12.43,["门径","已放行","有条件放行","待人工确认","退回","未开始/进行中"],
+      gateRows.map(r=>[r.g+" · "+GATE_META[r.g].name,r.ok,r.cond,r.wait,r.ret,r.no]),{maxRows:6,size:950,rowH:0.42,colW:[4.03,1.6,1.8,1.8,1.2,2.0]}),
+    [pxSectionTitle(32,0.45,4.55,12.43,"43 项检查表判定分布（累计）"),
+     pxBox(33,0.45,4.98,12.43,0.52,{text:"是 "+(verdict["是"]||0)+"   ·   否 "+(verdict["否"]||0)+"   ·   待定 "+(verdict["待定"]||0)+"   ·   不适用 "+(verdict["不适用"]||0)+"   ·   合计 "+ps.reduce((a,p)=>a+p.checklist.length,0),
+       size:1150,bold:true,color:PX_C.navy,bg:PX_C.head,border:PX_C.line})]);
+  slides.push(pxBuildSlide("质量门与检查表","Gate Status & Checklist Verdict",s3,4,N));
+
+  const actions=ps.flatMap(p=>pxActList(p).map(a=>Object.assign({proj:p.code+" "+p.name},a)))
+    .filter(a=>a.status!=="已关闭").sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+  const risks=ps.flatMap(p=>(p.risks||[]).filter(r=>r.status!=="已关闭").map(r=>Object.assign({proj:p.code},r)))
+    .sort((a,b)=>((Number(b.s)||1)*(Number(b.p)||1))-((Number(a.s)||1)*(Number(a.p)||1)));
+  const s4=[pxSectionTitle(30,0.45,1.1,12.43,"未闭环措施台账（按截止日期排序，TOP 10）")].concat(
+    pxTableOrEmpty(31,0.45,1.45,12.43,["项目","来源/ID","门径","措施内容","责任人","截止日","状态"],
+      actions.map(a=>[pxClip(a.proj,14),a.src+" "+a.id,a.gate,pxClip(a.action,44),a.owner||"—",a.due||"—",a.status||"未闭环"]),
+      {maxRows:8,size:850,rowH:0.32,colW:[1.9,1.25,1.0,4.73,1.15,1.25,1.15]}),
+    [pxSectionTitle(32,0.45,4.75,12.43,"高风险登记（S×P ≥ 12，TOP 4）")],
+    pxTableOrEmpty(33,0.45,5.12,12.43,["项目","编号","风险描述","等级","应对措施","责任人","状态"],
+      risks.filter(r=>riskLevel(r.s,r.p)==="高").map(r=>[pxClip(r.proj,14),r.id,pxClip(r.desc,36),riskLevel(r.s,r.p)+" "+(Number(r.s)||1)*(Number(r.p)||1),pxClip(r.action,34),r.owner||"—",r.status]),
+      {maxRows:4,size:850,rowH:0.3,colW:[1.65,0.9,3.5,1.0,3.43,1.0,0.95]}));
+  slides.push(pxBuildSlide("措施与风险聚焦","Open Actions & High Risks",s4,5,N));
+
+  const milestones=ps.flatMap(p=>(p.timeline||[]).map(t=>Object.assign({proj:p.code},t)))
+    .filter(t=>t.status==="逾期"||t.status==="进行中").slice(0,12);
+  const sopMonths={}; ps.forEach(p=>{ if(p.sop){ const m=p.sop.slice(0,7); sopMonths[m]=(sopMonths[m]||0)+1; } });
+  const sopRows=Object.keys(sopMonths).sort().map(m=>[m,sopMonths[m],ps.filter(p=>p.sop&&p.sop.startsWith(m)).map(p=>p.code).join("、")]);
+  const s5=[pxSectionTitle(30,0.45,1.1,12.43,"SOP 月份分布")].concat(
+    pxTableOrEmpty(31,0.45,1.45,12.43,["计划 SOP 月份","项目数","项目代号"],sopRows,{maxRows:6,size:900,rowH:0.34,colW:[2.3,1.5,8.63]}),
+    [pxSectionTitle(32,0.45,4.05,12.43,"近期重点 / 逾期里程碑（TOP 7）")],
+    pxTableOrEmpty(33,0.45,4.4,12.43,["项目","里程碑任务","门径","计划开始","计划完成","责任人","状态"],
+      milestones.map(t=>[pxClip(t.proj,12),pxClip(t.name,30),t.gate||"—",t.planStart||"—",t.planEnd||"—",t.owner||"—",t.status]),
+      {maxRows:7,size:850,rowH:0.3,colW:[1.3,3.7,1.1,1.35,1.35,1.63,1.0],
+       rowBg:(i,r)=>r[6]==="逾期"?PX_C.dangerBg:(i%2?"FFFFFF":"F8FAFC")}));
+  slides.push(pxBuildSlide("SOP 与里程碑","SOP Distribution & Milestones",s5,6,N));
+
+  const tense=allResources();
+  tense.forEach(r=>{ r._score=resTensionScore(r,false); });
+  tense.sort((a,b)=>b._score-a._score);
+  const resRows=tense.filter(r=>r.status==="紧张"||r.status==="待落实"||r.load>=80||r._score>=70).slice(0,10);
+  const teamSum=ps.reduce((a,p)=>a+(p.team||[]).length,0), rasicSum=ps.reduce((a,p)=>a+(p.rasic&&p.rasic.rows||[]).length,0);
+  const s6=[pxSectionTitle(30,0.45,1.1,12.43,"资源池紧张项 TOP 10（状态 / 负荷 / 共享冲突综合评分）")].concat(
+    pxTableOrEmpty(31,0.45,1.45,12.43,["项目","资源名称","类别","状态","负荷","责任部门","时间窗","紧张分"],
+      resRows.map(r=>[pxClip(r._pcode+" "+r._pname,14),pxClip(r.name,20),r.cat||"—",r.status,(r.load||0)+"%",r.owner||"—",pxClip(r.window,12),r._score]),
+      {maxRows:8,size:850,rowH:0.32,colW:[1.95,2.5,1.35,1.0,0.85,1.4,2.13,1.25],
+       rowBg:(i,r)=>Number(r[7])>=85?PX_C.dangerBg:(Number(r[7])>=70?PX_C.warnBg:(i%2?"FFFFFF":"F8FAFC"))}),
+    [pxSectionTitle(32,0.45,4.62,12.43,"组织与沟通登记概览"),
+     pxBox(33,0.45,5.0,12.43,0.85,{text:"团队矩阵登记 "+teamSum+" 人 · RASIC 活动 "+rasicSum+" 行 · 客户沟通摘要 "+ps.reduce((a,p)=>a+(p.comms||[]).length,0)+" 条 · 资源条目 "+tense.length+" 项",
+       size:1100,bold:true,color:PX_C.navy,bg:PX_C.head,border:PX_C.line})]);
+  slides.push(pxBuildSlide("资源与组织","Resource Tension & Team",s6,7,N));
+
+  const recs=[];
+  if(waiting)recs.push("1. 优先完成 "+waiting+" 项质量门人工确认：按 GATE_STD_CHECKS 标准逐项核对后签字放行，避免Door状态滞留。");
+  if(overdue)recs.push("2. 处置 "+overdue+" 项逾期措施：落实单一责任人、修订截止日并附关闭证据，必要时升级至项目评审会。");
+  if(highRisk)recs.push("3. 对 "+highRisk+" 项未关闭高风险执行遏制与缓解跟踪，SOP 前完成 FMEA/控制计划回流更新。");
+  if(resRows.length)recs.push("4. 协调 "+resRows.length+" 项紧张/待落实资源（工装、量具、产能与关键供方），明确共享冲突优先级。");
+  if(lateM)recs.push("5. 复盘 "+lateM+" 项逾期里程碑，重排试生产、MSA/Ppk 与 PPAP 提交窗口，确保与顾客要求一致。");
+  if(total-ppapOk>0)recs.push("6. 跟踪 "+ (total-ppapOk) +" 个项目的 PPAP 批准状态，临时批准须限量限时并建立转正计划。");
+  recs.push("7. 下次例会前更新 SOP 时间轴灯色、客户沟通摘要与项目日志，保持证据链与路径登记同步。");
+  const s7=[pxSectionTitle(30,0.45,1.12,12.43,"管理结论与下一步行动")].concat(
+    recs.slice(0,7).map((t,i)=>pxBox(40+i,0.45,1.55+i*0.7,12.43,0.62,{text:pxWrap(t,92,2),size:1050,color:PX_C.ink,bg:i%2?"F8FAFC":PX_C.white,border:PX_C.line})),
+    [pxBox(55,0.45,6.72,12.43,0.32,{text:"口径：基于本机登记数据自动生成，不替代顾客书面批准与人工质量门签核。",size:900,color:PX_C.soft})]);
+  slides.push(pxBuildSlide("结论与行动计划","Conclusions & Next Steps",s7,8,N));
+  return slides;
+}
+function pxProjectSlides(p){
+  const st=projStats(p), N=9, code=p.code+" · "+p.name;
+  const tense=(p.resources||[]).map(r=>Object.assign({},r,{_score:resTensionScore(r,false)}));
+  const tenseN=tense.filter(r=>r.status==="紧张"||r.status==="待落实"||r._score>=70).length;
+  const highR=(p.risks||[]).filter(r=>riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭").length;
+  const slides=[];
+  slides.push(pxCover(code+" 项目进度报告",
+    "顾客："+(p.customer||"未填")+"   ·   PPAP 提交等级：Level "+(p.submitLevel||"3")+"   ·   计划 SOP："+(p.sop||"未定"),
+    ["门径状态："+GATES.map(g=>g+" "+p.gates[g].status).join(" / "),
+     "整体检查表完成率："+st.pct+"%（"+st.done+"/"+st.total+"） · 灯色："+pxLampText(sopLamp(p)),
+     "项目经理："+(p.manager||"未填")+"   ·   PPAP 状态："+(p.ppap&&p.ppap.result||"未提交"),
+     "依据：AIAG APQP 第 3 版 / PPAP 第 4 版 / IATF 16949；CSR 优先"]));
+  let s1=pxKpis([
+    {val:st.pct+"%",label:"检查表完成率",tone:st.pct===100?"ok":""},{val:st.unclosed,label:"未闭环措施",tone:st.unclosed?"warn":""},
+    {val:st.overdue,label:"逾期项",tone:st.overdue?"danger":""},{val:st.waiting,label:"待确认门径",tone:st.waiting?"warn":""},
+    {val:highR,label:"未关闭高风险",tone:highR?"danger":""},{val:tenseN,label:"紧张/待落实资源",tone:tenseN?"warn":""},
+    {val:(p.timeline||[]).length,label:"里程碑任务"},{val:(p.comms||[]).length,label:"客户沟通摘要"}
+  ],0.45,1.18,12.43);
+  s1.push(pxSectionTitle(30,0.45,3.58,12.43,"项目档案"));
+  const info=[["顾客",p.customer],["顾客零件号",p.code],["设计责任",p.designResp],["PPAP 提交等级","Level "+(p.submitLevel||"3")],
+    ["计划 SOP",p.sop||"—"],["项目经理",p.manager||"—"],["项目状态",p.status],["创建日期",p.created||"—"]];
+  s1.push(pxTable(31,0.45,3.98,12.43,1.7,["字段","内容","字段","内容"],
+    [0,2,4,6].map(i=>[info[i][0],info[i][1]||"—",info[i+1][0],info[i+1][1]||"—"]),{size:950,rowH:0.34,headerH:0.34,colW:[2.0,4.1,2.0,4.33]}));
+  s1.push(pxBox(32,0.45,5.82,12.43,0.8,{text:"顾客特定要求（CSR）："+pxWrap(p.csr||"无",88,2),size:1000,color:PX_C.ink,bg:PX_C.head,border:PX_C.line}));
+  slides.push(pxBuildSlide("项目档案与关键指标","Project Profile & KPIs · "+code,s1,2,N));
+
+  const gateRows=GATES.map(g=>{ const gs=gateStats(p,g),gd=p.gates[g];
+    return [g+" · "+GATE_META[g].name,gs.applicable,gs.pct+"%",gd.status,gd.confirmBy||"—",gd.confirmDate||"—",
+      (gd.artifacts.inputs||[]).length,(gd.artifacts.outputs||[]).length]; });
+  const s2=[pxSectionTitle(30,0.45,1.12,12.43,"六大质量门状态与产物登记")].concat(
+    pxTableOrEmpty(31,0.45,1.53,12.43,["门径","适用项","完成率","人工确认状态","确认人","确认日期","输入产物","输出产物"],
+      gateRows,{maxRows:6,size:920,rowH:0.46,colW:[3.13,1.0,1.0,1.75,1.55,1.35,1.32,1.33],
+       rowBg:(i,r)=>r[3]==="退回"?PX_C.dangerBg:(r[3]==="有条件放行"||r[3]==="待人工确认"?PX_C.warnBg:(i%2?"FFFFFF":"F8FAFC"))}),
+    [pxSectionTitle(32,0.45,4.95,12.43,"人工确认记录（最近 5 条）")],
+    pxTableOrEmpty(33,0.45,5.32,12.43,["门径","结论","确认人","日期","意见"],
+      (p.confirmations||[]).slice(-5).reverse().map(c=>[c.gate,c.result,c.by,c.date,pxClip(c.note,40)]),{maxRows:5,size:880,rowH:0.32,colW:[1.3,1.3,1.5,1.45,6.88]}));
+  slides.push(pxBuildSlide("质量门状态","Gate Status & Sign-off",s2,3,N));
+
+  const vd={}; p.checklist.forEach(c=>{vd[c.verdict]=(vd[c.verdict]||0)+1;});
+  const acts=pxActList(p).filter(a=>a.status!=="已关闭").sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+  const s3=[pxSectionTitle(30,0.45,1.1,12.43,"43 项检查表判定分布") ,
+    pxBox(31,0.45,1.48,12.43,0.48,{text:"是 "+(vd["是"]||0)+"   ·   否 "+(vd["否"]||0)+"   ·   待定 "+(vd["待定"]||0)+"   ·   不适用 "+(vd["不适用"]||0)+"   ·   合计 "+p.checklist.length,
+      size:1100,bold:true,color:PX_C.navy,bg:PX_C.head,border:PX_C.line}),
+    pxSectionTitle(32,0.45,2.18,12.43,"未闭环措施台账（检查表开口项 + 风险应对，按截止日排序）")].concat(
+    pxTableOrEmpty(33,0.45,2.55,12.43,["来源/ID","门径","检查项 / 风险","措施内容","责任人","截止日","状态"],
+      acts.map(a=>[a.src+" "+a.id,a.gate,pxClip(a.subject,26),pxClip(a.action,36),a.owner||"—",a.due||"—",a.status]),
+      {maxRows:11,size:850,rowH:0.34,colW:[1.45,1.0,3.0,4.35,1.2,1.25,1.18]}));
+  slides.push(pxBuildSlide("检查表开口项与措施","Open Checklist Items & Actions",s3,4,N));
+
+  const pp=p.ppap||{};
+  const ppRows=(TEMPLATES.find(t=>t.id==="T18")&&TEMPLATES.find(t=>t.id==="T18").preRows||[]).slice(0,10);
+  const s4=[pxSectionTitle(30,0.45,1.1,12.43,"PPAP 提交状态") ,
+    pxBox(31,0.45,1.48,12.43,0.72,{text:"提交结果："+(pp.result||"未提交")+"   ·   提交等级：Level "+(p.submitLevel||"3")+"   ·   临时批准限量："+(pp.limitQty||"—")+"   ·   到期日："+(pp.limitDate||"—")+"   ·   再提交日："+(pp.resubmit||"—"),
+      size:1000,bold:true,color:PX_C.navy,bg:(pp.result==="拒收"?PX_C.dangerBg:(pp.result==="临时批准"?PX_C.warnBg:PX_C.head)),border:PX_C.line}),
+    pxSectionTitle(32,0.45,2.45,12.43,"PPAP 18 项提交要求（Level 3 默认口径，顾客书面等级优先）")].concat(
+    pxTableOrEmpty(33,0.45,2.82,12.43,["序号","PPAP 要求","节号","等级","S/R/*"],
+      ppRows.map(r=>[r[0],r[1],r[2],r[3],r[4]]),{maxRows:10,size:920,rowH:0.33,colW:[1.0,7.0,1.8,1.3,1.33]}),
+    [pxBox(34,0.45,6.62,12.43,0.4,{text:"说明：S＝提交并保存；R＝保存；*＝要求时提交。提交等级须由授权顾客代表书面指定。",size:850,color:PX_C.soft})]);
+  slides.push(pxBuildSlide("PPAP 状态","PPAP Submission Status",s4,5,N));
+
+  const rs=(p.risks||[]).slice().sort((a,b)=>((Number(b.s)||1)*(Number(b.p)||1))-((Number(a.s)||1)*(Number(a.p)||1)));
+  const s5=[pxSectionTitle(30,0.45,1.1,12.43,"风险登记册（按 S×P 降序）")].concat(
+    pxTableOrEmpty(31,0.45,1.48,12.43,["编号","风险描述","门径","S","P","等级","应对措施","责任人","截止日","状态"],
+      rs.map(r=>[r.id,pxClip(r.desc,30),r.gate,r.s,r.p,riskLevel(r.s,r.p),pxClip(r.action,30),r.owner||"—",r.due||"—",r.status]),
+      {maxRows:12,size:830,rowH:0.34,colW:[0.85,3.25,1.0,0.42,0.42,0.7,3.55,1.0,1.09,0.65],
+       rowBg:(i,r)=>r[5]==="高"?PX_C.dangerBg:(r[5]==="中"?PX_C.warnBg:(i%2?"FFFFFF":"F8FAFC"))}));
+  slides.push(pxBuildSlide("风险登记册","Risk Register",s5,6,N));
+
+  const ms=(p.timeline||[]).slice(0,11);
+  const tr=tense.sort((a,b)=>b._score-a._score).slice(0,8);
+  const s6=[pxSectionTitle(30,0.45,1.1,12.43,"时间轴 / 里程碑任务")].concat(
+    pxTableOrEmpty(31,0.45,1.45,12.43,["任务名称","门径","计划开始","计划完成","实际完成","进度","状态"],
+      ms.map(t=>[pxClip(t.name,32),t.gate||"独立",t.planStart||"—",t.planEnd||"—",t.actEnd||"—",(t.progress||0)+"%",t.status]),
+      {maxRows:8,size:860,rowH:0.3,colW:[4.28,1.1,1.35,1.35,1.35,1.0,2.0],
+       rowBg:(i,r)=>r[6]==="逾期"?PX_C.dangerBg:(i%2?"FFFFFF":"F8FAFC")}),
+    [pxSectionTitle(32,0.45,4.42,12.43,"紧张 / 待落实资源 TOP 6")],
+    pxTableOrEmpty(33,0.45,4.78,12.43,["资源名称","类别","状态","负荷","责任部门","时间窗","紧张分"],
+      tr.map(r=>[pxClip(r.name,22),r.cat,r.status,(r.load||0)+"%",r.owner||"—",pxClip(r.window,14),r._score]),
+      {maxRows:6,size:840,rowH:0.28,colW:[3.0,1.4,1.1,0.9,1.65,2.73,1.65]}));
+  slides.push(pxBuildSlide("计划与资源","Timeline & Resources",s6,7,N));
+
+  const cms=(p.comms||[]).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,6);
+  const logs=(p.projectLog||[]).slice().reverse().slice(0,6);
+  const s7=[pxSectionTitle(30,0.45,1.1,12.43,"客户沟通摘要（非质量门，最近 6 条）")].concat(
+    pxTableOrEmpty(31,0.45,1.45,12.43,["日期","类型","重要","标题","沟通内容","行动/责任人"],
+      cms.map(c=>[c.date||"—",c.type||"—",c.important?"★":"",pxClip(c.title,20),pxClip(c.summary,42),pxClip((c.action||"")+" "+(c.owner||""),22)]),
+      {maxRows:6,size:840,rowH:0.33,colW:[1.15,1.05,0.6,2.65,4.9,2.08]}),
+    [pxSectionTitle(32,0.45,4.05,12.43,"项目日志（最近 6 条）")],
+    pxTableOrEmpty(33,0.45,4.42,12.43,["时间","模块","变更 / 确认内容","操作人"],
+      logs.map(l=>[l.time||"—",l.module||"—",pxClip(l.detail,66),l.by||"—"]),
+      {maxRows:6,size:840,rowH:0.33,colW:[1.8,1.5,7.28,1.85]}));
+  slides.push(pxBuildSlide("客户沟通与项目日志","Customer Communication & Project Log",s7,8,N));
+
+  const recs=[];
+  if(GATES.some(g=>p.gates[g].status==="退回"))recs.push("1. 存在门径退回，须先关闭退回原因并重新组织人工确认，不得进入下一门。");
+  if(st.waiting)recs.push("2. 完成 "+st.waiting+" 个待人工确认门径，按流程标准全项勾选后签署放行。");
+  if(st.unclosed)recs.push("3. 关闭 "+st.unclosed+" 项未闭环措施（逾期 "+st.overdue+" 项），逐项补齐责任人与证据路径。");
+  if(highR)recs.push("4. 针对 "+highR+" 项未关闭高风险落实遏制与永久措施，并回流更新 DFMEA/PFMEA/控制计划。");
+  if(tenseN)recs.push("5. 协调 "+tenseN+" 项紧张/待落实资源，重点排查工装、量具、产能与关键供方窗口。");
+  if(pp.result==="临时批准")recs.push("6. 临时批准须限量限时，按纠正计划跟踪转正并按规定再提交 PPAP。");
+  if(pp.result==="拒收")recs.push("6. PPAP 已拒收：围堵影响批次，查明不符合项后重新提交并取得顾客书面批准。");
+  if(!recs.length)recs.push("当前未发现硬阻塞与逾期开口项，按计划推进后续门径确认、PPAP 批准与量产移交。");
+  const s8=[pxSectionTitle(30,0.45,1.12,12.43,"结论与下一步行动")].concat(
+    recs.slice(0,7).map((t,i)=>pxBox(40+i,0.45,1.55+i*0.7,12.43,0.62,{text:pxWrap(t,92,2),size:1050,color:PX_C.ink,bg:i%2?"F8FAFC":PX_C.white,border:PX_C.line})),
+    [pxBox(55,0.45,6.72,12.43,0.32,{text:"口径：基于平台登记数据自动生成；产品/过程变更与 PPAP 提交以授权顾客代表书面处置为准。",size:900,color:PX_C.soft})]);
+  slides.push(pxBuildSlide("结论与行动计划","Conclusions & Next Steps",s8,9,N));
+  return slides;
+}
+function exportDashPptx(){
+  try{
+    const blob=pxPackPptx(pxDashSlides(),"APQP_PPAP 项目总体进度报告");
+    pxDownload(blob,"APQP_PPAP项目总体进度报告_"+today()+".pptx");
+    toast("已生成总体进度报告（PPTX，"+DB.projects.length+" 个项目）");
+  }catch(e){ toast("生成 PPTX 失败："+e.message); }
+}
+function exportProjectPptx(pid){
+  const p=DB.projects.find(x=>x.id===pid); if(!p){ toast("未找到项目"); return; }
+  try{
+    const blob=pxPackPptx(pxProjectSlides(p),(p.code||"")+" "+(p.name||"")+" 项目进度报告");
+    pxDownload(blob,"项目进度报告_"+(p.code||"未编号").replace(/[\\/:*?"<>|]/g,"_")+"_"+today()+".pptx");
+    toast("已生成项目进度报告（PPTX）："+(p.code||p.name));
+  }catch(e){ toast("生成 PPTX 失败："+e.message); }
+}
 
 renderDash(); renderCfg(); renderTools(); renderSidebar();
 </script>
