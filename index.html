@@ -150,6 +150,7 @@ td input,td select,td textarea{padding:4px 6px;font-size:12.5px}
 .modal{position:fixed;inset:0;background:rgba(15,30,50,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal.on{display:flex}
 .modal .box{background:#fff;border-radius:12px;padding:20px 22px;max-width:620px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.modal .box.wide{max-width:1080px}
 .modal h3{margin:0 0 14px;color:var(--navy);font-size:16px}
 .toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:60;display:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 /* collapsible sidebar layout */
@@ -414,6 +415,17 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
 
   <!-- 基础配置 -->
   <section class="view" id="view-cfg">
+    <div class="card" id="wiCard">
+      <h2>作业指导书（WI）· 平台使用说明<span class="badge info">WI-APQP-PPAP-001 V1.0</span><span class="spacer"></span>
+        <button class="sm primary" id="btnWiOpen">阅读作业指导书</button>
+        <button class="sm" id="btnWiPrint">打印 / 另存 PDF</button>
+        <button class="sm" id="btnWiDl">下载独立 HTML</button>
+      </h2>
+      <p class="sub">受控作业指导书，涵盖适用范围、详细操作步骤、状态判定规则、KPI 计算公式、流程示意图、数据备份与多设备云同步、合规边界及异常处理。可在线阅读、打印归档或下载独立 HTML / Markdown 文件。</p>
+      <div class="tw"><table class="small"><thead><tr><th>文件编号</th><th>版本</th><th>生效日期</th><th>适用范围</th><th>编制依据</th></tr></thead><tbody>
+        <tr><td><b>WI-APQP-PPAP-001</b></td><td>V1.0</td><td>2026-12-25</td><td>单用户单机版网页工具（含可选 GitHub 私有仓库多设备同步）</td><td class="sub">AIAG APQP 第 3 版 / PPAP 第 4 版 / AIAG-VDA FMEA / MSA / SPC / IATF 16949</td></tr>
+      </tbody></table></div>
+    </div>
     <div class="card">
       <h2>门径与检查表模板</h2>
       <p class="sub">内置 43 项检查表，与《汽车零部件项目经理APQP_PPAP检查表.xlsx》逐项一致；上传地址采用 A 方案（路径登记）。</p>
@@ -2820,7 +2832,7 @@ function renderCfg(){
 }
 
 function openModal(title,html){ document.getElementById("modalTitle").textContent=title; document.getElementById("modalBody").innerHTML=html; document.getElementById("modal").classList.add("on"); }
-function closeModal(){ document.getElementById("modal").classList.remove("on"); }
+function closeModal(){ document.getElementById("modal").classList.remove("on"); const _wb=document.querySelector("#modal .box"); if(_wb)_wb.classList.remove("wide"); }
 function openTemplate(id){
   const t=getTemplates().find(x=>x.id===id); if(!t)return;
   if(t.dataUrl){ downloadUploadedTemplate(id); return; }
@@ -3121,6 +3133,9 @@ document.getElementById("btnSopAuto").onclick=()=>{ DB.sopRange=null; save(); re
 document.getElementById("btnNewProj").onclick=()=>editProject(null);
 document.getElementById("btnTplUpload").onclick=()=>uploadTemplate(null);
 document.getElementById("btnTplRestoreAll").onclick=restoreAllTemplates;
+document.getElementById("btnWiOpen").onclick=openWi;
+document.getElementById("btnWiPrint").onclick=printWi;
+document.getElementById("btnWiDl").onclick=downloadWiHtml;
 document.getElementById("btnDashPptx").onclick=exportDashPptx;
 document.getElementById("modal").onclick=e=>{ if(e.target.id==="modal")closeModal(); };
 
@@ -3656,6 +3671,13 @@ function cloudPayload(c){
   try{ records=JSON.parse(localStorage.getItem(CLOUD_RECORDS_KEY)||"[]")||[]; }catch(e){}
   return {schema:"apqp-ppap-cloud-v1",updatedAt:new Date().toISOString(),device:c.deviceId,db:DB,records:records};
 }
+function cloudIsEmptyStub(payload){
+  if(!payload||!payload.db||!Array.isArray(payload.db.projects)) return false;
+  const noProjects=payload.db.projects.length===0;
+  const noRecords=!(payload.records&&payload.records.length);
+  const neverSynced=!payload.updatedAt||payload.device==="init";
+  return noProjects&&noRecords&&neverSynced;
+}
 function cloudStatus(){
   const c=cloudCfg(), btn=document.getElementById("btnCloud");
   const el=document.getElementById("cloudState");
@@ -3726,9 +3748,6 @@ async function cloudPull(silent,force){
   const c=cloudCfg();
   if(!c.token){ if(!silent)toast("请先配置 Token"); return false; }
   if(cloudBusy) return false;
-  if(c.localDirty&&!force&&!silent){
-    if(!confirm("本机有尚未推送的修改。拉取云端版本将覆盖本机数据，确认继续？")) return false;
-  }
   cloudBusy=true;
   try{
     const r=await cloudApi(c,"/contents/"+c.path.split("/").map(encodeURIComponent).join("/")+"?ref="+encodeURIComponent(c.branch));
@@ -3737,6 +3756,13 @@ async function cloudPull(silent,force){
     if(!r.ok) throw new Error(d.message||("HTTP "+r.status));
     const payload=JSON.parse(unb64utf8(d.content));
     if(!payload||!payload.db||!Array.isArray(payload.db.projects)) throw new Error("云端数据格式无效");
+    if(cloudIsEmptyStub(payload)){
+      if(!silent) toast("云端尚未初始化（空占位文件，0 个项目），已阻止拉取以保护本机数据；请先点「推送到云端」");
+      return false;
+    }
+    if(c.localDirty&&!force&&!silent){
+      if(!confirm("本机有尚未推送的修改。拉取云端版本将覆盖本机数据，确认继续？")) return false;
+    }
     dirtySuspend=true;
     try{
       save(payload.db);
@@ -3796,6 +3822,367 @@ async function cloudPush(silent,force){
   }catch(e){ if(!silent)toast("推送失败："+e.message); return false; }
   finally{ cloudBusy=false; }
 }
+/* ===== 作业指导书（WI）：APQP / PPAP 项目管理平台使用说明 ===== */
+const WI_META = {
+  no: "WI-APQP-PPAP-001", ver: "V1.0", date: "2026-12-25",
+  title: "APQP / PPAP 项目管理平台使用作业指导书",
+  scope: "单用户单机版网页工具（含可选 GitHub 私有仓库多设备同步）",
+  refs: "AIAG APQP 第 3 版、AIAG PPAP 第 4 版、AIAG & VDA FMEA、MSA 第 4 版、SPC 第 2 版、IATF 16949:2016"
+};
+const WI_CSS = `
+.wi-doc{color:#1e293b;font-size:13px;line-height:1.7}
+.wi-doc h1{font-size:22px;color:#16325c;margin:0 0 6px;line-height:1.35}
+.wi-doc h2{font-size:16px;color:#16325c;margin:22px 0 8px;padding-bottom:5px;border-bottom:2px solid #2b6cb0}
+.wi-doc h3{font-size:14px;color:#1e4e8c;margin:14px 0 6px}
+.wi-doc h4{font-size:13px;color:#334155;margin:10px 0 4px}
+.wi-doc p{margin:6px 0}
+.wi-doc ul,.wi-doc ol{margin:6px 0;padding-left:22px}
+.wi-doc li{margin:3px 0}
+.wi-doc table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+.wi-doc th,.wi-doc td{border:1px solid #cbd5e1;padding:5px 8px;text-align:left;vertical-align:top}
+.wi-doc th{background:#e8f0fa;color:#16325c;font-weight:600}
+.wi-doc tr:nth-child(even) td{background:#f8fafc}
+.wi-doc code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:11.5px;color:#0f3d6e}
+.wi-doc .wi-formula{background:#f1f6fc;border-left:3px solid #2b6cb0;padding:8px 12px;margin:8px 0;border-radius:0 6px 6px 0;font-family:Consolas,Monaco,monospace;font-size:12px}
+.wi-doc .wi-note{background:#fffbeb;border-left:3px solid #d97706;padding:8px 12px;margin:8px 0;border-radius:0 6px 6px 0}
+.wi-doc .wi-warn{background:#fef2f2;border-left:3px solid #dc2626;padding:8px 12px;margin:8px 0;border-radius:0 6px 6px 0}
+.wi-doc .wi-fig{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin:10px 0;background:#fff;overflow-x:auto}
+.wi-doc .wi-fig-cap{font-size:11.5px;color:#64748b;text-align:center;margin-top:6px}
+.wi-doc .wi-toc{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;columns:2;column-gap:24px}
+.wi-doc .wi-toc a{color:#1e4e8c;text-decoration:none;display:block;padding:2px 0;font-size:12px}
+.wi-doc .wi-meta{width:100%;border-collapse:collapse;font-size:12px}
+.wi-doc .wi-meta td{padding:5px 8px;border:1px solid #cbd5e1}
+.wi-doc .wi-meta td.k{background:#e8f0fa;font-weight:600;width:110px;color:#16325c}
+.wi-doc .wi-tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;background:#e8f0fa;color:#16325c;font-weight:600}
+@media print{.wi-doc{font-size:11px}.wi-doc h2{page-break-after:avoid}.wi-doc table,.wi-doc .wi-fig{break-inside:avoid}.no-print{display:none!important}}
+`;
+function wiFigMain(){
+  return '<div class="wi-fig"><svg viewBox="0 0 960 230" width="100%" style="min-width:760px" xmlns="http://www.w3.org/2000/svg">'+
+  '<rect x="0" y="0" width="960" height="230" fill="#ffffff"/>'+
+  '<text x="16" y="22" font-size="13" font-weight="700" fill="#16325c">图 1　APQP 端到端主流程（路径登记 A · 6 门人工确认 · PPAP 与 SOP 闭环）</text>'+
+  '<rect x="16" y="42" width="128" height="58" rx="7" fill="#e8f0fa" stroke="#2b6cb0"/>'+
+  '<text x="80" y="66" font-size="12" font-weight="700" text-anchor="middle" fill="#16325c">项目立项与档案</text>'+
+  '<text x="80" y="85" font-size="10.5" text-anchor="middle" fill="#475569">顾客/CSR/PPAP等级/SOP</text>'+
+  '<line x1="144" y1="71" x2="168" y2="71" stroke="#2b6cb0" stroke-width="2"/><path d="M168 71 l-7 -4 v8 z" fill="#2b6cb0"/>'+
+  ['Gate 0-1','Gate 2','Gate 3','Gate 4','Gate 5'].map((g,i)=>{
+    const x=172+i*154, names=['策划与启动','产品设计与开发','过程设计与开发','产品与过程确认','反馈评定与纠正'];
+    return '<rect x="'+x+'" y="36" width="136" height="74" rx="7" fill="#f1f6fc" stroke="#2b6cb0"/>'+
+      '<text x="'+(x+68)+'" y="58" font-size="12" font-weight="700" text-anchor="middle" fill="#16325c">'+g+'</text>'+
+      '<text x="'+(x+68)+'" y="76" font-size="10.5" text-anchor="middle" fill="#334155">'+names[i]+'</text>'+
+      '<text x="'+(x+68)+'" y="96" font-size="10" text-anchor="middle" fill="#64748b">输入/输出产物 + 检查表</text>'+
+      (i<4?'<line x1="'+(x+136)+'" y1="73" x2="'+(x+152)+'" y2="73" stroke="#2b6cb0" stroke-width="2"/><path d="M'+(x+152)+' 73 l-7 -4 v8 z" fill="#2b6cb0"/>':'');
+  }).join('')+
+  '<path d="M938 73 h10 v122 h-850" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>'+
+  '<rect x="16" y="140" width="290" height="66" rx="7" fill="#fffbeb" stroke="#d97706"/>'+
+  '<text x="161" y="163" font-size="12" font-weight="700" text-anchor="middle" fill="#92400e">逐门人工确认（系统不自动放行）</text>'+
+  '<text x="161" y="182" font-size="10.5" text-anchor="middle" fill="#78350f">勾选流程标准核对清单 → 放行 / 有条件放行 / 退回</text>'+
+  '<text x="161" y="197" font-size="10" text-anchor="middle" fill="#78350f">「放行」须硬阻塞清零；有条件放行须理由＋关闭计划</text>'+
+  '<rect x="326" y="140" width="290" height="66" rx="7" fill="#ecfdf5" stroke="#1f8a5b"/>'+
+  '<text x="471" y="163" font-size="12" font-weight="700" text-anchor="middle" fill="#14532d">PPAP 提交与批准（Level 1–5）</text>'+
+  '<text x="471" y="182" font-size="10.5" text-anchor="middle" fill="#166534">18 项提交要求登记 · PSW / 临时批准 / 拒收</text>'+
+  '<text x="471" y="197" font-size="10" text-anchor="middle" fill="#166534">等级由授权顾客代表书面指定，默认 Level 3</text>'+
+  '<rect x="636" y="140" width="308" height="66" rx="7" fill="#e8f0fa" stroke="#2b6cb0"/>'+
+  '<text x="790" y="163" font-size="12" font-weight="700" text-anchor="middle" fill="#16325c">SOP 与量产监控 · 复盘闭环</text>'+
+  '<text x="790" y="182" font-size="10.5" text-anchor="middle" fill="#334155">控制图 / OCAP / Cpk / LPA / ECN / 经验教训</text>'+
+  '<text x="790" y="197" font-size="10" text-anchor="middle" fill="#64748b">SOP 红黄绿灯与 PPTX 进度报告持续跟踪</text>'+
+  '<line x1="306" y1="173" x2="322" y2="173" stroke="#94a3b8" stroke-width="2"/><line x1="616" y1="173" x2="632" y2="173" stroke="#94a3b8" stroke-width="2"/>'+
+  '</svg><div class="wi-fig-cap">路径登记 A：产物原件存于企业受控路径，平台只登记路径与版本，形成证据闭环</div></div>';
+}
+function wiFigGate(){
+  return '<div class="wi-fig"><svg viewBox="0 0 960 305" width="100%" style="min-width:760px" xmlns="http://www.w3.org/2000/svg">'+
+  '<rect x="0" y="0" width="960" height="305" fill="#ffffff"/>'+
+  '<text x="16" y="22" font-size="13" font-weight="700" fill="#16325c">图 2　质量门确认决策流程（硬阻塞拦截 · 三档结论分流）</text>'+
+  '<rect x="340" y="38" width="280" height="44" rx="7" fill="#e8f0fa" stroke="#2b6cb0"/>'+
+  '<text x="480" y="65" font-size="12" font-weight="700" text-anchor="middle" fill="#16325c">填写确认结论 / 确认人 / 日期</text>'+
+  '<line x1="480" y1="82" x2="480" y2="104" stroke="#2b6cb0" stroke-width="2"/><path d="M480 104 l-4 -7 h8 z" fill="#2b6cb0"/>'+
+  '<polygon points="480,106 620,142 480,178 340,142" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>'+
+  '<text x="480" y="138" font-size="11.5" font-weight="700" text-anchor="middle" fill="#92400e">gateBlockers() 计算</text>'+
+  '<text x="480" y="155" font-size="10.5" text-anchor="middle" fill="#78350f">硬阻塞 = 0 ?</text>'+
+  '<line x1="340" y1="142" x2="210" y2="142" stroke="#dc2626" stroke-width="2"/><path d="M210 142 l7 -4 v8 z" fill="#dc2626"/>'+
+  '<text x="275" y="134" font-size="10.5" font-weight="700" text-anchor="middle" fill="#dc2626">否（存在硬阻塞）</text>'+
+  '<line x1="620" y1="142" x2="740" y2="142" stroke="#1f8a5b" stroke-width="2"/><path d="M740 142 l-7 -4 v8 z" fill="#1f8a5b"/>'+
+  '<text x="680" y="134" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f8a5b">是</text>'+
+  '<rect x="20" y="200" width="270" height="82" rx="7" fill="#fef2f2" stroke="#dc2626"/>'+
+  '<text x="155" y="222" font-size="12" font-weight="700" text-anchor="middle" fill="#991b1b">「放行」禁止点击</text>'+
+  '<text x="155" y="241" font-size="10.5" text-anchor="middle" fill="#7f1d1d">须改选「有条件放行」并填理由＋</text>'+
+  '<text x="155" y="257" font-size="10.5" text-anchor="middle" fill="#7f1d1d">关闭计划/责任人/限期，或关闭阻塞项</text>'+
+  '<text x="155" y="272" font-size="10" text-anchor="middle" fill="#7f1d1d">（或选择「退回」并填退回原因）</text>'+
+  '<rect x="310" y="200" width="330" height="82" rx="7" fill="#fffbeb" stroke="#d97706"/>'+
+  '<text x="475" y="222" font-size="12" font-weight="700" text-anchor="middle" fill="#92400e">逐条勾选流程标准核对清单</text>'+
+  '<text x="475" y="241" font-size="10.5" text-anchor="middle" fill="#78350f">通用 5 项 + 本门专项 3 项 + 结论附加 3 项</text>'+
+  '<text x="475" y="257" font-size="10.5" text-anchor="middle" fill="#78350f">未全部勾选 → 确认按钮禁用</text>'+
+  '<text x="475" y="272" font-size="10" text-anchor="middle" fill="#78350f">finalizeConfirm() 入口二次校验</text>'+
+  '<rect x="660" y="200" width="280" height="82" rx="7" fill="#ecfdf5" stroke="#1f8a5b"/>'+
+  '<text x="800" y="222" font-size="12" font-weight="700" text-anchor="middle" fill="#14532d">写入确认记录与审计快照</text>'+
+  '<text x="800" y="241" font-size="10.5" text-anchor="middle" fill="#166534">已放行 / 有条件放行 / 退回</text>'+
+  '<text x="800" y="257" font-size="10.5" text-anchor="middle" fill="#166534">阻塞项快照写入 confirmations</text>'+
+  '<text x="800" y="272" font-size="10" text-anchor="middle" fill="#166534">并同步写入「项目日志」</text>'+
+  '<path d="M340 142 L155 142 L155 196" fill="none" stroke="#dc2626" stroke-width="1.5"/><path d="M155 196 l-4 -7 h8 z" fill="#dc2626"/>'+
+  '<path d="M480 178 L475 196" fill="none" stroke="#d97706" stroke-width="1.5"/><path d="M475 196 l-4 -7 h8 z" fill="#d97706"/>'+
+  '<line x1="290" y1="241" x2="306" y2="241" stroke="#94a3b8" stroke-width="1.5"/><line x1="640" y1="241" x2="656" y2="241" stroke="#94a3b8" stroke-width="1.5"/>'+
+  '</svg><div class="wi-fig-cap">硬阻塞范围：「要求」项开口未闭环 / 未判定、本门输入或输出产物未登记路径；「指南」开口仅软提示</div></div>';
+}
+function wiFigCloud(){
+  return '<div class="wi-fig"><svg viewBox="0 0 960 215" width="100%" style="min-width:760px" xmlns="http://www.w3.org/2000/svg">'+
+  '<rect x="0" y="0" width="960" height="215" fill="#ffffff"/>'+
+  '<text x="16" y="22" font-size="13" font-weight="700" fill="#16325c">图 3　多设备云同步与空云端保护流程</text>'+
+  '<rect x="20" y="44" width="200" height="62" rx="7" fill="#e8f0fa" stroke="#2b6cb0"/>'+
+  '<text x="120" y="68" font-size="12" font-weight="700" text-anchor="middle" fill="#16325c">设备 A 修改数据</text>'+
+  '<text x="120" y="87" font-size="10.5" text-anchor="middle" fill="#475569">localStorage 本地优先</text>'+
+  '<rect x="270" y="44" width="210" height="62" rx="7" fill="#f1f6fc" stroke="#2b6cb0"/>'+
+  '<text x="375" y="68" font-size="12" font-weight="700" text-anchor="middle" fill="#16325c">自动推送（防抖 4.5s）</text>'+
+  '<text x="375" y="87" font-size="10.5" text-anchor="middle" fill="#475569">或手动「推送到云端」</text>'+
+  '<rect x="530" y="36" width="210" height="78" rx="7" fill="#ecfdf5" stroke="#1f8a5b"/>'+
+  '<text x="635" y="60" font-size="12" font-weight="700" text-anchor="middle" fill="#14532d">私有仓库 data/db.json</text>'+
+  '<text x="635" y="79" font-size="10.5" text-anchor="middle" fill="#166534">APQP-PPAP-Data (private)</text>'+
+  '<text x="635" y="97" font-size="10" text-anchor="middle" fill="#166534">SHA 冲突校验 + commit 历史</text>'+
+  '<rect x="790" y="44" width="150" height="62" rx="7" fill="#e8f0fa" stroke="#2b6cb0"/>'+
+  '<text x="865" y="68" font-size="12" font-weight="700" text-anchor="middle" fill="#16325c">设备 B / C</text>'+
+  '<text x="865" y="87" font-size="10.5" text-anchor="middle" fill="#475569">拉取同一份数据</text>'+
+  '<line x1="220" y1="75" x2="266" y2="75" stroke="#2b6cb0" stroke-width="2"/><path d="M266 75 l-7 -4 v8 z" fill="#2b6cb0"/>'+
+  '<line x1="480" y1="75" x2="526" y2="75" stroke="#2b6cb0" stroke-width="2"/><path d="M526 75 l-7 -4 v8 z" fill="#2b6cb0"/>'+
+  '<line x1="740" y1="75" x2="786" y2="75" stroke="#2b6cb0" stroke-width="2"/><path d="M786 75 l-7 -4 v8 z" fill="#2b6cb0"/>'+
+  '<rect x="20" y="136" width="450" height="60" rx="7" fill="#fffbeb" stroke="#d97706"/>'+
+  '<text x="245" y="158" font-size="11.5" font-weight="700" text-anchor="middle" fill="#92400e">冲突保护：远端 SHA 与上次同步不一致</text>'+
+  '<text x="245" y="178" font-size="10.5" text-anchor="middle" fill="#78350f">弹窗三选一：拉取云端最新 / 强制覆盖云端 / 取消（不静默覆盖）</text>'+
+  '<rect x="490" y="136" width="450" height="60" rx="7" fill="#fef2f2" stroke="#dc2626"/>'+
+  '<text x="715" y="158" font-size="11.5" font-weight="700" text-anchor="middle" fill="#991b1b">空云端保护：未初始化占位文件禁止拉取</text>'+
+  '<text x="715" y="178" font-size="10.5" text-anchor="middle" fill="#7f1d1d">0 项目 + 0 记录 + 未同步过 → 阻止覆盖本机，提示先推送</text>'+
+  '</svg><div class="wi-fig-cap">Token 仅存于各设备浏览器本地，不写入 HTML 源码，也不随全库 JSON 备份导出</div></div>';
+}
+function wiHtml(){
+  const M=WI_META;
+  return '<div class="wi-doc" id="wiDoc">'+
+  '<h1>'+M.title+'</h1>'+
+  '<p class="sub">文件编号：<b>'+M.no+'</b> · 版本：<b>'+M.ver+'</b> · 生效日期：<b>'+M.date+'</b> · 状态：受控发布</p>'+
+  '<table class="wi-meta"><tr><td class="k">文件编号</td><td>'+M.no+'</td><td class="k">版本 / 日期</td><td>'+M.ver+' / '+M.date+'</td></tr>'+
+  '<tr><td class="k">适用范围</td><td>'+M.scope+'</td><td class="k">责任岗位</td><td>汽车零部件项目经理（PM）、质量门评审人、项目成员</td></tr>'+
+  '<tr><td class="k">编制依据</td><td colspan="3">'+M.refs+'</td></tr>'+
+  '<tr><td class="k">文件性质</td><td colspan="3">本 WI 为平台操作与判定口径说明；不替代顾客书面批准、PSW 签核与人工质量门放行责任</td></tr></table>'+
+
+  '<h2>1　目的与适用范围</h2>'+
+  '<p>本作业指导书规定「APQP / PPAP 项目管理平台」的标准操作步骤、状态判定口径、KPI 计算公式与数据管理要求，用于统一多项目进度登记、质量门放行控制与 PPAP 证据闭环，避免因口径不一致导致管理层误判或带开口项放行。</p>'+
+  '<p>适用于单用户单机版网页工具：程序文件为单个 <code>index.html</code>，可通过本地双击打开或 GitHub Pages 网址访问；录入数据默认保存在本机浏览器 <code>localStorage</code>，可选同步至个人 GitHub 私有数据仓库。</p>'+
+
+  '<h2>2　术语与缩略语</h2>'+
+  '<table><thead><tr><th style="width:130px">术语</th><th>定义与平台口径</th></tr></thead><tbody>'+
+  ['<b>A 方案（路径登记）</b>｜实物产物原件存放在企业受控路径（PLM / 共享盘 / 顾客门户），平台仅登记路径、版本与说明，不上传原件，以此形成证据闭环。',
+   '<b>Gate 0-1 ～ Gate 5</b>｜APQP 第 3 版 6 个质量门节点：策划与启动、产品设计与开发、过程设计与开发、产品与过程确认、反馈评定与纠正；平台不自动放行，一律人工确认。',
+   '<b>43 项检查表</b>｜与《汽车零部件项目经理APQP_PPAP检查表.xlsx》逐项一致，每项标注「要求 / 指南」属性、主责与手册依据。',
+   '<b>要求 vs 指南</b>｜「要求」对应 shall / must，未闭环或未判定构成硬阻塞；「指南」对应 should / may / 注，开口项仅作软提示，不阻断放行。',
+   '<b>PPAP Level 1–5</b>｜提交与保留等级；由授权顾客代表书面指定，默认 Level 3，平台仅人工登记，不自动判定等级。',
+   '<b>CSR</b>｜Customer Specific Requirements，顾客特定要求；优先级高于通用手册，须在项目档案中登记。',
+   '<b>RASIC</b>｜R 负责执行、A 最终批准（唯一）、S 支持、I 知会、C 咨询；一人兼任标 A/R。',
+   '<b>SOP</b>｜Start of Production，量产启动日期；平台以计划 SOP 计算红黄绿灯与 SOP 时间轴。',
+   '<b>PSW / PPCN</b>｜零件提交保证书 / 零件提交保证变更通知；与 PPAP 批准状态联动登记。',
+   '<b>WI</b>｜Work Instruction，作业指导书；即本文件。'].map(s=>{const i=s.indexOf('｜');return '<tr><td>'+s.slice(0,i)+'</td><td>'+s.slice(i+1)+'</td></tr>';}).join('')+
+  '</tbody></table>'+
+
+  '<h2>3　系统架构与数据存储</h2>'+
+  '<table><thead><tr><th style="width:170px">存储对象</th><th>位置</th><th>说明</th></tr></thead><tbody>'+
+  '<tr><td>程序代码</td><td>GitHub 公开仓库 <code>LiuChao-1120/APQP-PPAP</code></td><td>GitHub Pages 地址：https://liuchao-1120.github.io/APQP-PPAP/ ；仅托管 <code>index.html</code>，不含业务数据</td></tr>'+
+  '<tr><td>主业务数据</td><td>本机浏览器 <code>localStorage</code> 键 <code>apqp_ppap_pm_v3</code></td><td>项目档案、6 门确认、43 项检查表、措施、PPAP、风险、里程碑、团队/RASIC、资源池、客户沟通、项目日志、替换后模板 <code>tplOverrides</code>、SOP 时间范围</td></tr>'+
+  '<tr><td>8D 报告记录</td><td><code>localStorage</code> 键 <code>apqp_8d_pm_records</code></td><td>项目管理版 D0–D8 报告，独立存储，云同步时与主数据一并打包</td></tr>'+
+  '<tr><td>云同步配置</td><td><code>localStorage</code> 键 <code>apqp_cloud_sync_v1</code></td><td>仅保存 Token、仓库、设备标识与上次 SHA；不写入源码，不随 JSON 备份导出</td></tr>'+
+  '<tr><td>云端副本（可选）</td><td>私有仓库 <code>LiuChao-1120/APQP-PPAP-Data</code> 的 <code>data/db.json</code></td><td>每次同步形成一次 commit，可回溯；本地存储仍为主存储，离线可用</td></tr></tbody></table>'+
+  '<div class="wi-note"><b>存储边界：</b>不同浏览器、不同网址（<code>file://</code> 与 <code>https://</code>）、不同设备的数据默认相互隔离；清理浏览器站点数据或未推送即换机将丢失数据。务必按第 10 章定期导出 JSON 备份。</div>'+
+
+  '<h2>4　操作流程总览</h2>'+ wiFigMain()+
+  '<p>标准顺序：新建项目档案 → Gate 0-1 登记输入/输出产物与检查表 → 逐门推进并人工确认 → Gate 4 完成 PPAP 提交与批准 → Gate 5 量产反馈与经验教训 → SOP 后持续监控。每一门前须先关闭硬阻塞项，系统通过核对清单落实「逐项勾选 + 人工签核」。</p>'+
+
+  '<h2>5　详细操作步骤</h2>'+
+  '<h3>5.1　导航与视图结构</h3>'+
+  '<table><thead><tr><th style="width:140px">一级视图</th><th>主要内容</th></tr></thead><tbody>'+
+  '<tr><td>项目总体进度</td><td>9 项 KPI、SOP 连续时间轴（红黄绿灯）、项目卡片、PM 管理概览表、一键生成总体进度报告（PPTX）</td></tr>'+
+  '<tr><td>分项目预览 · 当前项目 / 项目列表</td><td>点击左侧项目进入；含 14 个功能标签：总体进度预览、项目日志、门径详情、措施计划台账、变更日志、经验教训、PPAP 状态、时间轴/甘特、团队矩阵、RASIC 矩阵、风险登记册、门径评审包、客户沟通摘要（非质量门）</td></tr>'+
+  '<tr><td>资源池</td><td>随新建项目自动创建资源条目；紧张资源 TOP 8、负荷分布、状态结构、类别风险图表；可按项目筛选</td></tr>'+
+  '<tr><td>常用工具</td><td>聚焦式单工具视图；内嵌离线工具（AIAG-VDA FMEA、Frappe Gantt、项目管理版 8D、独立时间轴工具）+ 自定义外链；时间轴工具支持项目标签筛选，不跳转项目时间轴</td></tr>'+
+  '<tr><td>基础配置</td><td>门径与检查表模板、29 套实物模板库（上传替换/恢复）、云端同步、数据管理、本作业指导书（WI）</td></tr></tbody></table>'+
+  '<p>左侧菜单支持整体折叠与各子菜单独立收起；≤820px 视口自动切换为抽屉式侧栏。</p>'+
+
+  '<h3>5.2　新建项目与档案登记</h3>'+
+  '<ol><li>点击左侧「+ 新建项目」，填写项目代号、名称、顾客、设计责任（有/无设计责任）、CSR、PPAP 提交等级、计划 SOP、项目经理；项目状态选「进行中 / 已批准 / 暂停」。</li>'+
+  '<li>新建后系统自动生成 6 个质量门（初始均为「未开始」）、43 项检查表（判定均为「未开始」）、29 套模板映射、空白资源池与项目日志。</li>'+
+  '<li>PPAP 等级须以授权顾客代表书面指定为准；未指定时默认 Level 3，并在 CSR 中记录依据。</li>'+
+  '<li>修改项目档案后，切换项目或离开主视图时会弹出「xx内容被修改，是否保存」提示，确认后写入该项目独立的项目日志。</li></ol>'+
+
+  '<h3>5.3　门径作业（输入/输出产物 + 检查表）</h3>'+
+  '<ol><li>在门径进度条点击目标门，进入「门径详情」。</li>'+
+  '<li>按 <code>GATE_META</code> 登记本门输入与输出产物：填写上传地址（受控路径）、版本与备注；可「+ 添加产物」或删除。</li>'+
+  '<li>逐项判定本门检查表：可选「未开始 / 是 / 否 / 待定 / 不适用」。判定「否 / 待定」时系统自动生成开口措施，须到「措施计划台账」补充措施、责任人与截止日期。</li>'+
+  '<li>判定「是 / 不适用」时对应开口措施自动置为「已关闭」；若修改已放行或已获有条件放行门径的判定，该门状态自动回退为「待人工确认」。</li></ol>'+
+
+  '<h3>5.4　质量门人工确认</h3>'+
+  wiFigGate()+
+  '<ol><li>在「门径详情」底部填写确认结论（放行 / 有条件放行 / 退回）、确认人、确认日期与意见；选「有条件放行」或「退回」必须填写理由，前者还须填写「关闭计划与责任人 / 限期」；确认日期必填。</li>'+
+  '<li>点击「保存人工确认记录」后弹出流程标准核对清单：通用 5 项 + 本门专项 3 项 + 结论附加 3 项。<b>必须全部勾选</b>后确认按钮才可用。</li>'+
+  '<li>结论为「放行」时，若 <code>gateBlockers()</code> 返回任何硬阻塞，确认按钮保持禁用并列出具体阻塞项；仅允许改选「有条件放行」（填关闭计划）或「退回」，或先关闭阻塞项。</li>'+
+  '<li><code>finalizeConfirm()</code> 入口做二次校验，防止绕过界面直接调用；确认后写入 <code>confirmations</code>、阻塞项快照与「项目日志」。</li></ol>'+
+  '<div class="wi-warn"><b>硬阻塞定义（4 类）：</b>①「要求」项判定「否 / 待定」且措施未关闭；②「要求」项仍为「未开始」未判定；③本门输入产物未登记路径；④本门输出产物未登记路径。「指南」属性开口项仅作软提示。</div>'+
+
+  '<h3>5.5　PPAP 状态登记</h3>'+
+  '<p>在「PPAP 状态」标签登记提交等级、状态（<code>未提交 / 已批准 / 临时批准 / 拒收</code>）、PSW 与 18 项提交要求清单。状态为「临时批准」时须登记限量与限期，并登记重新提交安排；旧备份中的「批准」在加载时自动迁移为「已批准」。</p>'+
+
+  '<h3>5.6　计划、组织与风险管理</h3>'+
+  '<ul><li><b>时间轴/甘特：</b>登记里程碑任务（计划起止、实际起止、进度、责任人、状态、前置任务），支持在线编辑与甘特视图；里程碑按 <code>planEnd &lt;= 今天</code> 参与按时达成率统计。</li>'+
+  '<li><b>团队矩阵 / RASIC：</b>维护成员与活动矩阵，每行须恰有 1 个 A（或 A/R）且至少 1 个 R，系统实时校验并标出不合规行，可导出 CSV。</li>'+
+  '<li><b>风险登记册：</b>按 S（严重度）× P（发生频度）计算等级；描述与措施支持鼠标悬浮显示全文，可导出 CSV。</li>'+
+  '<li><b>门径评审包：</b>汇总本门输入/输出、检查表、开口项与人工确认记录，供评审会打印归档。</li>'+
+  '<li><b>客户沟通摘要（非质量门）：</b>记录邮件/会议/电话/重要通知，支持自定义标签、时间标签、筛选与 CSV 导出；不作为质量门放行条件。</li></ul>'+
+
+  '<h3>5.7　资源池与紧张度分析</h3>'+
+  '<p>新建项目自动创建资源池条目；资源状态为「可用 / 紧张 / 占用 / 待落实」，可登记负荷百分比、时间窗、成本与使用说明。可视化面板给出紧张资源 TOP 8、负荷分布、状态结构与类别风险；同名资源跨项目重复出现时按共享冲突加分。</p>'+
+
+  '<h3>5.8　常用工具与 8D 报告</h3>'+
+  '<p>工具采用聚焦视图：选择具体工具后仅显示当前工具内容。内置源码离线工具包括 AIAG-VDA FMEA（AP 表）、Frappe Gantt、独立时间轴工具（可加项目标签筛选）与<b>项目管理版 8D 报告</b>（D0–D8，覆盖适用门径、5W2H、围堵与永久措施台账、根因与逸出点、PFMEA/控制计划回流、PPAP/PPCN 批准、水平展开、ECN 与顾客签核，不含 IT 工单/服务器字段），支持多报告本地保存、离线 HTML 生成、打印与 CSV 模板下载。</p>'+
+
+  '<h3>5.9　一键生成 PPTX 进度报告</h3>'+
+  '<table><thead><tr><th style="width:140px">报告类型</th><th>入口</th><th>页数与内容</th></tr></thead><tbody>'+
+  '<tr><td>总体进度报告</td><td>项目总体进度页顶部</td><td>8 页：封面、管理层摘要（8 项 KPI）、项目清单、质量门与检查表、措施与风险聚焦、SOP 与里程碑、资源与组织、结论与行动计划</td></tr>'+
+  '<tr><td>单项目进度报告</td><td>分项目页标题栏</td><td>9 页：封面、项目档案与 8 项 KPI、六大质量门与确认记录、检查表与措施、PPAP 18 项、风险登记册、里程碑与资源、客户沟通与项目日志、结论与下一步行动</td></tr></tbody></table>'+
+  '<p>报告为 16:9 宽屏标准 <code>.pptx</code>，由内置纯 JS OOXML + ZIP 打包器离线生成，PowerPoint / WPS 可直接打开；长表格自动截断并标注「其余 X 项详见平台台账」。</p>'+
+
+  '<h3>5.10　基础配置：模板上传替换</h3>'+
+  '<p>29 套实物模板支持单套「上传替换 / 恢复」与「恢复全部默认」。CSV 自动解析表头与预设行（兼容平台导出格式、UTF-8/GB18030），仍可在线填写、下载 CSV、打印；Excel / Word / PDF / 图片等按原文件保存并直接下载原件。上限单文件 1.5 MB、全库 4.5 MB；替换记录存 <code>DB.tplOverrides</code>，随全库备份导出，且不误触发项目修改日志。</p>'+
+
+  '<h2>6　状态判定规则</h2>'+
+  '<h3>6.1　项目整体状态与 SOP 红黄绿灯（<code>sopLamp()</code>）</h3>'+
+  '<p>项目档案状态取「进行中 / 已批准 / 暂停」；<code>isApproved(p)</code> 判定为 <code>p.status === "已批准" || p.gates["Gate 5"].status === "已放行"</code>。整体灯色按「红灯优先 → 黄灯次之 → 否则绿灯」判定：</p>'+
+  '<table><thead><tr><th style="width:80px">灯色</th><th>触发条件（满足任一条）</th></tr></thead><tbody>'+
+  '<tr><td><span class="wi-tag" style="background:#fee2e2;color:#991b1b">红灯</span> 硬阻塞</td><td>项目状态「暂停」；任一门径「退回」；PPAP「拒收」；计划 SOP 已过且未批准</td></tr>'+
+  '<tr><td><span class="wi-tag" style="background:#fef3c7;color:#92400e">黄灯</span> 需跟踪</td><td>任一门径「有条件放行」；PPAP「临时批准」；存在「待人工确认」门径；存在未闭环措施或逾期措施；存在逾期里程碑；距计划 SOP ≤ 60 天且未批准、且 PPAP 非「已批准」</td></tr>'+
+  '<tr><td><span class="wi-tag" style="background:#d1fae5;color:#14532d">绿灯</span> 正常</td><td>上述红、黄条件均不满足。注意：PPAP「已批准」时解除 60 天倒计时黄灯，但开口项等预警仍保留</td></tr></tbody></table>'+
+
+  '<h3>6.2　质量门状态（6 种）</h3>'+
+  '<table><thead><tr><th style="width:110px">状态</th><th>产生方式与判定说明</th></tr></thead><tbody>'+
+  '<tr><td>未开始</td><td>新建项目时 6 门统一初始化为「未开始」。<b>当前版本未定义自动或手动的「未开始 → 进行中」触发动作</b>；当前门按「第一个非已放行门」定位，即使标为「未开始」亦可填写检查表与产物路径，但标签不会自动变化（Demo 中的「进行中」为种子数据预置）</td></tr>'+
+  '<tr><td>进行中</td><td>仅 Demo 种子数据预置，真实操作路径无自动入口</td></tr>'+
+  '<tr><td>待人工确认</td><td>修改检查表判定时，若该门原为「已放行」或「有条件放行」，自动回退至此状态</td></tr>'+
+  '<tr><td>已放行</td><td>人工确认结论「放行」，须硬阻塞为 0 且核对清单全勾选</td></tr>'+
+  '<tr><td>有条件放行</td><td>人工确认结论「有条件放行」，须填理由与关闭计划/责任人/限期，硬阻塞快照留痕</td></tr>'+
+  '<tr><td>退回</td><td>人工确认结论「退回」，须填理由；项目整体红灯，不得推进下一门</td></tr></tbody></table>'+
+  '<div class="wi-note"><b>检查表判定与措施状态（与门状态区分）：</b>检查表项判定为「未开始 / 是 / 否 / 待定 / 不适用」，其中「未开始」「否 / 待定且措施未关闭」计入门径硬阻塞；措施状态分「未闭环 / 已关闭」，逾期按 <code>截止日 &lt; 今天且未闭环</code> 判定。</div>'+
+
+  '<h3>6.3　其他对象状态判定</h3>'+
+  '<table><thead><tr><th style="width:140px">对象</th><th>判定规则</th></tr></thead><tbody>'+
+  '<tr><td>PPAP 批准状态</td><td>「未提交 / 已批准 / 临时批准 / 拒收」；旧值「批准」加载时自动迁移为「已批准」，徽标兼容旧值；「已批准」参与 KPI 与 SOP 60 天规则</td></tr>'+
+  '<tr><td>风险等级</td><td><code>v = S × P</code>；<code>v ≥ 12</code> 高、<code>6 ≤ v ≤ 11</code> 中、<code>v &lt; 6</code> 低；KPI 只统计「高」且状态 ≠「已关闭」</td></tr>'+
+  '<tr><td>RASIC 校验</td><td>每行恰 1 个 A（含 A/R）且至少 1 个 R 为通过；否则报「缺 A / 多个 A / 缺 R」</td></tr>'+
+  '<tr><td>资源紧张分</td><td><code>min(100, round(状态分 + 负荷% × 0.4 + 共享冲突18))</code>，状态分：待落实 45、紧张 35、占用 12、可用 0；色阶 ≥85 红、70–84 橙、50–69 黄、&lt;50 绿</td></tr>'+
+  '<tr><td>时间轴任务</td><td>状态枚举「未开始 / 进行中 / 已完成 / 逾期 / 阻塞」，可手工切换；里程碑默认 <code>milestone !== false</code></td></tr>'+
+  '<tr><td>云同步状态</td><td>「未配置 / 待同步 / 已同步」；<code>localDirty</code> 为 true 显示「待同步」；空占位云端（0 项目 + 0 记录 + 未同步过）禁止拉取覆盖</td></tr>'+
+  '<tr><td>未保存提示</td><td>项目/资源视图中修改数据后 <code>save()</code> 自动标记 <code>dirtyState</code>；跨项目或跨主视图跳转时提示「xx内容被修改，是否保存」，提供「保存并写入项目日志 / 放弃修改 / 取消跳转」；关闭页面触发 <code>beforeunload</code> 拦截</td></tr></tbody></table>'+
+
+  '<h2>7　KPI 与统计公式</h2>'+
+  '<h3>7.1　总体进度页 9 项 KPI</h3>'+
+  '<table><thead><tr><th style="width:150px">指标</th><th>计算公式</th><th>预警规则</th></tr></thead><tbody>'+
+  '<tr><td>项目总数</td><td><code>DB.projects.length</code></td><td>—</td></tr>'+
+  '<tr><td>在研项目</td><td><code>项目总数 − Gate 5 状态为「已放行」的项目数</code></td><td>—</td></tr>'+
+  '<tr><td>待人工确认门径</td><td><code>Σ 各项目中 status === "待人工确认" 的门径数</code></td><td>非零黄色提示</td></tr>'+
+  '<tr><td>未闭环措施</td><td><code>Σ 检查表中（判定「否/待定」且 actionStatus ≠ "已关闭"）的项数</code></td><td>—</td></tr>'+
+  '<tr><td>逾期预警</td><td><code>Σ 未闭环措施中 due &lt; 今天的项数</code></td><td>非零红色提示</td></tr>'+
+  '<tr><td>里程碑按时达成率（按到期）</td><td><code>已到期且按时完成 ÷ 已到期 × 100%</code>（详见 7.3）</td><td>&lt; 80% 黄色提示</td></tr>'+
+  '<tr><td>逾期里程碑</td><td><code>Σ 时间轴中 status === "逾期" 的任务数</code></td><td>非零红色提示</td></tr>'+
+  '<tr><td>逾期完成</td><td><code>Σ 已完成但 actEnd &gt; planEnd 的时间轴任务数</code>（全量，对应 <code>ms.overDone</code>）</td><td>非零红色提示</td></tr>'+
+  '<tr><td>未关闭高风险</td><td><code>Σ 风险等级「高」且 status ≠ "已关闭" 的条数</code></td><td>非零红色提示</td></tr></tbody></table>'+
+
+  '<h3>7.2　分项目 8 项 KPI 与检查表完成率</h3>'+
+  '<table><thead><tr><th style="width:150px">指标</th><th>计算公式</th></tr></thead><tbody>'+
+  '<tr><td>检查表完成率</td><td><code>判定「是」的项数 ÷（43 项 − 判定「不适用」的项数）× 100%</code>，四舍五入取整（<code>projStats().pct</code>）</td></tr>'+
+  '<tr><td>已放行门径</td><td><code>6 门中 status === "已放行" 的门数 / 6</code>（「有条件放行」不计入已放行）</td></tr>'+
+  '<tr><td>待人工确认 / 未闭环措施 / 逾期措施 / 逾期里程碑 / 未关闭高风险</td><td>口径同 7.1，统计范围限定为当前项目（措施逾期取「截止日 &lt; 今天」）</td></tr>'+
+  '<tr><td>客户沟通摘要</td><td><code>当前项目 comms.length</code>（非质量门登记量）</td></tr>'+
+  '<tr><td>单门完成率</td><td><code>本门判定「是」÷ 本门适用项数（排除「不适用」）× 100%</code>（<code>gateStats().pct</code>；无适用项时 0%）</td></tr></tbody></table>'+
+
+  '<h3>7.3　里程碑按时达成率（P0-3 统一口径）</h3>'+
+  '<div class="wi-formula">里程碑按时达成率（按到期） = dueOnTime ÷ due × 100%（四舍五入取整）<br>'+
+  'due = 里程碑集合中 planEnd 非空且 planEnd ≤ 今天 的任务数<br>'+
+  'dueOnTime = due 中 status === "已完成" 且 actEnd 非空、actEnd ≤ planEnd 的任务数</div>'+
+  '<p>里程碑集合指 <code>milestone === undefined || milestone === true</code> 的时间轴任务（未显式标注默认算里程碑）。分母为 0 时结果为 <code>null</code>，界面显示「—」而非 0%。同时单列 <code>dueOverDone</code>（已到期、已完成但 <code>actEnd &gt; planEnd</code>）与 <code>dueOpen</code>（已到期但状态 ≠「已完成」），避免按时率掩盖进度偏差。该口径统一用于总体 KPI、PM 概览表、时间轴底部统计及 PPTX 总体报告。</p>'+
+
+  '<h3>7.4　门径硬阻塞与资源紧张分公式</h3>'+
+  '<div class="wi-formula">hardBlockers = 「要求」项开口未闭环数 + 「要求」项未判定数 + 输入产物未登记路径数 + 输出产物未登记路径数<br>'+
+  '「放行」要求 hardBlockers = 0；hardBlockers &gt; 0 时仅允许「有条件放行」或「退回」<br>'+
+  'resTensionScore = min(100, round(状态分 + min(100, 负荷%) × 0.4 + (同名跨项目 ? 18 : 0)))</div>'+
+
+  '<h2>8　数据备份与多设备云同步</h2>'+ wiFigCloud()+
+  '<h3>8.1　本地备份（必做）</h3>'+
+  '<p>「基础配置 → 数据管理 → 导出全库备份（JSON）」生成 <code>APQP_PPAP_项目数据备份_YYYY-MM-DD.json</code>；建议每周导出一次并另存至网盘或本地文件夹。「导入备份」会覆盖当前全部数据，导入前先导出一份现有数据。</p>'+
+  '<h3>8.2　多设备同步（可选，方案 A）</h3>'+
+  '<ol><li>在 GitHub 生成 Fine-grained PAT：仅选仓库 <code>APQP-PPAP-Data</code>，权限仅勾「内容 / Contents：读和写」，有效期建议 90 天；中文界面「内容」即英文 Contents，且须先选仓库才出现该权限区块。</li>'+
+  '<li>各设备打开同一网址 → 基础配置 → 云端同步 → 粘贴 Token → 保存配置 → 测试连接（应提示「连接成功：LiuChao-1120/APQP-PPAP-Data（私有）」）。</li>'+
+  '<li>以数据最全的设备点「推送到云端」；其他设备点「从云端拉取」。之后可开启「修改后自动推送（防抖 4.5 秒）」。</li>'+
+  '<li>同步负载包含全库 <code>DB</code> 与 8D 报告记录；Token 仅存本机，不写入 HTML 源码，不随 JSON 备份导出。</li></ol>'+
+  '<div class="wi-warn"><b>两条纪律：</b>① 不要两台设备同时离线修改同一份数据，冲突时按弹窗选择「拉取云端最新 / 强制覆盖云端 / 取消」，强制覆盖会丢弃另一端未推送改动；② Token 等同私有仓库写权限，仅在本人可信设备填写，到期后重新生成替换即可，不影响云端数据。</div>'+
+  '<p><b>空云端保护：</b>若云端仍为未初始化占位文件（0 项目 + 0 记录 + 无同步时间或 <code>device === "init"</code>），「从云端拉取」会被拦截并提示先「推送到云端」，避免清空本机数据；手动、静默与冲突后拉取均不可绕过。</p>'+
+
+  '<h2>9　合规边界与注意事项</h2>'+
+  '<ol><li><b>人工确认不可绕过：</b>系统不自动放行任何质量门；「放行」须硬阻塞清零，「有条件放行」必须有可追溯的关闭计划与责任人/限期。</li>'+
+  '<li><b>要求与指南分离：</b>仅「要求」属性开口构成硬阻塞；「指南」开口作软提示，但 PM 应评估其对顾客交付的影响。</li>'+
+  '<li><b>PPAP 等级与批准：</b>平台仅登记顾客书面指定的等级与批准状态，不替代授权顾客代表签核；PSW 与临时批准条件须在受控路径归档。</li>'+
+  '<li><b>CSR 优先：</b>顾客特定要求优先于 AIAG / IATF 通用条款，须在项目档案与检查表备注中体现。</li>'+
+  '<li><b>单机数据风险：</b>清缓存、换浏览器、换机、无痕模式均会导致本地数据不可用；JSON 导出是脱离 GitHub 与 Token 的最终恢复手段。</li></ol>'+
+
+  '<h2>10　常见问题与异常处理</h2>'+
+  '<table><thead><tr><th style="width:210px">现象</th><th>原因与处理</th></tr></thead><tbody>'+
+  '<tr><td>打开线上网址后 Demo 或已录数据消失</td><td>多因拉取了未初始化的空云端占位文件。新版本已加空云端保护；若已发生，从最近 JSON 备份导入，或在另一台仍保留数据的设备「推送到云端」后再拉取。</td></tr>'+
+  '<tr><td>生成令牌时找不到 Contents（内容）</td><td>先在「存储库访问权限」选「仅选择存储库」并勾选 <code>APQP-PPAP-Data</code>，下方才会出现「仓库权限 → 内容（Contents）」，设为「读和写」。</td></tr>'+
+  '<tr><td>过门确认按钮始终禁用</td><td>检查两点：① 流程标准核对清单是否全部勾选；② 结论为「放行」时硬阻塞是否清零，若有阻塞改选「有条件放行」并填关闭计划，或先关闭措施与产物路径。</td></tr>'+
+  '<tr><td>里程碑按时达成率很低但与印象不符</td><td>按 P0-3 口径仅统计「已到期且按时完成」，逾期完成已单列。核查时间轴的实际完成日 <code>actEnd</code> 与计划完成日 <code>planEnd</code> 是否如实登记。</td></tr>'+
+  '<tr><td>替换模板后想恢复内置版本</td><td>基础配置 → 实物模板库 → 对应行「恢复」或「恢复全部默认」。替换记录存 <code>tplOverrides</code>，随全库备份导出。</td></tr>'+
+  '<tr><td>切换项目时提示内容被修改</td><td>平台检测到未提交的项目修改，按提示选择「保存并写入项目日志 / 放弃修改 / 取消跳转」，避免静默丢失。</td></tr></tbody></table>'+
+
+  '<h2>11　附录：文件控制与修订记录</h2>'+
+  '<table><thead><tr><th style="width:90px">版本</th><th style="width:110px">日期</th><th>修订说明</th></tr></thead><tbody>'+
+  '<tr><td>V1.0</td><td>2026-12-25</td><td>首次受控发布：覆盖平台全部视图、操作步骤、状态判定、KPI 公式、流程示意图、数据备份与云同步、合规边界与异常处理；与平台 P0-1～P0-3 口径及空云端保护保持一致。</td></tr></tbody></table>'+
+  '<p class="sub">编制：项目管理作业指导书 · 依据平台当前实现自动生成与维护 · 文件编号 '+M.no+' · '+M.ver+'</p>'+
+  '</div>';
+}
+function wiStandaloneHtml(){
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>'+WI_META.no+' '+WI_META.title+' '+WI_META.ver+'</title>'+
+    '<style>body{margin:0;padding:28px;background:#fff;font-family:"Microsoft YaHei","PingFang SC",Segoe UI,sans-serif;color:#1e293b}'+
+    '.wi-wrap{max-width:1080px;margin:0 auto}'+WI_CSS+'</style></head><body><div class="wi-wrap">'+wiHtml()+'</div></body></html>';
+}
+function openWi(){
+  const box=document.querySelector("#modal .box"); if(box)box.classList.add("wide");
+  openModal("作业指导书（WI）· "+WI_META.no+" "+WI_META.ver,
+    '<div class="row no-print" style="margin-bottom:10px;gap:8px">'+
+      '<button class="sm primary" onclick="printWi()">打印 / 另存 PDF</button>'+
+      '<button class="sm" onclick="downloadWiHtml()">下载独立 HTML</button>'+
+      '<button class="sm" onclick="downloadWiMd()">下载纯文本/Markdown</button>'+
+      '<button class="sm" onclick="closeWi()">关闭</button>'+
+      '<span class="spacer"></span><span class="sub">'+WI_META.no+' · '+WI_META.ver+' · '+WI_META.date+'</span>'+
+    '</div>'+wiHtml());
+}
+function closeWi(){
+  const box=document.querySelector("#modal .box"); if(box)box.classList.remove("wide");
+  closeModal();
+}
+function printWi(){
+  const w=window.open("","_blank");
+  if(!w){ toast("浏览器拦截了打印窗口，请先下载独立 HTML 后打印"); return; }
+  w.document.open(); w.document.write(wiStandaloneHtml()); w.document.close();
+  w.onload=()=>{ try{ w.focus(); w.print(); }catch(e){} };
+}
+function downloadWiHtml(){
+  const blob=new Blob([wiStandaloneHtml()],{type:"text/html;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=WI_META.no+"_"+WI_META.title+"_"+WI_META.ver+".html"; a.click(); URL.revokeObjectURL(a.href);
+  toast("已下载独立作业指导书 HTML（可离线阅读与打印）");
+}
+function downloadWiMd(){
+  const txt=wiHtml().replace(/<svg[\s\S]*?<\/svg>/g,"[流程示意图见独立 HTML 版或平台内阅读]")
+    .replace(/<br\s*\/?>/g,"\n").replace(/<\/(tr|p|h1|h2|h3|h4|li|div)>/g,"\n")
+    .replace(/<\/t[dh]>/g," | ").replace(/<[^>]+>/g,"")
+    .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/&nbsp;/g," ")
+    .replace(/\n{3,}/g,"\n\n").trim();
+  const blob=new Blob(["# "+WI_META.title+"\n\n文件编号："+WI_META.no+" · 版本："+WI_META.ver+" · 生效日期："+WI_META.date+"\n\n"+txt],{type:"text/markdown;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=WI_META.no+"_"+WI_META.title+"_"+WI_META.ver+".md"; a.click(); URL.revokeObjectURL(a.href);
+  toast("已下载作业指导书 Markdown 文本");
+}
+
 function cloudInit(){
   cloudForm();
   const c=cloudCfg();
