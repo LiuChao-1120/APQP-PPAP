@@ -620,7 +620,7 @@ const GATE_STD_CHECKS={
   "本门输出产物已按 APQP 要求形成并登记有效路径，版本受控",
   "本门检查表「要求」项已判定为「是」或经批准的「不适用」；「否/待定」项已生成措施、责任人与截止日期",
   "顾客特殊要求（CSR）与适用法规要求已识别并纳入本门交付物",
-  "已核对系统提示的阻塞项；如存在未闭环开口项，已按人工放行规则明确责任与处置"
+  "已核对系统提示的阻塞项，且无未处置的硬阻塞开口项"
  ],
  "Gate 0-1":[
   "顾客要求、合同、CSR 与类似件经验教训/保修数据已完成评审",
@@ -850,6 +850,7 @@ function makeProject(p){
   return o;
 }
 function normalizeProject(p){
+  if(p.ppap&&p.ppap.result==="批准") p.ppap.result="已批准";
   if(!p.timeline) p.timeline=[];
   if(!p.team) p.team=[];
   if(!p.rasic) p.rasic={rows:[],matrix:{},mode:"RASIC"};
@@ -904,7 +905,7 @@ function demoProjects(){
   p=makeProject({code:"DEMO-003",name:"空调压缩机支架",customer:"示例主机厂B",designResp:"有设计责任",
     csr:"提交等级3；全尺寸报告需CMM",submitLevel:"3",sop:dayOffset(-30),manager:"王工",status:"已批准",demo:true});
   GATES.forEach(g=>demoDone(p,g));
-  p.ppap={result:"批准",limitQty:"",limitDate:"",resubmit:""};
+  p.ppap={result:"已批准",limitQty:"",limitDate:"",resubmit:""};
   P.push(p);
 
   // 4. Gate3 退回、多个开口项（均未逾期）、PPAP 未提交
@@ -940,7 +941,7 @@ function demoProjects(){
   demoOpen(p,"Gate 5",3,"质量",dayOffset(-3));
   demoOpen(p,"Gate 5",4,"工程",dayOffset(22));
   p.gates["Gate 5"].status="进行中";
-  p.ppap={result:"批准",limitQty:"",limitDate:"",resubmit:""};
+  p.ppap={result:"已批准",limitQty:"",limitDate:"",resubmit:""};
   P.push(p);
   P.forEach(demoPMData);
   P.forEach(demoCommData);
@@ -1048,7 +1049,12 @@ function initDBExtras(d){
   if(!d.projectLogSchema) d.projectLogSchema=true;
 }
 function load(){
-  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){const d=JSON.parse(raw); if(d&&Array.isArray(d.projects)){d.projects.forEach(normalizeProject); initDBExtras(d); return d;}} }catch(e){}
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){const d=JSON.parse(raw); if(d&&Array.isArray(d.projects)){
+    const migrated=d.projects.some(p=>p.ppap&&p.ppap.result==="批准");
+    d.projects.forEach(normalizeProject); initDBExtras(d);
+    if(migrated){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(d)); }catch(e){} }
+    return d;
+  }} }catch(e){}
   const d={projects:demoProjects()}; initDBExtras(d);
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){}
   return d;
@@ -1144,6 +1150,39 @@ function gateStats(p,g){
   const pct=applicable.length?Math.round(done/applicable.length*100):0;
   return {total:list.length,applicable:applicable.length,done,open,unclosed,pct};
 }
+/* 门径阻塞项统一判定：硬阻塞禁止直接放行，仅允许「有条件放行」带处置计划推进 */
+function gateBlockers(p,g){
+  const gs=gateStats(p,g), st=p.gates[g];
+  const list=p.checklist.filter(c=>c.gate===g);
+  const req=list.filter(c=>c.attr==="要求"&&c.verdict!=="不适用");
+  const reqOpen=req.filter(c=>(c.verdict==="否"||c.verdict==="待定")&&c.actionStatus!=="已关闭").length;
+  const reqUndone=req.filter(c=>c.verdict==="未开始").length;
+  const missingIn=st.artifacts.inputs.filter(a=>!a.path.trim()).length;
+  const missingOut=st.artifacts.outputs.filter(a=>!a.path.trim()).length;
+  const gdOpen=list.filter(c=>c.attr!=="要求"&&(c.verdict==="否"||c.verdict==="待定")&&c.actionStatus!=="已关闭").length;
+  const hard=[];
+  if(reqOpen) hard.push(reqOpen+" 项「要求」检查表开口措施未关闭");
+  if(reqUndone) hard.push(reqUndone+" 项「要求」检查表尚未判定");
+  if(missingIn) hard.push(missingIn+" 项输入产物未登记上传地址");
+  if(missingOut) hard.push(missingOut+" 项输出产物未登记上传地址");
+  const soft=[];
+  if(gdOpen) soft.push(gdOpen+" 项「指南」开口项未关闭（软提示，不阻断放行）");
+  return {hard,soft,reqOpen,reqUndone,missingIn,missingOut,gdOpen,unclosed:gs.unclosed};
+}
+/* 里程碑统一口径：按到期按时达成率 = 已到期且按时完成的里程碑 ÷ 已到期里程碑 */
+function milestoneStats(list){
+  const t=today(), ms=(list||[]).filter(x=>x&&(x.milestone===undefined||x.milestone));
+  const due=ms.filter(x=>x.planEnd&&x.planEnd<=t);
+  const done=ms.filter(x=>x.status==="已完成");
+  const onTime=done.filter(x=>x.actEnd&&x.planEnd&&x.actEnd<=x.planEnd);
+  const overDone=done.filter(x=>x.actEnd&&x.planEnd&&x.actEnd>x.planEnd);
+  const dueOnTime=due.filter(x=>x.status==="已完成"&&x.actEnd&&x.planEnd&&x.actEnd<=x.planEnd);
+  const dueOverDone=due.filter(x=>x.status==="已完成"&&x.actEnd&&x.planEnd&&x.actEnd>x.planEnd);
+  const dueOpen=due.filter(x=>x.status!=="已完成");
+  return {total:ms.length,due:due.length,done:done.length,onTime:onTime.length,overDone:overDone.length,
+    dueOnTime:dueOnTime.length,dueOverDone:dueOverDone.length,dueOpen:dueOpen.length,
+    pct:due.length?Math.round(dueOnTime.length/due.length*100):null};
+}
 function projStats(p){
   const all=p.checklist.filter(c=>c.verdict!=="不适用");
   const done=all.filter(c=>c.verdict==="是").length;
@@ -1155,7 +1194,7 @@ function projStats(p){
   return {pct,done,total:all.length,unclosed,overdue,waiting,current};
 }
 function statusBadge(s){
-  const m={"已放行":"ok","有条件放行":"warn","待人工确认":"info","退回":"danger","进行中":"warn","未开始":"muted","已批准":"ok","未提交":"muted","临时批准":"warn","拒收":"danger","已关闭":"ok","未闭环":"danger"};
+  const m={"已放行":"ok","有条件放行":"warn","待人工确认":"info","退回":"danger","进行中":"warn","未开始":"muted","已批准":"ok","批准":"ok","未提交":"muted","临时批准":"warn","拒收":"danger","已关闭":"ok","未闭环":"danger"};
   return '<span class="badge '+(m[s]||"muted")+'">'+esc(s)+'</span>';
 }
 
@@ -1165,15 +1204,16 @@ function renderDash(){
   const unclosed=ps.reduce((a,p)=>a+projStats(p).unclosed,0);
   const overdue=ps.reduce((a,p)=>a+projStats(p).overdue,0);
   const approved=ps.filter(p=>p.gates["Gate 5"].status==="已放行").length;
-  const totalM=ps.reduce((a,p)=>a+(p.timeline||[]).length,0);
-  const doneM=ps.reduce((a,p)=>a+(p.timeline||[]).filter(t=>t.status==="已完成").length,0);
-  const lateM=ps.reduce((a,p)=>a+(p.timeline||[]).filter(t=>t.status==="逾期").length,0);
+  const allTL=ps.flatMap(p=>p.timeline||[]);
+  const ms=milestoneStats(allTL);
+  const lateM=allTL.filter(t=>t.status==="逾期").length;
   const highRisk=ps.reduce((a,p)=>a+(p.risks||[]).filter(r=>riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭").length,0);
-  const msPct=totalM?Math.round(doneM/totalM*100):0;
   document.getElementById("kpis").innerHTML=
     kpi(total,"项目总数","")+kpi(total-approved,"在研项目","")+kpi(waiting,"待人工确认门径","warn")+
     kpi(unclosed,"未闭环措施","")+kpi(overdue,"逾期预警","alert")+
-    kpi(msPct+"%","里程碑达成率","")+kpi(lateM,"逾期里程碑",lateM?"alert":"")+
+    kpi(ms.pct===null?"—":ms.pct+"%","里程碑按时达成率（按到期）",ms.pct!==null&&ms.pct<80?"warn":"")+
+    kpi(lateM,"逾期里程碑",lateM?"alert":"")+
+    kpi(ms.overDone,"逾期完成",ms.overDone?"alert":"")+
     kpi(highRisk,"未关闭高风险",highRisk?"alert":"");
 
   const cust=document.getElementById("fltCustomer"), old=cust.value;
@@ -1201,16 +1241,17 @@ function renderDash(){
 function renderPMOverview(){
   const ps=DB.projects;
   let h='<div class="tw"><table class="small"><thead><tr><th>项目</th><th class="c">团队人数</th><th class="c">RASIC 校验</th>'+
-    '<th class="c">里程碑</th><th class="c">已完成</th><th class="c">逾期</th><th class="c">达成率</th><th class="c">高风险</th></tr></thead><tbody>';
+    '<th class="c">里程碑(到期)</th><th class="c">按时</th><th class="c">逾期完成</th><th class="c">逾期</th><th class="c">按时达成率</th><th class="c">高风险</th></tr></thead><tbody>';
   ps.forEach(p=>{
-    const tl=p.timeline||[], done=tl.filter(t=>t.status==="已完成").length, late=tl.filter(t=>t.status==="逾期").length;
-    const pct=tl.length?Math.round(done/tl.length*100):0;
+    const tl=p.timeline||[], ms=milestoneStats(tl), late=tl.filter(t=>t.status==="逾期").length;
     const bad=rasicCheck(p).filter(c=>!c.ok).length;
     const hr=(p.risks||[]).filter(r=>riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭").length;
     h+='<tr><td><b>'+esc(p.code)+'</b> '+esc(p.name)+'</td><td class="c">'+(p.team||[]).length+'</td>'+
       '<td class="c">'+(bad?'<span class="badge danger">'+bad+' 行不合规</span>':'<span class="badge ok">通过</span>')+'</td>'+
-      '<td class="c">'+tl.length+'</td><td class="c">'+done+'</td><td class="c">'+(late?'<span class="badge danger">'+late+'</span>':'0')+'</td>'+
-      '<td class="c">'+pct+'%</td><td class="c">'+(hr?'<span class="badge danger">'+hr+'</span>':'0')+'</td></tr>';
+      '<td class="c">'+ms.total+'('+ms.due+')</td><td class="c">'+ms.dueOnTime+'</td>'+
+      '<td class="c">'+(ms.overDone?'<span class="badge danger">'+ms.overDone+'</span>':'0')+'</td>'+
+      '<td class="c">'+(late?'<span class="badge danger">'+late+'</span>':'0')+'</td>'+
+      '<td class="c">'+(ms.pct===null?'—':ms.pct+'%')+'</td><td class="c">'+(hr?'<span class="badge danger">'+hr+'</span>':'0')+'</td></tr>';
   });
   h+='</tbody></table></div>';
   const highs=[]; ps.forEach(p=>(p.risks||[]).forEach(r=>{ if(riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭") highs.push([p.code,r.id,r.desc,r.owner,r.due,r.status]); }));
@@ -1239,7 +1280,7 @@ function sopLamp(p){
   const approved=isApproved(p);
   const block=p.status==="暂停"||GATES.some(g=>p.gates[g].status==="退回")||p.ppap.result==="拒收"||(p.sop&&p.sop<today()&&!approved);
   if(block) return "r";
-  const cond=GATES.some(g=>p.gates[g].status==="有条件放行")||p.ppap.result==="临时批准"||s.waiting>0||s.unclosed>0||s.overdue>0||lateM>0||(days!==null&&days<=60&&!approved);
+  const cond=GATES.some(g=>p.gates[g].status==="有条件放行")||p.ppap.result==="临时批准"||s.waiting>0||s.unclosed>0||s.overdue>0||lateM>0||(days!==null&&days<=60&&!approved&&!(p.ppap&&p.ppap.result==="已批准"));
   return cond?"y":"g";
 }
 function renderSopTimeline(){
@@ -1662,15 +1703,11 @@ function downloadCSV(name,cols,rows){
 
 function renderGate(p){
   const g=curGate, m=GATE_META[g], gs=gateStats(p,g), st=p.gates[g];
-  const blockers=[];
-  if(gs.unclosed>0) blockers.push(gs.unclosed+" 项检查表开口措施未关闭");
-  const missingIn=st.artifacts.inputs.filter(a=>!a.path.trim()).length;
-  const missingOut=st.artifacts.outputs.filter(a=>!a.path.trim()).length;
-  if(missingIn) blockers.push(missingIn+" 项输入产物未登记上传地址");
-  if(missingOut) blockers.push(missingOut+" 项输出产物未登记上传地址");
+  const bk=gateBlockers(p,g), blockers=bk.hard.concat(bk.soft);
   let h='<h2>'+esc(g)+' · '+esc(m.name)+' '+statusBadge(st.status)+
     '<span class="spacer"></span><span class="sub">门径放行判据：'+esc(m.criterion)+'</span></h2>';
-  if(blockers.length) h+='<div class="note warn"><b>人工确认前请核对阻塞项：</b>'+blockers.join("；")+'。系统不自动放行；如确需推进，由确认人显式选择「有条件放行」并记录理由。</div>';
+  if(blockers.length) h+='<div class="note warn"><b>人工确认前请核对阻塞项：</b>'+blockers.join("；")+
+    '。系统不自动放行；「放行」须硬阻塞清零，如确需带条件推进，由确认人显式选择「有条件放行」并填写关闭计划与责任人。</div>';
 
   h+='<h3>① 输入产物（上传地址：路径登记）</h3>'+artTable(p,g,"inputs",st.artifacts.inputs);
   h+='<h3>② 输出产物（上传地址：路径登记）</h3>'+artTable(p,g,"outputs",st.artifacts.outputs);
@@ -1751,50 +1788,65 @@ function saveConfirm(){
         date=document.getElementById("cfDate").value, note=document.getElementById("cfNote").value.trim();
   if(result==="未确认"){ toast("请选择确认结论"); return; }
   if(!by){ toast("请填写确认人"); return; }
+  if(!date){ toast("请选择确认日期"); return; }
   if((result==="有条件放行"||result==="退回")&&!note){ toast("有条件放行或退回必须填写理由"); return; }
-  openGateChecklist(result,by,date,note);
+  openGateChecklist(result,by,date,note,"");
 }
-function openGateChecklist(result,by,date,note){
-  const p=DB.projects.find(x=>x.id===curProj), g=curGate, gs=gateStats(p,g), st=p.gates[g];
+function openGateChecklist(result,by,date,note,waive){
+  const p=DB.projects.find(x=>x.id===curProj), g=curGate;
   const extra=result==="有条件放行"?GATE_STD_CHECKS.cond:result==="退回"?GATE_STD_CHECKS.reject:[];
   const items=GATE_STD_CHECKS.common.concat(GATE_STD_CHECKS[g]||[],extra);
-  const blockers=[];
-  if(gs.unclosed>0) blockers.push(gs.unclosed+" 项检查表开口措施未关闭");
-  const mi=st.artifacts.inputs.filter(a=>!a.path.trim()).length, mo=st.artifacts.outputs.filter(a=>!a.path.trim()).length;
-  if(mi) blockers.push(mi+" 项输入产物未登记路径");
-  if(mo) blockers.push(mo+" 项输出产物未登记路径");
+  const bk=gateBlockers(p,g), blockers=bk.hard.concat(bk.soft), hardBlock=result==="放行"&&bk.hard.length>0;
   let h='<div class="note '+(blockers.length?"warn":"")+'"><b>'+esc(g)+' · '+esc(GATE_META[g].name)+'</b> · 结论：<b>'+esc(result)+'</b> · 确认人：'+esc(by)+
-    (blockers.length?'<br>阻塞项提示：'+esc(blockers.join("；"))+'。请逐项核对后确认。':'<br>当前无系统识别的阻塞项，仍须按流程标准逐项勾选确认。')+'</div>'+
-    '<div style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:6px 12px;margin-top:8px">';
+    (hardBlock?'<br><b>硬阻塞，禁止直接放行：</b>'+esc(bk.hard.join("；"))+'。请关闭阻塞项后再放行，或改选「有条件放行」并填写关闭计划与责任人。':
+      (blockers.length?'<br>阻塞项提示：'+esc(blockers.join("；"))+'。请逐项核对后确认。':'<br>当前无系统识别的阻塞项，仍须按流程标准逐项勾选确认。'))+'</div>';
+  if(result==="有条件放行"){
+    h+='<div style="margin-top:8px">'+fld("关闭计划与责任人 / 限期（有条件放行必填）",
+      "<input id='cfWaive' value='"+esc(waive||"")+"' placeholder='如：张工于 2026-12-31 前关闭 3 项产物路径' oninput='updateGateCheck()'>")+'</div>';
+  }
+  h+='<div style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:6px 12px;margin-top:8px">';
   items.forEach((t,i)=>{
     h+='<label class="gate-chk-item"><input type="checkbox" class="gate-chk" onchange="updateGateCheck()"> <span>'+(i+1)+'. '+esc(t)+'</span></label>';
   });
   h+='</div><div class="row" style="margin-top:10px"><span class="sub" id="gateChkStat">已勾选 0 / '+items.length+'</span><span class="spacer"></span>'+
-     '<button class="primary" id="btnGateConfirmGo" disabled onclick="finalizeConfirm()">'+(result==="退回"?"确认退回":"确认过门")+'（0/'+items.length+'）</button>'+
+     '<button class="primary" id="btnGateConfirmGo" disabled onclick="finalizeConfirm()">'+(hardBlock?"存在硬阻塞，不可直接放行":(result==="退回"?"确认退回":"确认过门")+'（0/'+items.length+'）')+'</button>'+
      '<button onclick="closeModal()">取消</button></div>';
-  window.__gateConfirmDraft={result,by,date,note,total:items.length};
+  window.__gateConfirmDraft={result,by,date,note,waive:waive||"",total:items.length,hardBlock,blockers};
   openModal("门径确认核对清单（按流程标准）",h);
+  updateGateCheck();
 }
 function updateGateCheck(){
   const boxes=[...document.querySelectorAll(".gate-chk")], n=boxes.filter(b=>b.checked).length;
   const d=window.__gateConfirmDraft, btn=document.getElementById("btnGateConfirmGo");
-  if(btn){ btn.disabled=n!==boxes.length; btn.textContent=(d&&d.result==="退回"?"确认退回":"确认过门")+"（"+n+"/"+boxes.length+"）"; }
+  const waiveEl=document.getElementById("cfWaive");
+  const waiveOk=!d||d.result!=="有条件放行"||(waiveEl&&waiveEl.value.trim().length>0);
+  if(btn){
+    btn.disabled=!!(d&&d.hardBlock)||n!==boxes.length||!waiveOk;
+    btn.textContent=(d&&d.hardBlock)?"存在硬阻塞，不可直接放行":
+      ((d&&d.result==="退回"?"确认退回":"确认过门")+"（"+n+"/"+boxes.length+"）");
+  }
   const s=document.getElementById("gateChkStat"); if(s)s.textContent="已勾选 "+n+" / "+boxes.length;
 }
 function finalizeConfirm(){
   const d=window.__gateConfirmDraft; if(!d)return;
   const boxes=[...document.querySelectorAll(".gate-chk")];
   if(boxes.some(b=>!b.checked)){ toast("请勾选全部核对项后再确认"); return; }
-  const p=DB.projects.find(x=>x.id===curProj), g=curGate, st=p.gates[g];
+  const p=DB.projects.find(x=>x.id===curProj), g=curGate, st=p.gates[g], bk=gateBlockers(p,g);
+  if(d.result==="放行"&&bk.hard.length){ toast("存在硬阻塞，不可直接放行；请改选「有条件放行」或关闭阻塞项后再确认"); return; }
+  const waiveEl=document.getElementById("cfWaive");
+  const waive=d.result==="有条件放行"?(waiveEl?waiveEl.value.trim():(d.waive||"")):"";
+  if(d.result==="有条件放行"&&!waive){ toast("有条件放行必须填写关闭计划与责任人/限期"); return; }
   st.status = d.result==="退回" ? "退回" : (d.result==="有条件放行" ? "有条件放行" : "已放行");
   st.confirmResult=d.result; st.confirmBy=d.by; st.confirmDate=d.date; st.confirmNote=d.note;
-  p.confirmations.push({gate:g,result:d.result,by:d.by,date:d.date,note:d.note,checked:boxes.length});
+  p.confirmations.push({gate:g,result:d.result,by:d.by,date:d.date,note:d.note,checked:boxes.length,
+    blockers:bk.hard.concat(bk.soft),waive});
   p.projectLog=p.projectLog||[];
   if(dirtyState&&dirtyState.pid===p.id){
     dirtyState.items.forEach(it=>p.projectLog.push({time:it.time,module:it.module,detail:it.detail,by:"当前用户"}));
     dirtyState=null; renderDirtyBanner();
   }
-  p.projectLog.push({time:nowStamp(),module:"门径确认",detail:g+" 人工确认结论："+d.result+(d.note?"（"+d.note+"）":""),by:d.by});
+  p.projectLog.push({time:nowStamp(),module:"门径确认",detail:g+" 人工确认结论："+d.result+(d.note?"（"+d.note+"）":"")+
+    (bk.hard.length?"；硬阻塞 "+bk.hard.length+" 项"+(waive?"，处置："+waive:""):""),by:d.by});
   dirtySuspend=true; save(); dirtySuspend=false;
   window.__gateConfirmDraft=null; closeModal();
   toast("已保存人工确认记录：" + d.result); renderProj();
@@ -1868,7 +1920,10 @@ function renderTimeline(p){
   });
   h+='</tbody></table></div>';
   const done=tl.filter(t=>t.status==="已完成").length, late=tl.filter(t=>t.status==="逾期").length;
-  h+='<div class="note">任务总数 '+tl.length+' · 已完成 '+done+' · 逾期 '+late+' · 里程碑按时达成率 '+(tl.length?Math.round(done/tl.length*100):0)+'%</div>';
+  const ms=milestoneStats(tl);
+  h+='<div class="note">任务总数 '+tl.length+' · 已完成 '+done+' · 逾期 '+late+' · 逾期完成 '+ms.overDone+
+    ' · 已到期里程碑 '+ms.due+'（按时 '+ms.dueOnTime+'、逾期完成 '+ms.dueOverDone+'、未闭环 '+ms.dueOpen+'）'+
+    ' · 里程碑按时达成率（按到期）'+(ms.pct===null?'—':ms.pct+'%')+'</div>';
   return h;
 }
 function setTL(i,k,v){ const p=DB.projects.find(x=>x.id===curProj); p.timeline[i][k]=v; save(); if(k==="status")renderProj(); }
@@ -2094,7 +2149,7 @@ function renderPPAP(p){
   const q=p.ppap;
   return '<div class="note">依据 PPAP 第四版：批准 / 临时批准 / 拒收（5.2）；临时批准须限量限时并跟踪转正；记录保存在用期＋1个日历年（第6部分）。</div>'+
     '<div class="formgrid">'+
-    fld("PPAP 批准状态","<select onchange='setPPAP(\"result\",this.value)'>"+["未提交","批准","临时批准","拒收"].map(v=>'<option'+(q.result===v?" selected":"")+'>'+v+'</option>').join("")+"</select>")+
+    fld("PPAP 批准状态","<select onchange='setPPAP(\"result\",this.value)'>"+["未提交","已批准","临时批准","拒收"].map(v=>'<option'+(q.result===v?" selected":"")+'>'+v+'</option>').join("")+"</select>")+
     fld("临时批准数量上限","<input value='"+esc(q.limitQty)+"' onchange='setPPAP(\"limitQty\",this.value)' placeholder='仅限临时批准'>")+
     fld("临时批准到期日","<input type='date' value='"+esc(q.limitDate)+"' onchange='setPPAP(\"limitDate\",this.value)'>")+
     fld("再提交 / 转正记录","<input value='"+esc(q.resubmit)+"' onchange='setPPAP(\"resubmit\",this.value)' placeholder='再次提交PPAP日期与结果'>")+
@@ -3276,10 +3331,9 @@ function pxDashSlides(){
   const allStats=ps.map(projStats);
   const waiting=allStats.reduce((a,s)=>a+s.waiting,0), unclosed=allStats.reduce((a,s)=>a+s.unclosed,0);
   const overdue=allStats.reduce((a,s)=>a+s.overdue,0);
-  const totalM=ps.reduce((a,p)=>a+(p.timeline||[]).length,0);
-  const doneM=ps.reduce((a,p)=>a+(p.timeline||[]).filter(t=>t.status==="已完成").length,0);
-  const lateM=ps.reduce((a,p)=>a+(p.timeline||[]).filter(t=>t.status==="逾期").length,0);
-  const msPct=totalM?Math.round(doneM/totalM*100):0;
+  const allTL=ps.flatMap(p=>p.timeline||[]);
+  const ms=milestoneStats(allTL);
+  const lateM=allTL.filter(t=>t.status==="逾期").length;
   const highRisk=ps.reduce((a,p)=>a+(p.risks||[]).filter(r=>riskLevel(r.s,r.p)==="高"&&r.status!=="已关闭").length,0);
   const ppapOk=ps.filter(p=>p.ppap&&p.ppap.result==="已批准").length;
   const lamps={r:0,y:0,g:0}; ps.forEach(p=>lamps[sopLamp(p)]++);
@@ -3291,14 +3345,14 @@ function pxDashSlides(){
   let s1=pxKpis([
     {val:total,label:"项目总数"},{val:total-approved,label:"在研项目"},
     {val:waiting,label:"待人工确认门径",tone:waiting?"warn":""},{val:unclosed,label:"未闭环措施",tone:unclosed?"warn":""},
-    {val:overdue,label:"逾期预警",tone:overdue?"danger":""},{val:msPct+"%",label:"里程碑达成率"},
+    {val:overdue,label:"逾期预警",tone:overdue?"danger":""},{val:ms.pct===null?"—":ms.pct+"%",label:"里程碑按时达成率(按到期)",tone:ms.pct!==null&&ms.pct<80?"warn":""},
     {val:lateM,label:"逾期里程碑",tone:lateM?"danger":""},{val:highRisk,label:"未关闭高风险",tone:highRisk?"danger":""}
   ],0.45,1.18,12.43);
   s1.push(pxSectionTitle(30,0.45,3.58,12.43,"总体判断"));
   const reds=ps.filter(p=>sopLamp(p)==="r").map(p=>p.code+" "+p.name);
   const summary=[
     "项目红黄绿分布：红灯 "+lamps.r+" 项、黄灯 "+lamps.y+" 项、绿灯 "+lamps.g+" 项；PPAP 已批准 "+ppapOk+" 项，Gate 5 已放行 "+approved+" 项。",
-    "质量门待确认 "+waiting+" 项、未闭环措施 "+unclosed+" 项（其中逾期 "+overdue+" 项），高风险未关闭 "+highRisk+" 项。",
+    "质量门待确认 "+waiting+" 项、未闭环措施 "+unclosed+" 项（逾期 "+overdue+" 项），高风险 "+highRisk+" 项；到期里程碑 "+ms.due+" 项中按时 "+ms.dueOnTime+"、逾期完成 "+ms.dueOverDone+"、未闭环 "+ms.dueOpen+"。",
     reds.length?("硬阻塞项目："+reds.join("；")+"。建议优先召开跨职能评审并明确解除条件。"):"当前无红灯硬阻塞项目，按计划推进门径确认与 PPAP 提交。",
     "报告仅反映平台登记数据；PPAP 提交等级与顾客批准状态须以授权顾客代表书面文件为准。"
   ].map((t,i)=>pxBox(40+i,0.45,3.98+i*0.68,12.43,0.6,{text:pxWrap(t,90,2),size:1050,color:PX_C.ink,bg:i%2?"F8FAFC":PX_C.white,border:PX_C.line}));
@@ -3341,16 +3395,19 @@ function pxDashSlides(){
   slides.push(pxBuildSlide("措施与风险聚焦","Open Actions & High Risks",s4,5,N));
 
   const milestones=ps.flatMap(p=>(p.timeline||[]).map(t=>Object.assign({proj:p.code},t)))
-    .filter(t=>t.status==="逾期"||t.status==="进行中").slice(0,12);
+    .map(t=>Object.assign({},t,{_state:t.status==="已完成"&&t.actEnd&&t.planEnd&&t.actEnd>t.planEnd?"逾期完成":t.status}))
+    .filter(t=>t._state==="逾期"||t._state==="逾期完成"||t._state==="进行中")
+    .sort((a,b)=>(a._state==="逾期完成"?0:(a._state==="逾期"?1:2))-(b._state==="逾期完成"?0:(b._state==="逾期"?1:2)))
+    .slice(0,12);
   const sopMonths={}; ps.forEach(p=>{ if(p.sop){ const m=p.sop.slice(0,7); sopMonths[m]=(sopMonths[m]||0)+1; } });
   const sopRows=Object.keys(sopMonths).sort().map(m=>[m,sopMonths[m],ps.filter(p=>p.sop&&p.sop.startsWith(m)).map(p=>p.code).join("、")]);
   const s5=[pxSectionTitle(30,0.45,1.1,12.43,"SOP 月份分布")].concat(
     pxTableOrEmpty(31,0.45,1.45,12.43,["计划 SOP 月份","项目数","项目代号"],sopRows,{maxRows:6,size:900,rowH:0.34,colW:[2.3,1.5,8.63]}),
-    [pxSectionTitle(32,0.45,4.05,12.43,"近期重点 / 逾期里程碑（TOP 7）")],
+    [pxSectionTitle(32,0.45,4.05,12.43,"近期重点 / 逾期与逾期完成里程碑（TOP 7）")],
     pxTableOrEmpty(33,0.45,4.4,12.43,["项目","里程碑任务","门径","计划开始","计划完成","责任人","状态"],
-      milestones.map(t=>[pxClip(t.proj,12),pxClip(t.name,30),t.gate||"—",t.planStart||"—",t.planEnd||"—",t.owner||"—",t.status]),
+      milestones.map(t=>[pxClip(t.proj,12),pxClip(t.name,30),t.gate||"—",t.planStart||"—",t.planEnd||"—",t.owner||"—",t._state]),
       {maxRows:7,size:850,rowH:0.3,colW:[1.3,3.7,1.1,1.35,1.35,1.63,1.0],
-       rowBg:(i,r)=>r[6]==="逾期"?PX_C.dangerBg:(i%2?"FFFFFF":"F8FAFC")}));
+       rowBg:(i,r)=>(r[6]==="逾期"||r[6]==="逾期完成")?PX_C.dangerBg:(i%2?"FFFFFF":"F8FAFC")}));
   slides.push(pxBuildSlide("SOP 与里程碑","SOP Distribution & Milestones",s5,6,N));
 
   const tense=allResources();
@@ -3373,7 +3430,7 @@ function pxDashSlides(){
   if(overdue)recs.push("2. 处置 "+overdue+" 项逾期措施：落实单一责任人、修订截止日并附关闭证据，必要时升级至项目评审会。");
   if(highRisk)recs.push("3. 对 "+highRisk+" 项未关闭高风险执行遏制与缓解跟踪，SOP 前完成 FMEA/控制计划回流更新。");
   if(resRows.length)recs.push("4. 协调 "+resRows.length+" 项紧张/待落实资源（工装、量具、产能与关键供方），明确共享冲突优先级。");
-  if(lateM)recs.push("5. 复盘 "+lateM+" 项逾期里程碑，重排试生产、MSA/Ppk 与 PPAP 提交窗口，确保与顾客要求一致。");
+  if(lateM||ms.overDone)recs.push("5. 复盘 "+lateM+" 项逾期里程碑与 "+ms.overDone+" 项逾期完成项，重排试生产、MSA/Ppk 与 PPAP 提交窗口，确保与顾客要求一致。");
   if(total-ppapOk>0)recs.push("6. 跟踪 "+ (total-ppapOk) +" 个项目的 PPAP 批准状态，临时批准须限量限时并建立转正计划。");
   recs.push("7. 下次例会前更新 SOP 时间轴灯色、客户沟通摘要与项目日志，保持证据链与路径登记同步。");
   const s7=[pxSectionTitle(30,0.45,1.12,12.43,"管理结论与下一步行动")].concat(
