@@ -156,7 +156,7 @@ td input,td select,td textarea{padding:4px 6px;font-size:12.5px}
 /* collapsible sidebar layout */
 .side-toggle{padding:5px 10px;font-size:15px;line-height:1}
 .layout{display:flex;min-height:calc(100vh - 56px)}
-.sidebar{width:242px;flex:none;background:#142844;color:#dbe7f5;display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);transition:width .18s;z-index:20;border-right:1px solid #0d1d33}
+.sidebar{width:258px;flex:none;background:#142844;color:#dbe7f5;display:flex;flex-direction:column;position:sticky;top:56px;height:calc(100vh - 56px);transition:width .18s;z-index:20;border-right:1px solid #0d1d33}
 body.side-collapsed .sidebar{width:58px}
 .side-scroll{flex:1;overflow-y:auto;padding:10px 8px}
 .side-group{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
@@ -174,11 +174,30 @@ body.side-collapsed .sidebar{width:58px}
 .side-proj .sp{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .side-proj .sq{font-size:10px;color:#8fb2d8;flex:none}
 .side-proj.on .sq{color:var(--navy2)}
+/* per-project function submenu */
+.side-proj-row{display:flex;align-items:center;gap:1px;border-radius:6px}
+.side-proj-row.on{background:#fff}
+.side-proj-row.on .side-proj{color:var(--navy);font-weight:700}
+.side-proj-row.on .side-proj .sq,.side-proj-row.on .side-caret{color:var(--navy2)}
+.side-proj-row .side-proj{width:auto;flex:1;min-width:0;padding-left:4px}
+.side-caret{background:transparent;border:none;color:#7ca3cd;cursor:pointer;font-size:10px;width:17px;height:24px;flex:none;padding:0;line-height:1;border-radius:4px;transition:transform .15s}
+.side-caret.open{transform:rotate(90deg)}
+.side-caret:hover{background:rgba(255,255,255,.12);color:#fff}
+.side-proj-row.on .side-caret:hover{background:rgba(20,40,68,.1);color:var(--navy)}
+.side-proj-sub{margin:1px 0 5px 19px;padding:2px 0 3px 6px;border-left:1px solid rgba(143,178,216,.3)}
+.side-tabgrp{font-size:10px;color:#7fa7d0;font-weight:700;padding:5px 7px 2px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-tabgrp:first-child{padding-top:2px}
+.side-tabitem{display:flex;align-items:center;gap:6px;width:100%;background:transparent;border:none;color:#bdd6ee;font-size:11.5px;padding:4px 8px;border-radius:5px;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
+.side-tabitem:hover{background:rgba(255,255,255,.1);color:#fff}
+.side-tabitem.on{background:rgba(255,255,255,.18);color:#fff;font-weight:700;box-shadow:inset 2px 0 0 #f6c76b}
+.side-tabitem .sp{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.side-tabitem .sq,.side-tabitem .lamp{margin-left:auto;flex:none}
+.side-tabitem .sq{font-size:10px;color:#8fb2d8}
 .side-add{background:transparent;border:1px dashed rgba(255,255,255,.28);color:#a8c5e4;font-size:11.5px;padding:4px 8px;border-radius:6px;width:100%;margin-top:4px}
 .side-add:hover{border-color:#fff;color:#fff}
 .side-foot{border-top:1px solid rgba(255,255,255,.1);padding:8px}
 .side-foot button{width:100%;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#dbe7f5;font-size:11.5px}
-body.side-collapsed .txt,body.side-collapsed .side-title span,body.side-collapsed .side-proj .sp,body.side-collapsed .side-proj .sq,body.side-collapsed .side-add,body.side-collapsed .side-foot{display:none}
+body.side-collapsed .txt,body.side-collapsed .side-title span,body.side-collapsed .side-proj .sp,body.side-collapsed .side-proj .sq,body.side-collapsed .side-proj-sub,body.side-collapsed .side-caret,body.side-collapsed .side-add,body.side-collapsed .side-foot{display:none}
 body.side-collapsed .side-item,body.side-collapsed .side-proj{justify-content:center;padding:8px 0}
 body.side-collapsed .sidebar{padding:0}
 main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
@@ -268,8 +287,8 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
   .hdr-tools{gap:4px;flex:none}
   .hdr-tools button{padding:4px 7px;font-size:11.5px;white-space:nowrap}
   .layout{display:block}
-  .sidebar{position:fixed;left:0;top:56px;height:calc(100vh - 56px);width:262px;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 18px rgba(0,0,0,.22);z-index:21}
-  body.side-collapsed .sidebar{width:262px}
+  .sidebar{position:fixed;left:0;top:56px;height:calc(100vh - 56px);width:272px;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 18px rgba(0,0,0,.22);z-index:21}
+  body.side-collapsed .sidebar{width:272px}
   body.mobile-side-open .sidebar{transform:translateX(0)}
   body.mobile-side-open #sideMask{display:block}
   .side-foot{display:none}
@@ -321,14 +340,9 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
     </div>
     <div class="side-group">
       <button class="side-item" data-view="proj" id="sideProjRoot" title="当前项目总体进度预览"><span class="ico">▤</span><span class="txt">分项目预览 · 当前项目</span></button>
-      <div class="side-title" data-sub="proj" onclick="toggleSub('proj')" title="点击收起/展开项目列表"><span class="caret">▾</span><span>项目列表（点击进入分项目预览）</span><span class="cnt" id="subCntProj"></span></div>
+      <div class="side-title" data-sub="proj" onclick="toggleSub('proj')" title="点击收起/展开项目列表；点击项目行左侧 ▸ 展开该项目功能菜单"><span class="caret">▾</span><span>项目列表（▸ 展开功能菜单）</span><span class="cnt" id="subCntProj"></span></div>
       <div class="side-sub" data-sub="proj" id="sideProjects"></div>
       <button class="side-add" id="btnSideNewProj">+ 新建项目</button>
-    </div>
-    <div class="side-group">
-      <button class="side-item" data-view="res" id="sideResRoot" title="资源池总览"><span class="ico">▣</span><span class="txt">资源池</span></button>
-      <div class="side-title" data-sub="res" onclick="toggleSub('res')" title="点击收起/展开项目资源池"><span class="caret">▾</span><span>项目资源池（随新建项目自动创建）</span><span class="cnt" id="subCntRes"></span></div>
-      <div class="side-sub" data-sub="res" id="sideRes"></div>
     </div>
     <div class="side-group">
       <button class="side-item" data-view="tools" id="sideToolsRoot" title="常用工具"><span class="ico">◇</span><span class="txt">常用工具</span></button>
@@ -347,6 +361,7 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
   <section class="view on" id="view-dash">
     <div class="row" id="dashReportBar" style="margin-bottom:12px">
       <button class="primary" id="btnDashPptx">一键生成总体进度报告（PPTX）</button>
+      <button id="btnDashRes">资源池总览</button>
       <span class="sub">汇总项目红黄绿灯、6 门状态、43 项检查表、未闭环措施、PPAP、风险与资源紧张项 · 离线生成，PowerPoint / WPS 可直接打开</span>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -1096,6 +1111,7 @@ function initDBExtras(d){
   if(!d.toolsData.fgView) d.toolsData.fgView="Week";
   if(d.sideCollapsed===undefined) d.sideCollapsed=false;
   if(!d.subCollapsed) d.subCollapsed={};
+  if(!d.sideProjOpen) d.sideProjOpen={};
   if(!d.projectLogSchema) d.projectLogSchema=true;
 }
 function load(){
@@ -1118,6 +1134,33 @@ function save(d){
   cloudOnLocalSave();
 }
 let curProj=null, curGate=null, curTab="gate", curView="dash";
+/* 分项目 13 个功能标签的统一定义：主标签栏与左侧项目子菜单共用；左侧「计划与组织」另附项目资源池直达入口 */
+function projActionCount(p){ return p.checklist.filter(c=>c.action).length+p.risks.filter(r=>r.action&&r.status!=="已关闭").length; }
+const SIDE_RES_TAB={k:"res",label:()=>"项目资源池"};
+const PROJ_TAB_GROUPS=[
+  {group:"项目预览",tabs:[
+    {k:"overview",label:()=>"总体进度预览"},
+    {k:"projectlog",label:p=>"项目日志 ("+(p.projectLog||[]).length+")"},
+    {k:"comm",label:p=>"客户沟通摘要 ("+(p.comms||[]).length+")"}
+  ]},
+  {group:"计划与组织",tabs:[
+    {k:"timeline",label:()=>"时间轴/甘特"},
+    {k:"team",label:()=>"团队矩阵"},
+    {k:"rasic",label:()=>"RASIC 矩阵"},
+    SIDE_RES_TAB
+  ]},
+  {group:"质量门作业",tabs:[
+    {k:"gate",label:()=>"门径详情"},
+    {k:"actions",label:p=>"措施计划台账 ("+projActionCount(p)+")"},
+    {k:"changelog",label:()=>"变更日志"},
+    {k:"lessons",label:()=>"经验教训"},
+    {k:"ppap",label:()=>"PPAP 状态"}
+  ]},
+  {group:"风险与评审",tabs:[
+    {k:"risks",label:()=>"风险登记册"},
+    {k:"pack",label:()=>"门径评审包"}
+  ]}
+];
 let curCommFilter={type:"",tag:"",q:"",important:false}, curToolId=null, curResProj=null;
 let fgInstance=null;
 
@@ -1441,10 +1484,36 @@ function renderAnalysis(){
   document.getElementById("analysisBody").innerHTML=h;
 }
 
+function sideProjIsOpen(pid){
+  const m=DB.sideProjOpen||{};
+  return m[pid]===undefined ? (pid===curProj) : !!m[pid];
+}
+function toggleProjMenu(pid,ev){
+  if(ev) ev.stopPropagation();
+  if(!DB.projects.some(p=>p.id===pid)) return;
+  DB.sideProjOpen=DB.sideProjOpen||{};
+  DB.sideProjOpen[pid]=!sideProjIsOpen(pid);
+  dirtySuspend=true; save(); dirtySuspend=false;
+  renderSidebar();
+}
+function openProjTab(pid,t){
+  const p=DB.projects.find(x=>x.id===pid); if(!p){ toast("项目不存在"); return; }
+  const act=()=>{
+    if(curProj!==pid){ curProj=pid; curGate=GATES.find(g=>p.gates[g].status!=="已放行")||GATES[0]; }
+    curTab=t;
+    DB.sideProjOpen=DB.sideProjOpen||{}; DB.sideProjOpen[pid]=true;
+    dirtySuspend=true; save(); dirtySuspend=false;
+    switchView("proj"); renderProj(); renderSidebar();
+  };
+  if(dirtyState&&(dirtyState.pid!==pid||curView!=="proj")){ guardNav(act); return; }
+  act();
+}
 function openProject(id){
   const p=DB.projects.find(x=>x.id===id); if(!p){ toast("项目不存在"); return; }
   if(dirtyState&&dirtyState.pid!==id){ guardNav(()=>openProject(id)); return; }
   curProj=id; curGate=GATES.find(g=>p.gates[g].status!=="已放行")||GATES[0]; curTab="gate";
+  DB.sideProjOpen=DB.sideProjOpen||{}; DB.sideProjOpen[id]=true;
+  dirtySuspend=true; save(); dirtySuspend=false;
   switchView("proj"); renderProj(); renderSidebar();
 }
 function sideProjRoot(){
@@ -1504,23 +1573,33 @@ function applySubCollapse(){
 function renderSidebar(){
   const lampName={r:"红灯",y:"黄灯",g:"绿灯"};
   document.getElementById("sideProjects").innerHTML=DB.projects.map(p=>{
-    const l=sopLamp(p), st=projStats(p);
-    return '<button class="side-proj'+(curProj===p.id?" on":"")+'" onclick="openProject(\''+p.id+'\')" title="'+esc(p.code)+' · '+esc(p.name)+' · '+lampName[l]+' · '+esc(st.current)+'">'+
-      '<i class="lamp '+l+'"></i><span class="sp">'+esc(p.code||"未编号")+' '+esc(p.name||"未命名")+'</span><span class="sq">'+esc(st.current)+'</span></button>';
-  }).join("")||'<div class="side-title" style="padding-left:16px">暂无项目</div>';
-  document.getElementById("sideRes").innerHTML=DB.projects.map(p=>{
+    const l=sopLamp(p), st=projStats(p), open=sideProjIsOpen(p.id);
     const rs=p.resources||[], wait=rs.filter(r=>r.status==="待落实").length, tense=rs.filter(r=>r.status==="紧张").length;
-    const mark=wait+tense?'<span class="sq" style="color:#d69e2e">'+wait+"/"+tense+'</span>':'<i class="lamp g"></i>';
-    return '<button class="side-proj'+(curResProj===p.id?" on":"")+'" onclick="openResProj(\''+p.id+'\')" title="'+esc(p.code)+' · '+esc(p.name)+' · 资源 '+rs.length+' 项（待落实 '+wait+' / 紧张 '+tense+'）">'+
-      '<span class="sp">'+esc(p.code||"未编号")+' '+esc(p.name||"未命名")+'</span>'+mark+'</button>';
-  }).join("")||'<div class="side-title" style="padding-left:16px">暂无项目资源池</div>';
+    const pid=esc(p.id), code=esc(p.code||"未编号"), name=esc(p.name||"未命名");
+    const rowOn=(curProj===p.id&&curView==="proj")||(curResProj===p.id&&curView==="res");
+    const row='<div class="side-proj-row'+(rowOn?" on":"")+'">'+
+      '<button class="side-caret'+(open?" open":"")+'" onclick="toggleProjMenu(\''+pid+'\',event)" title="'+(open?"收起":"展开")+' '+code+' 的功能菜单" aria-label="展开或收起项目功能菜单">▸</button>'+
+      '<button class="side-proj" onclick="openProject(\''+pid+'\')" title="'+code+' · '+name+' · '+lampName[l]+' · '+esc(st.current)+'">'+
+      '<i class="lamp '+l+'"></i><span class="sp">'+code+' '+name+'</span><span class="sq">'+esc(st.current)+'</span></button></div>';
+    const sub='<div class="side-proj-sub'+(open?"":" side-sub-hidden")+'">'+
+      PROJ_TAB_GROUPS.map(gr=>'<div class="side-tabgrp">'+esc(gr.group)+'</div>'+
+        gr.tabs.map(t=>{
+          const label=esc(t.label(p)), isRes=t.k==="res";
+          const on=isRes?(curView==="res"&&curResProj===p.id):(curProj===p.id&&curView==="proj"&&curTab===t.k);
+          const act=isRes?"openResProj(\'"+pid+"\')":"openProjTab(\'"+pid+"\',\'"+t.k+"\')";
+          const mark=isRes?(wait+tense?'<span class="sq" style="color:#d69e2e">'+wait+"/"+tense+'</span>':'<i class="lamp g"></i>'):'';
+          const tip=code+' '+name+' · '+esc(gr.group)+' · '+label+(isRes?'（待落实 '+wait+' / 紧张 '+tense+'）':'');
+          return '<button class="side-tabitem'+(on?" on":"")+'" onclick="'+act+'" title="'+tip+'"><span class="sp">'+label+'</span>'+mark+'</button>';
+        }).join("")
+      ).join("")+'</div>';
+    return row+sub;
+  }).join("")||'<div class="side-title" style="padding-left:16px">暂无项目</div>';
   const allTools=BUILTIN_TOOLS.concat(DB.customTools||[]);
   document.getElementById("sideTools").innerHTML=allTools.map(t=>
     '<button class="side-proj'+(curToolId===t.id?" on":"")+'" onclick="openTool(\''+t.id+'\')" title="'+esc(t.name)+'">'+
     '<span class="sq">'+esc(t.cat||"自定义")+'</span><span class="sp">'+esc(t.name.split("（")[0])+'</span></button>').join("");
-  const cProj=document.getElementById("subCntProj"), cRes=document.getElementById("subCntRes"), cTools=document.getElementById("subCntTools");
+  const cProj=document.getElementById("subCntProj"), cTools=document.getElementById("subCntTools");
   if(cProj)cProj.textContent=DB.projects.length;
-  if(cRes)cRes.textContent=DB.projects.length;
   if(cTools)cTools.textContent=allTools.length;
   applySubCollapse();
   setSideCollapsed(DB.sideCollapsed,false);
@@ -1547,30 +1626,16 @@ function renderProj(){
         '<div style="margin-top:5px">'+statusBadge(st)+(gs.unclosed?' <span class="badge danger">'+gs.unclosed+'</span>':"")+'</div></button>';
     }).join("")+'</div></div>';
 
-  const actCount=p.checklist.filter(c=>c.action).length+p.risks.filter(r=>r.action&&r.status!=="已关闭").length;
   h+='<div class="card">'+
-    '<div class="tabgroup"><span class="tlabel">项目预览</span><div class="tabs">'+
-    tab("overview","总体进度预览",curTab)+tab("projectlog","项目日志 ("+(p.projectLog||[]).length+")",curTab)+
-    '</div></div>'+
-    '<div class="tabgroup"><span class="tlabel">质量门作业</span><div class="tabs">'+
-    tab("gate","门径详情",curTab)+tab("actions","措施计划台账 ("+actCount+")",curTab)+
-    tab("changelog","变更日志",curTab)+tab("lessons","经验教训",curTab)+tab("ppap","PPAP 状态",curTab)+
-    '</div></div>'+
-    '<div class="tabgroup"><span class="tlabel">计划与组织</span><div class="tabs">'+
-    tab("timeline","时间轴/甘特",curTab)+tab("team","团队矩阵",curTab)+tab("rasic","RASIC 矩阵",curTab)+
-    '</div></div>'+
-    '<div class="tabgroup"><span class="tlabel">风险与评审</span><div class="tabs">'+
-    tab("risks","风险登记册",curTab)+tab("pack","门径评审包",curTab)+
-    '</div></div>'+
-    '<div class="tabgroup"><span class="tlabel">客户往来 · 非质量门</span><div class="tabs">'+
-    tab("comm","客户沟通摘要 ("+(p.comms||[]).length+")",curTab)+
-    '</div></div><div id="tabContent"></div></div>';
+    PROJ_TAB_GROUPS.map(gr=>'<div class="tabgroup"><span class="tlabel">'+esc(gr.group)+'</span><div class="tabs">'+
+      gr.tabs.filter(t=>t.k!=="res").map(t=>tab(t.k,t.label(p),curTab)).join("")+'</div></div>').join("")+
+    '<div id="tabContent"></div></div>';
   document.getElementById("projBody").innerHTML=h;
   renderTab(p);
 }
 function tab(k,label,cur){ return '<button class="'+(cur===k?"on":"")+'" onclick="pickTab(\''+k+'\')">'+label+'</button>'; }
-function pickGate(g){ curGate=g; curTab="gate"; renderProj(); }
-function pickTab(t){ curTab=t; renderProj(); }
+function pickGate(g){ curGate=g; curTab="gate"; renderProj(); renderSidebar(); }
+function pickTab(t){ curTab=t; renderProj(); renderSidebar(); }
 
 function renderTab(p){
   const el=document.getElementById("tabContent");
@@ -3066,7 +3131,6 @@ document.querySelectorAll(".side-item").forEach(b=>b.onclick=()=>{
   const v=b.dataset.view;
   const act=()=>{
     if(b.id==="sideProjRoot"){ sideProjRoot(); return; }
-    if(b.id==="sideResRoot"){ curResProj=null; curResFilter={cat:"",status:"",q:""}; renderSidebar(); }
     if(v==="tools"&&curToolId) curToolId=null;
     switchView(v);
     if(v==="dash")renderDash();
@@ -3137,6 +3201,10 @@ document.getElementById("btnWiOpen").onclick=openWi;
 document.getElementById("btnWiPrint").onclick=printWi;
 document.getElementById("btnWiDl").onclick=downloadWiHtml;
 document.getElementById("btnDashPptx").onclick=exportDashPptx;
+document.getElementById("btnDashRes").onclick=()=>{
+  const act=()=>{ curResProj=null; curResFilter={cat:"",status:"",q:""}; switchView("res"); renderRes(); renderSidebar(); };
+  if(dirtyState) guardNav(act); else act();
+};
 document.getElementById("modal").onclick=e=>{ if(e.target.id==="modal")closeModal(); };
 
 /* ===== 一键生成 PPTX 项目进度报告（纯 JS OOXML + ZIP store，零外部依赖） ===== */
@@ -3993,12 +4061,12 @@ function wiHtml(){
   '<h2>5　详细操作步骤</h2>'+
   '<h3>5.1　导航与视图结构</h3>'+
   '<table><thead><tr><th style="width:140px">一级视图</th><th>主要内容</th></tr></thead><tbody>'+
-  '<tr><td>项目总体进度</td><td>9 项 KPI、SOP 连续时间轴（红黄绿灯）、项目卡片、PM 管理概览表、一键生成总体进度报告（PPTX）</td></tr>'+
-  '<tr><td>分项目预览 · 当前项目 / 项目列表</td><td>点击左侧项目进入；含 14 个功能标签：总体进度预览、项目日志、门径详情、措施计划台账、变更日志、经验教训、PPAP 状态、时间轴/甘特、团队矩阵、RASIC 矩阵、风险登记册、门径评审包、客户沟通摘要（非质量门）</td></tr>'+
-  '<tr><td>资源池</td><td>随新建项目自动创建资源条目；紧张资源 TOP 8、负荷分布、状态结构、类别风险图表；可按项目筛选</td></tr>'+
+  '<tr><td>项目总体进度</td><td>9 项 KPI、SOP 连续时间轴（红黄绿灯）、项目卡片、PM 管理概览表、一键生成总体进度报告（PPTX）、资源池总览入口</td></tr>'+
+  '<tr><td>分项目预览 · 当前项目 / 项目列表</td><td>点击左侧项目行进入；点击项目行左侧「▸」展开/收起该项目的功能子菜单（按 4 组归类 13 个标签，另附「项目资源池」直达入口，共 14 项，点击直达对应页面，默认仅展开当前项目，展开状态可记忆）。顺序：项目预览（总体进度预览、项目日志、客户沟通摘要〔非质量门〕）→ 计划与组织（时间轴/甘特、团队矩阵、RASIC 矩阵、项目资源池）→ 质量门作业（门径详情、措施计划台账、变更日志、经验教训、PPAP 状态）→ 风险与评审（风险登记册、门径评审包）</td></tr>'+
+  '<tr><td>资源池（项目内入口）</td><td>不作为左侧独立分类菜单：逐项目入口位于「项目列表 ▸ 计划与组织 → 项目资源池」，行尾「待落实/紧张」计数与原资源池列表一致；跨项目总览由「项目总体进度 → 资源池总览」进入，含紧张资源 TOP 8、负荷分布、状态结构、类别风险图表与项目筛选</td></tr>'+
   '<tr><td>常用工具</td><td>聚焦式单工具视图；内嵌离线工具（AIAG-VDA FMEA、Frappe Gantt、项目管理版 8D、独立时间轴工具）+ 自定义外链；时间轴工具支持项目标签筛选，不跳转项目时间轴</td></tr>'+
   '<tr><td>基础配置</td><td>门径与检查表模板、29 套实物模板库（上传替换/恢复）、云端同步、数据管理、本作业指导书（WI）</td></tr></tbody></table>'+
-  '<p>左侧菜单支持整体折叠与各子菜单独立收起；≤820px 视口自动切换为抽屉式侧栏。</p>'+
+  '<p>左侧菜单支持整体折叠、各子菜单独立收起与逐项目功能菜单展开；≤820px 视口自动切换为抽屉式侧栏。</p>'+
 
   '<h3>5.2　新建项目与档案登记</h3>'+
   '<ol><li>点击左侧「+ 新建项目」，填写项目代号、名称、顾客、设计责任（有/无设计责任）、CSR、PPAP 提交等级、计划 SOP、项目经理；项目状态选「进行中 / 已批准 / 暂停」。</li>'+
