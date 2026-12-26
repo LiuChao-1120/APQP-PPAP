@@ -126,12 +126,6 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 .gnode .gn{font-size:11px;color:var(--ink-soft);font-weight:600}
 .gnode .gt{font-weight:700;font-size:13px;color:var(--navy);margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gnode .gp{font-size:11px;color:var(--ink-soft)}
-.tabgroup{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-.tlabel{font-size:11.5px;font-weight:700;color:var(--navy2);background:#e8eff8;padding:3px 9px;border-radius:5px;white-space:nowrap}
-.tabgroup .tabs{margin:0;border:none;flex:1}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
-.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--ink-soft)}
-.tabs button.on{border-bottom-color:var(--navy2);color:var(--navy);font-weight:700}
 .tabpane{display:none}.tabpane.on{display:block}
 
 /* tables */
@@ -307,7 +301,7 @@ main{flex:1;min-width:0;max-width:none;margin:0;padding:18px 22px}
   .modal .box{padding:14px;max-height:92vh}
   .toast{left:12px;right:12px;bottom:12px;text-align:center}
 }
-@media print{header,.sidebar,.pact,.hdr-tools,.tabs,.no-print{display:none!important}main{padding:0}.card{break-inside:avoid}}
+@media print{header,.sidebar,.pact,.hdr-tools,.no-print{display:none!important}main{padding:0}.card{break-inside:avoid}}
 </style>
 <style id="ossFgCss">
 /* Embedded MIT library: frappe/gantt v1.4.2 — https://github.com/frappe/gantt — Copyright (c) Frappe */
@@ -1134,7 +1128,7 @@ function save(d){
   cloudOnLocalSave();
 }
 let curProj=null, curGate=null, curTab="gate", curView="dash";
-/* 分项目 13 个功能标签的统一定义：主标签栏与左侧项目子菜单共用；左侧「计划与组织」另附项目资源池直达入口 */
+/* 分项目 13 个功能标签的统一定义：左侧项目子菜单与页面内切换共用；「计划与组织」另附项目资源池直达入口 */
 function projActionCount(p){ return p.checklist.filter(c=>c.action).length+p.risks.filter(r=>r.action&&r.status!=="已关闭").length; }
 const SIDE_RES_TAB={k:"res",label:()=>"项目资源池"};
 const PROJ_TAB_GROUPS=[
@@ -1626,14 +1620,10 @@ function renderProj(){
         '<div style="margin-top:5px">'+statusBadge(st)+(gs.unclosed?' <span class="badge danger">'+gs.unclosed+'</span>':"")+'</div></button>';
     }).join("")+'</div></div>';
 
-  h+='<div class="card">'+
-    PROJ_TAB_GROUPS.map(gr=>'<div class="tabgroup"><span class="tlabel">'+esc(gr.group)+'</span><div class="tabs">'+
-      gr.tabs.filter(t=>t.k!=="res").map(t=>tab(t.k,t.label(p),curTab)).join("")+'</div></div>').join("")+
-    '<div id="tabContent"></div></div>';
+  h+='<div class="card"><div id="tabContent"></div></div>';
   document.getElementById("projBody").innerHTML=h;
   renderTab(p);
 }
-function tab(k,label,cur){ return '<button class="'+(cur===k?"on":"")+'" onclick="pickTab(\''+k+'\')">'+label+'</button>'; }
 function pickGate(g){ curGate=g; curTab="gate"; renderProj(); renderSidebar(); }
 function pickTab(t){ curTab=t; renderProj(); renderSidebar(); }
 
@@ -4062,7 +4052,7 @@ function wiHtml(){
   '<h3>5.1　导航与视图结构</h3>'+
   '<table><thead><tr><th style="width:140px">一级视图</th><th>主要内容</th></tr></thead><tbody>'+
   '<tr><td>项目总体进度</td><td>9 项 KPI、SOP 连续时间轴（红黄绿灯）、项目卡片、PM 管理概览表、一键生成总体进度报告（PPTX）、资源池总览入口</td></tr>'+
-  '<tr><td>分项目预览 · 当前项目 / 项目列表</td><td>点击左侧项目行进入；点击项目行左侧「▸」展开/收起该项目的功能子菜单（按 4 组归类 13 个标签，另附「项目资源池」直达入口，共 14 项，点击直达对应页面，默认仅展开当前项目，展开状态可记忆）。顺序：项目预览（总体进度预览、项目日志、客户沟通摘要〔非质量门〕）→ 计划与组织（时间轴/甘特、团队矩阵、RASIC 矩阵、项目资源池）→ 质量门作业（门径详情、措施计划台账、变更日志、经验教训、PPAP 状态）→ 风险与评审（风险登记册、门径评审包）</td></tr>'+
+  '<tr><td>分项目预览 · 当前项目 / 项目列表</td><td>点击左侧项目行进入；功能切换统一由左侧项目子菜单承担（按 4 组归类 13 个标签，另附「项目资源池」直达入口，共 14 项，点击直达对应页面，默认仅展开当前项目，展开状态可记忆），分项目内容区不再重复显示横向标签栏。顺序：项目预览（总体进度预览、项目日志、客户沟通摘要〔非质量门〕）→ 计划与组织（时间轴/甘特、团队矩阵、RASIC 矩阵、项目资源池）→ 质量门作业（门径详情、措施计划台账、变更日志、经验教训、PPAP 状态）→ 风险与评审（风险登记册、门径评审包）</td></tr>'+
   '<tr><td>资源池（项目内入口）</td><td>不作为左侧独立分类菜单：逐项目入口位于「项目列表 ▸ 计划与组织 → 项目资源池」，行尾「待落实/紧张」计数与原资源池列表一致；跨项目总览由「项目总体进度 → 资源池总览」进入，含紧张资源 TOP 8、负荷分布、状态结构、类别风险图表与项目筛选</td></tr>'+
   '<tr><td>常用工具</td><td>聚焦式单工具视图；内嵌离线工具（AIAG-VDA FMEA、Frappe Gantt、项目管理版 8D、独立时间轴工具）+ 自定义外链；时间轴工具支持项目标签筛选，不跳转项目时间轴</td></tr>'+
   '<tr><td>基础配置</td><td>门径与检查表模板、29 套实物模板库（上传替换/恢复）、云端同步、数据管理、本作业指导书（WI）</td></tr></tbody></table>'+
