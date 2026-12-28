@@ -2227,7 +2227,7 @@ function renderActions(p){
   if(!list.length) return '<div class="empty">当前无措施计划。在门径检查表中将某项判定为「否 / 待定」，或在风险登记册中填写应对措施后，将自动汇总到此。</div>';
   return '<div class="note">统一归口：检查表开口项 '+chk.length+' 条 · 风险应对措施 '+rsk.length+' 条。按单一责任人＋截止日期＋关闭证据跟踪。</div>'+
     '<div class="tw"><table><thead><tr><th style="width:100px">来源</th><th style="width:50px">ID</th><th style="width:80px">门径</th><th>检查项 / 风险描述</th><th style="width:180px">措施内容</th>'+
-    '<th style="width:90px">责任人</th><th style="width:115px">截止日期</th><th style="width:95px">状态</th><th style="width:150px">关闭证据/路径</th></tr></thead><tbody>'+
+    '<th style="width:90px">责任人</th><th style="width:115px">截止日期</th><th style="width:95px">状态</th><th style="width:150px">关闭证据/路径</th><th style="width:66px">操作</th></tr></thead><tbody>'+
     list.map(x=>'<tr><td><span class="badge '+(x.type==="chk"?"info":"warn")+'">'+x.src+'</span></td><td class="c">'+esc(x.id)+'</td><td>'+esc(x.gate)+'</td><td class="sub">'+esc(x.subject)+'</td>'+
       '<td><textarea onchange="setAct(\''+x.id+'\',\'action\',this.value,\''+x.type+'\')">'+esc(x.action)+'</textarea></td>'+
       '<td><input value="'+esc(x.owner)+'" onchange="setAct(\''+x.id+'\',\'owner\',this.value,\''+x.type+'\')"></td>'+
@@ -2235,7 +2235,47 @@ function renderActions(p){
       '<td><select onchange="setAct(\''+x.id+'\',\'status\',this.value,\''+x.type+'\')">'+
         ["未闭环","进行中","已关闭"].map(v=>'<option'+(x.status===v?" selected":"")+'>'+v+'</option>').join("")+'</select></td>'+
       '<td><input value="'+esc(x.evidence)+'" placeholder="证据路径" onchange="setAct(\''+x.id+'\',\'evidence\',this.value,\''+x.type+'\')"></td>'+
+      '<td class="c"><button class="danger sm" onclick="askDelAct(\''+esc(x.id)+'\',\''+x.type+'\')" title="删除此措施计划行">删除</button></td>'+
     '</tr>').join("")+'</tbody></table></div>';
+}
+function askDelAct(id,type){
+  const p=DB.projects.find(x=>x.id===curProj); if(!p)return;
+  const obj=type==="risk"?(p.risks||[]).find(x=>x.id===id):p.checklist.find(x=>x.id===id);
+  if(!obj){ toast("措施来源记录不存在"); return; }
+  const chk=type!=="risk", verdict=chk?obj.verdict:"";
+  const tip=chk
+    ? '删除后将清空该检查项的措施内容、责任人、截止日期、状态与关闭证据'+
+      ((verdict==="否"||verdict==="待定")?'，并将检查表判定由「'+esc(verdict)+'」回退为「未开始」，以便重新判定':'')+'。'
+    : '删除后仅清空该风险条目的应对措施，风险登记记录本身保留。';
+  const h='<div class="note warn"><b>'+(chk?"检查表开口项":"风险应对措施")+' · '+esc(obj.gate||"")+'</b><br>'+
+    esc(chk?obj.item:obj.desc)+'</div>'+
+    '<div class="sub" style="margin-top:10px">措施内容：'+esc(obj.action||"")+'</div>'+
+    '<div class="note" style="margin-top:10px">'+tip+' 删除动作将写入「项目日志」留痕。</div>'+
+    '<div class="row" style="margin-top:14px"><button class="danger" id="btnDelActOk" onclick="confirmDelAct(\''+esc(id)+'\',\''+type+'\')">确认删除</button>'+
+    '<button onclick="closeModal()">取消</button></div>';
+  openModal("删除措施计划行 · 二次确认",h);
+}
+function confirmDelAct(id,type){
+  const p=DB.projects.find(x=>x.id===curProj); if(!p){ closeModal(); return; }
+  const chk=type!=="risk";
+  const obj=chk?p.checklist.find(x=>x.id===id):(p.risks||[]).find(x=>x.id===id);
+  if(!obj){ closeModal(); toast("措施来源记录不存在"); return; }
+  const subject=chk?obj.item:obj.desc, gate=obj.gate||"";
+  const verdictBefore=chk?obj.verdict:"";
+  if(chk){
+    obj.action=""; obj.actionOwner=""; obj.due=""; obj.actionStatus=""; obj.closeEvidence="";
+    if(verdictBefore==="否"||verdictBefore==="待定") obj.verdict="未开始";
+    const g=p.gates[gate];
+    if(g&&(g.status==="已放行"||g.status==="有条件放行")) g.status="待人工确认";
+  }else{
+    obj.action="";
+  }
+  p.projectLog=p.projectLog||[];
+  p.projectLog.push({time:nowStamp(),module:"措施计划删除",
+    detail:(chk?"删除检查表开口措施 ":"删除风险应对措施 ")+gate+" · "+subject+
+      ((verdictBefore==="否"||verdictBefore==="待定")?"（判定由「"+verdictBefore+"」回退为「未开始」）":"")});
+  closeModal(); save(); renderProj(); renderSidebar();
+  toast("措施计划行已删除并记录项目日志");
 }
 function setAct(id,k,v,type){
   const p=DB.projects.find(x=>x.id===curProj);
@@ -4097,7 +4137,8 @@ function wiHtml(){
   '<ol><li>在门径进度条点击目标门，进入「门径详情」。</li>'+
   '<li>按 <code>GATE_META</code> 登记本门输入与输出产物：填写上传地址（受控路径）、版本与备注；可「+ 添加产物」或删除。</li>'+
   '<li>逐项判定本门检查表：可选「未开始 / 是 / 否 / 待定 / 不适用」。判定「否 / 待定」时系统自动生成开口措施，须到「措施计划台账」补充措施、责任人与截止日期。</li>'+
-  '<li>判定「是 / 不适用」时对应开口措施自动置为「已关闭」；若修改已放行或已获有条件放行门径的判定，该门状态自动回退为「待人工确认」。</li></ol>'+
+  '<li>判定「是 / 不适用」时对应开口措施自动置为「已关闭」；若修改已放行或已获有条件放行门径的判定，该门状态自动回退为「待人工确认」。</li>'+
+  '<li>若检查表误判为「否 / 待定」而自动生成了措施行，可在「措施计划台账」对应行点击「删除」并经二次确认：清空该检查项的措施内容、责任人、截止日期、状态与关闭证据；原判定为「否 / 待定」时同步回退为「未开始」以便重新判定，已放行门径同步回退为「待人工确认」；风险应对措施行仅清空措施、保留风险条目。删除动作写入「项目日志」留痕。</li></ol>'+
 
   '<h3>5.4　质量门人工确认</h3>'+
   wiFigGate()+
